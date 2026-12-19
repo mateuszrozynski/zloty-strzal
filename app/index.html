@@ -2,7 +2,7 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<script src="config.js?v=7"></script>
+<script src="config.js?v=8"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Złoty Strzał</title>
 
@@ -314,11 +314,11 @@ body.lockleg #gx-xmas{height:20px;opacity:.9}
  if(!window.ZS_FB)document.documentElement.classList.add('zs-test');
  if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 })();</script>
-<script type="module" src="fb.js?v=7"></script>
+<script type="module" src="fb.js?v=8"></script>
 <style>
 html.zs-ro nav button[data-v="gra"],html.zs-ro #v-gra,html.zs-ro #gres{display:none!important}
-header{padding-top:env(safe-area-inset-top)}
-body{padding-bottom:env(safe-area-inset-bottom)}
+body:not(.lockleg){padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+body:not(.lockleg) #gx-xmas{top:env(safe-area-inset-top)}
 .zs-role{margin-left:auto;font-size:13px;color:#c9d3ea;text-decoration:none;border:1px solid rgba(226,194,106,.5);border-radius:999px;padding:4px 10px;white-space:nowrap}
 .zs-testbar{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom));z-index:9999;background:rgba(226,194,106,.92);color:#0f1a33;font-weight:700;font-size:12px;border-radius:999px;padding:4px 12px;pointer-events:none;white-space:nowrap}
 html.zs-test .zs-testbar{display:block}
