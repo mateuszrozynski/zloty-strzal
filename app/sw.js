@@ -1,6 +1,6 @@
 /* Service worker: strona i pliki apki z pamięci telefonu, gdy nie ma internetu.
    index.html i data.json: najpierw sieć (świeża wersja), pliki img/snd/icons: najpierw pamięć. */
-const V = 'zs-v6';
+const V = 'zs-v7';
 const CORE = ['./', 'index.html', 'config.js', 'fb.js', 'firebase.bundle.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-180.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting())) });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())) });

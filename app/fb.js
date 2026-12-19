@@ -39,7 +39,7 @@ async function localDb() {
 }
 
 async function fireDb() {
-  const M = await import('./firebase.bundle.js');
+  const M = await import('./firebase.bundle.js?v=7');
   const F = M, A = M, { initializeApp } = M;
   const app = initializeApp(cfg);
   let fs;
