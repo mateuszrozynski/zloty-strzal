@@ -2,7 +2,7 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<script src="config.js?v=9"></script>
+<script src="config.js?v=10"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Złoty Strzał</title>
 
@@ -298,8 +298,8 @@ body.lockleg #gx-xmas{height:20px;opacity:.9}
 </style>
 
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icons/apple-180.png?v=9">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=9">
+<link rel="apple-touch-icon" href="icons/apple-180.png?v=10">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=10">
 <meta name="theme-color" content="#0f1a33">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -314,7 +314,7 @@ body.lockleg #gx-xmas{height:20px;opacity:.9}
  if(!window.ZS_FB)document.documentElement.classList.add('zs-test');
  if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 })();</script>
-<script type="module" src="fb.js?v=9"></script>
+<script type="module" src="fb.js?v=10"></script>
 <style>
 html.zs-ro nav button[data-v="gra"],html.zs-ro #v-gra,html.zs-ro #gres{display:none!important}
 body:not(.lockleg){padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
@@ -1312,7 +1312,7 @@ function dayFact(T0,tlP,curNames,before,after,nDone){try{
   if(!F.length)return '';const top=F.filter(f=>f.p===Math.max(...F.map(f=>f.p)));
   if(top[0].p<3&&(nDone<3||nDone%2===0))return '';
   const f=top[nDone%top.length];return `<div class="gx-fact">${f.h}</div>`}catch(e){return ''}}
-const XMAS=Date.now()<new Date(2026,11,27).getTime();
+const XMAS=false;
 function xmasInit(){if(!XMAS||document.getElementById('gx-xmas'))return;
  const W=400,N=15,pts=[];let path='M-10,4';
  for(let k=0;k<4;k++){const x0=k*100,x1=x0+100;path+=` Q${x0+50},26 ${x1},4`}
