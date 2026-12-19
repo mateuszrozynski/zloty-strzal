@@ -288,6 +288,12 @@ body.lockleg #gx-xmas{height:20px;opacity:.9}
 .gx-lgh{display:block;color:#e8c46a;font-size:17px;margin-bottom:8px}
 .gx-lgr{padding:7px 0;border-top:1px solid rgba(255,255,255,.07)}.gx-lgr b{display:block;color:#fff}.gx-lgr span{opacity:.8}
 .gx-lgf{margin:10px 0 0;opacity:.7;font-size:13px}
+
+.gx-odx{margin-top:10px;padding:10px;border-radius:12px;background:rgba(201,162,74,.08);border:1px solid rgba(201,162,74,.3)}
+.gx-odt{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.gx-odt span{font-weight:700;color:#e8c46a}.gx-odt b{font-size:24px}
+.gx-odp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.gx-odp span{display:flex;flex-direction:column;align-items:center;text-align:center;font-size:12px;opacity:.9}
+.gx-odp b{font-size:18px;color:#fff}.gx-odp small{opacity:.7;font-size:11px}
+.gx-odn{margin-top:6px}
 </style>
 </head>
 <body>
@@ -1295,7 +1301,7 @@ function dayFact(T0,tlP,curNames,before,after,nDone){try{
     if(lst>=3)F.push({p:2,h:`🧊 <b>Lodówka:</b> ${esc(n)} ${lst}. raz z rzędu ostatni. Jeszcze można się obudzić.`});
     else if(pod>=4)F.push({p:1,h:`📈 <b>Stały bywalec:</b> ${esc(n)} ${pod} legi z rzędu na podium.`})}
   // 3. OVR dnia vs zwykły OVR (od 4. lega)
-  if(L.length>=4){const D={},G={};for(const o of ratings({ts:[T0],ls:L.map(p=>({place:p,tid:T0.id}))}))D[o.name]=o.ovr;for(const o of ratings())G[o.name]=o.ovr;
+  if(L.length>=4){const D={},G={};{const DO=dayOvr(legs.filter(l=>l.tid===T0.id));for(const nm in DO)if(DO[nm].ovr!=null)D[nm]=DO[nm].ovr}for(const o of ratings())G[o.name]=o.ovr;
     const c=Object.keys(D).filter(n=>G[n]!=null).map(n=>({n,d:Math.round(D[n]),g:Math.round(G[n]),x:D[n]-G[n]})).filter(o=>Math.abs(o.x)>=6).sort((a,b)=>Math.abs(b.x)-Math.abs(a.x))[0];
     if(c){const lik=Object.keys(G).filter(n=>n!==c.n).map(n=>({n,v:Math.round(G[n])})).sort((a,b)=>Math.abs(a.v-c.d)-Math.abs(b.v-c.d))[0],near=lik&&Math.abs(lik.v-c.d)<=3;
       F.push({p:2,h:c.x<0?`📉 <b>Spadek formy:</b> ${esc(c.n)} gra dziś ${near?`na poziomie ${esc(lik.n)} (OVR ${lik.v})`:`na OVR ${c.d}`}, a zwykle ma ${c.g}. Słabo.`
@@ -1457,7 +1463,7 @@ function renderTabela(){
     try{const y=t.date.slice(0,4),key=z=>z.date+(z.createdAt||''),k0=key(t);
       const pre=tours.filter(z=>!z.friendly&&z.id!==t.id&&z.date.startsWith(y)&&key(z)<k0&&(z.fixed||legs.some(l=>l.tid===z.id)));
       const O0={};if(pre.length)for(const o of ratings({ts:pre,ls:legs.filter(l=>pre.some(z=>z.id===l.tid))}))O0[o.name]=o.ovr;
-      for(const o of ratings({ts:[t],ls:tl}))OD[o.name]={d:Math.round(o.ovr),b:O0[o.name]!=null?Math.round(O0[o.name]):null}}catch(e){}
+      {const DO=dayOvr(tl);for(const nm in DO){const o=DO[nm];if(o.ovr==null||players.some(p=>p.name===nm&&p.league===false))continue;OD[nm]={d:r0(o.ovr),b:O0[nm]!=null?r0(O0[nm]):null,x:o}}}}catch(e){}
     const odC=nm=>{const o=OD[nm];if(!o)return '<td class="odc"></td>';const df=o.b==null?null:o.d-o.b;return `<td class="odc"><span class="pv pvx gx-odv">${o.d}</span>${df==null?'<span class="gap" style="visibility:hidden">–</span>':`<span class="gap gx-odd ${df>0?'up':df<0?'dn':'eq'}">${df>0?'▲'+df:df<0?'▼'+(-df):'='}</span>`}</td>`};
     for(const x of r){let n=0,pl=0,beat=0,opp=0,st=0,best=0,lst=0;const cnt=[];
       for(const l of tl){const m=l.place.length,k=l.place.indexOf(x.name);if(k<0)continue;n++;pl+=k+1;beat+=m-1-k;opp+=m-1;cnt[k]=(cnt[k]||0)+1;if(k===m-1)lst++;if(k===0){st++;best=Math.max(best,st)}else st=0}
@@ -1476,8 +1482,9 @@ function renderTabela(){
       ${isFinite(d.sAvg)?`<div class="dss">reszta sezonu: ${fx(d.sAvg)} <i class="${diff>0.005?'up':diff<-0.005?'dn':'eq'}">${diff>0.005?'▲ lepiej':diff<-0.005?'▼ gorzej':'='}</i></div>`:''}
       <div class="dsr"><span>Pokonani rywale w legach</span><b>${d.beat} z ${d.opp}</b></div>
       <div class="dsr"><span>Najdłuższa seria wygranych legów</span><b>${d.best}</b></div>
+      ${(o=>o?`<div class="gx-odx"><div class="gx-odt"><span>OVR dnia</span><b>${r0(o.ovr)}</b></div><div class="gx-odp"><span>Wynik<b>${o.W.toFixed(1).replace('.',',')}</b><small>${o.beat}/${o.opp} pokonanych</small></span>${o.R!=null?`<span>Rzuty<b>${o.R.toFixed(1).replace('.',',')}</b><small>śr. ${o.avg.toFixed(1).replace('.',',')}</small></span><span>Zejście<b>${o.Z.toFixed(1).replace('.',',')}</b><small>${o.hit}/${o.att} trafień</small></span>`:'<span><small>brak zapisanych rzutów – liczy się sam wynik</small></span>'}</div></div>`:'')((OD[x.name]||{}).x)}
     </div>`}).join('')}</div>
-    <p class="note">Ocena dnia = 50 + 50 × (pokonani rywale ÷ wszyscy możliwi rywale w legach). Wygrany leg w 4-osobowym = 3 pokonanych.</p>`:''}`;
+    <p class="note">Ocena dnia = 50 + 50 × (pokonani rywale ÷ wszyscy możliwi rywale w legach). Wygrany leg w 4-osobowym = 3 pokonanych.</p><p class="note gx-odn"><b>OVR dnia</b> = jak grałeś, nie tylko gdzie skończyłeś: 40% <b>Wynik</b> (75 + 60 × (pokonani ÷ możliwi − ½)), 40% <b>Rzuty</b> (średnia 3 lotek + 40), 20% <b>Zejście</b> (65 + 0,8 × skuteczność w %; przy małej liczbie prób ocena jest ostrożniejsza). Kolejki nadrabiane i korekty nie liczą się do rzutów. ▲▼ = różnica względem Twojego OVR z tego roku sprzed turnieju.</p>`:''}`;
     const sel=$('#tday');if(sel)sel.onchange=e=>{tabDay=e.target.value;render()};
     bindTab();return}
   if(tabMode==='legacy'){const {ys,rows}=allTime();DC=9;
@@ -1556,6 +1563,15 @@ function renderStaty(){
 }
 
 /* ---------- karty live: ten sam model OVR co karty 2026 ---------- */
+function dayOvr(tl){const S={},g=nm=>S[nm]??={beat:0,opp:0,p:0,d:0,att:0,hit:0};
+  for(const l of tl){const m=(l.place||[]).length;if(m<2)continue;l.place.forEach((nm,i)=>{const o=g(nm);o.beat+=m-1-i;o.opp+=m-1});
+    if(l.manual||!l.ev||!l.ev.length||!l.order)continue;let sm;try{sm=sim(l.order,l.ev,l)}catch(e){continue}
+    for(const v of sm.visits){const o=g(l.order[v.p]);o.p+=v.score;o.d+=v.darts.length;let r=v.start;for(const [sg,mm] of v.darts){if(ONE.has(r)){o.att++;if(sg*mm===r)o.hit++}r-=sg*mm;if(r<0)break}}}
+  const A=Object.values(S),TA=A.reduce((x,o)=>x+o.att,0),TH=A.reduce((x,o)=>x+o.hit,0),pr=TA?TH/TA:.15,K=10;
+  for(const o of A){o.W=o.opp?75+60*(o.beat/o.opp-.5):null;
+    if(o.d>=9){o.avg=o.p/o.d*3;o.R=Math.min(99,40+o.avg);o.co=(o.hit+K*pr)/(o.att+K);o.Z=Math.min(99,65+80*o.co);o.ovr=Math.min(99,.4*o.W+.4*o.R+.2*o.Z)}
+    else o.ovr=o.W}
+  return S}
 function ratings(sub){
   const {ts,ls}=sub||seasonData(), R={};
   const g=nm=>R[nm]??={name:nm,W:0,E:0,beat:0,opp:0,nl:0,tp:[],tw:0,tpod:0,legsSeq:[]};
