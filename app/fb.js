@@ -1,6 +1,6 @@
 /* Warstwa bazy dla apki: to samo API co baza artefaktu (collection().onSnapshot, doc().set/delete).
    Firestore nie przyjmuje tablic w tablicach, więc kodujemy je jako {__arr:[...]}. */
-const FBV = '13.5.1';
+/* Firebase JS SDK 13.5.1, zbudowany lokalnie (narzedzia/firebase_entry.js + esbuild), bez zależności od CDN. */
 const cfg = window.ZS_FB, LID = window.ZS_LEAGUE || 'zloty-strzal';
 const enc = v => Array.isArray(v) ? v.map(x => Array.isArray(x) ? { __arr: enc(x) } : enc(x))
   : (v && typeof v === 'object') ? Object.fromEntries(Object.entries(v).filter(([, x]) => x !== undefined).map(([k, x]) => [k, enc(x)])) : v;
@@ -39,10 +39,8 @@ async function localDb() {
 }
 
 async function fireDb() {
-  const base = `https://www.gstatic.com/firebasejs/${FBV}/`;
-  const { initializeApp } = await import(base + 'firebase-app.js');
-  const F = await import(base + 'firebase-firestore.js');
-  const A = await import(base + 'firebase-auth.js');
+  const M = await import('./firebase.bundle.js');
+  const F = M, A = M, { initializeApp } = M;
   const app = initializeApp(cfg);
   let fs;
   try { fs = F.initializeFirestore(app, { ignoreUndefinedProperties: true, localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) }) }
