@@ -269,6 +269,20 @@ body.lockleg #gx-xmas{height:20px;opacity:.9}
 @media(max-width:700px){body.lockleg #v-gra #hero .hr{padding-left:40px!important;padding-right:40px!important;text-align:center!important;white-space:nowrap;overflow:visible}}
 
 .gx-xleg{display:block;width:100%;min-height:48px;margin:8px 0 0;font-size:16px;font-weight:800}
+
+#gx-fix{position:fixed;inset:0;z-index:9000;background:rgba(8,14,30,.86);display:flex;align-items:flex-start;justify-content:center;padding:max(40px,env(safe-area-inset-top)) 14px 20px;overflow:auto}
+.gx-fxc{background:#13203d;border:1px solid #c9a24a;border-radius:16px;padding:18px 16px;max-width:420px;width:100%;color:#eef2fa}
+.gx-fxc h3{margin:0 0 8px;color:#e8c46a;font-size:20px}
+.gx-fxl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.gx-fxp{display:flex;justify-content:space-between;align-items:center;min-height:52px;padding:8px 12px;border-radius:12px;border:1px solid #33456e;background:#1b2b50;color:#eef2fa;font-size:17px}
+.gx-fxp b{color:#e8c46a;font-size:22px}
+.gx-fxin{display:flex;flex-direction:column;gap:6px;font-size:15px;margin:10px 0}
+.gx-fxin input{font-size:34px;font-weight:800;text-align:center;padding:10px;border-radius:12px;border:1px solid #c9a24a;background:#0d1730;color:#fff}
+.gx-fxb{display:flex;flex-direction:column;gap:8px;margin-top:12px}.gx-fxb button{width:100%;min-height:48px}
+.gx-fixw{display:flex;flex-direction:column;gap:4px;margin:10px 0}.gx-fixb{width:100%;min-height:46px}
+.gx-rec{margin-bottom:14px}.gx-rech h3{margin:0;font-size:18px}.gx-rech{margin-bottom:8px}
+.gx-recr{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid rgba(255,255,255,.07)}
+.gx-recr .av{width:40px;height:40px;flex:0 0 40px}.gx-recn{flex:1;display:flex;flex-direction:column;min-width:0}.gx-recn small{opacity:.7}
 </style>
 </head>
 <body>
@@ -933,7 +947,7 @@ const CANF=(()=>{const D=[0];for(let i=1;i<=20;i++)D.push(i,2*i,3*i);D.push(25,5
 const canFin3=(r,dbl)=>(dbl?CANF.dd:CANF.so).has(r);
 function sim(order,ev,RU){
   const S0=(RU&&RU.start)||START,DBL=!!(RU&&RU.out==='double');
-  const SK=!!(RU&&String(RU.date||'')>='2026-12-17'),n=order.length, rem=Array(n).fill(S0), placed=Array(n).fill(false), place=[], visits=[], pov=[];
+  const RD=String((RU&&RU.date)||''),SK=RD>='2026-12-17',SKO=RD==='2026-12-17',n=order.length, corr=[], cp=new Set(), rem=Array(n).fill(S0), placed=Array(n).fill(false), place=[], visits=[], pov=[];
   let phase='play', round=1, roundList=[...Array(n).keys()], pos=0, finR=[], queue=[], po=null;
   let vis={p:0,start:S0,darts:[],round:1};
   const alive=()=>rem.map((r,i)=>r>0&&!placed[i]?i:-1).filter(i=>i>=0);
@@ -946,8 +960,8 @@ function sim(order,ev,RU){
     while(queue.length&&queue[0].length===1){const p=queue.shift()[0];place.push(p);placed[p]=true}
     if(queue.length){po={group:queue[0],idx:0,scores:{},darts:[]}}else{po=null;nextRound()}};
   const endVisit=(bust,fin)=>{const sc=bust?0:vis.darts.reduce((s,d)=>s+d[0]*d[1],0);
-    visits.push({...vis,score:sc,bust,fin});pos++;
-    if(SK&&finR.length)while(pos<roundList.length&&!canFin3(rem[roundList[pos]],DBL))pos++;
+    if(vis.corr){corr.push({...vis,score:sc,bust,fin});cp.add(vis.p)}else visits.push({...vis,score:sc,bust,fin});pos++;
+    if(SK&&finR.length)while(pos<roundList.length&&!canFin3(rem[roundList[pos]],DBL)&&(SKO||alive().length===1))pos++;
     if(pos<roundList.length){startVisit();return}
     if(finR.length===1){place.push(finR[0]);placed[finR[0]]=true;nextRound()}
     else if(finR.length>1){queue=[finR.slice()];finR=[];phase='po';po={group:queue[0],idx:0,scores:{},darts:[]}}
@@ -955,6 +969,8 @@ function sim(order,ev,RU){
   for(let i=0;i<ev.length;i+=2){
     const seg=ev[i],m=ev[i+1],v=seg*m;
     if(phase==='done')break;
+    if(seg===-3){if(phase==='play'&&!vis.darts.length)vis.corr=true;continue}
+    if(seg===-2){const q=Math.floor(m/10000),r=m%10000;if(phase==='play'&&q>=0&&q<n&&!placed[q]&&rem[q]>0&&r>0){rem[q]=r;cp.add(q);if(vis.p===q&&!vis.darts.length)vis.start=r}continue}
     if(seg===-1){if(phase==='po'&&po.idx===0&&!po.darts.length&&!po.drawn&&po.group.includes(m)){po.dOrd=po.dOrd||[];if(!po.dOrd.includes(m))po.dOrd.push(m);if(po.dOrd.length>=po.group.length-1){po.group=po.dOrd.concat(po.group.filter(x=>!po.dOrd.includes(x)));po.drawn=true}}continue}
     if(phase==='po'){const p=po.group[po.idx];po.darts.push([seg,m]);
       if(po.darts.length===3){po.scores[p]=po.darts.reduce((s,d)=>s+d[0]*d[1],0);pov.push({p,darts:po.darts,score:po.scores[p]});po.darts=[];po.idx++;
@@ -965,7 +981,7 @@ function sim(order,ev,RU){
     else{rem[p]-=v;if(rem[p]===0){finR.push(p);endVisit(false,true)}else if(vis.darts.length===3)endVisit(false,false)}
   }
   const who=phase==='play'?vis.p:phase==='po'?po.group[po.idx]:null;
-  return {dbl:DBL,start:S0,order,rem,place,placed,visits,pov,phase,round,who,vis,po,finR,rl:phase==='play'?roundList.slice(pos):[]};
+  return {dbl:DBL,start:S0,order,rem,place,placed,visits,pov,corr,cp,phase,round,who,vis,po,finR,rl:phase==='play'?roundList.slice(pos):[]};
 }
 
 /* podpowiedź zejścia: najmniej lotek, potem najmniej trudnych (T, Bull), w DO ostatnia podwójna lub Bull */
@@ -1206,8 +1222,9 @@ function renderGra(){
   ${tl.length?`<table><thead><tr><th>Zawodnik</th><th>Pkt</th><th>Wygr. legi</th></tr></thead><tbody>${pts.map((r,i)=>`<tr class="${i===0?'top':''}"><td>${i+1}. ${esc(r.name)}</td><td>${r.pts}</td><td>${r.wins}</td></tr>`).join('')}</tbody></table>`:'<p>Jeszcze żaden leg.</p>'}
   ${t.legsTarget?`<div class="lgprog"><span>Rozegrane legi: <b>${tl.length} z ${t.legsTarget}</b> · ${rulesTxt(t)}</span><div class="lgbar"><i style="width:${Math.min(100,tl.length/t.legsTarget*100)}%"></i></div></div>`:''}
   <div class="info ${qEdit?'stk':''}">${t.legsTarget&&tl.length>=t.legsTarget?`<button class="btn2 tendb" id="lstart">Dodatkowy leg</button><button class="btn" id="tend">Zakończ turniej</button>`:`<button class="btn" id="lstart" ${t.players.length<2?'disabled':''}>${cur&&cur.tid===t.id?'▶ Wznów leg '+cur.legNo:`Start lega ${tl.length+1}${t.legsTarget?' z '+t.legsTarget:''}`}</button><button class="btn2 tendb" id="tend">Zakończ turniej</button>`}</div></div>
+  ${cur&&cur.tid===t.id?`<div class="gx-fixw"><button class="btn2 gx-fixb" id="gxfix">✎ Popraw resztę w legu ${cur.legNo}</button><small class="mut">gdy wynik w apce różni się od tego przy tarczy · nie liczy się do statystyk</small></div>`:''}
   ${gameTable()}`;
-  bindQueue(t);bindTab();bindGo();
+  bindQueue(t);bindTab();bindGo();{const fb=$('#gxfix');if(fb)fb.onclick=fixRem}
   {const rb=$('#lres');if(rb)rb.onclick=()=>{legHold=false;render();scrollTo({top:0})}}
   $('#lstart').onclick=()=>{if(cur&&cur.tid===t.id){legHold=false;render();return}cur={tid:t.id,legNo:tl.length+1,order:t.players.slice(),ev:[],date:t.date,...rulesOf(t)};mult=1;legMsg='';keep();render()};
   {const sh=$('#shuf');if(sh)sh.onclick=()=>{const fin=t.players.slice();for(let i=fin.length-1;i>0;i--){const a=new Uint32Array(1);crypto.getRandomValues(a);const j=a[0]%(i+1);[fin[i],fin[j]]=[fin[j],fin[i]]}t.players=fin;save('tournaments/'+t.id,{...strip(t),players:fin});render();document.querySelectorAll('#v-gra .pg .qn').forEach(x=>x.classList.add('qnf'))};if(false){
@@ -1322,7 +1339,7 @@ function renderLeg(el){document.body.classList.add('inleg');
     <table class="ft lgt"><tbody>${after.map((r,i)=>{const mv=tlP.length?bpos[r.name]-i:0;return `<tr class="${i===0?'top':''}"><td class="pc"><span class="pos">${i+1}</span>${mv>0?`<span class="mv up">▲${mv}</span>`:mv<0?`<span class="mv dn">▼${-mv}</span>`:''}</td><td class="nmc"><div class="who">${avatar(r.name,i)}<div><span>${esc(r.name)}</span><div class="lgw">${r.wins} ${r.wins===1?'wygrany leg':(r.wins%10>=2&&r.wins%10<=4&&(r.wins%100<10||r.wins%100>=20))?'wygrane legi':'wygranych legów'}</div></div></div></td><td class="lgg">${gain[r.name]?`<span class="gainb">+${gain[r.name]}</span>`:''}</td><td class="pk"><span class="pv ${PV[i]||'pvx'}">${r.pts}</span></td></tr>`}).join('')}</tbody></table></div>
     ${(()=>{const L=tlP.filter(l=>l.ev&&l.ev.length).concat([{order:cur.order,ev:cur.ev,start:cur.start,out:cur.out,date:cur.date}]),S={};
       for(const l of L){const sm=sim(l.order,l.ev,l),cnt={},dl={};for(const v of sm.visits){const nm=l.order[v.p],o=S[nm]??={pts:0,d:0,mx:0,c100:0,c140:0,c180:0,fv:0,fn:0,best:0};
-        o.pts+=v.score;o.d+=v.darts.length;cnt[v.p]=(cnt[v.p]||0)+1;dl[v.p]=(dl[v.p]||0)+v.darts.length;if(v.fin&&(!o.best||dl[v.p]<o.best))o.best=dl[v.p];if(!v.bust){o.mx=Math.max(o.mx,v.score);if(v.score===180)o.c180++;else if(v.score>=140)o.c140++;else if(v.score>=100)o.c100++}if(v.fin){o.fv+=cnt[v.p];o.fn++}}}
+        o.pts+=v.score;o.d+=v.darts.length;cnt[v.p]=(cnt[v.p]||0)+1;dl[v.p]=(dl[v.p]||0)+v.darts.length;if(v.fin&&!sm.cp.has(v.p)&&(!o.best||dl[v.p]<o.best))o.best=dl[v.p];if(!v.bust){o.mx=Math.max(o.mx,v.score);if(v.score===180)o.c180++;else if(v.score>=140)o.c140++;else if(v.score>=100)o.c100++}if(v.fin){o.fv+=cnt[v.p];o.fn++}}}
       const rs=after.filter(r=>S[r.name]&&S[r.name].d);if(!rs.length)return '';
       return `<div class="card lcard"><div class="lch"><h3>Statystyki turnieju</h3><span class="mut">z zapisanych rzutów</span></div><table class="tst"><thead><tr><th></th><th>Średnia<small>pkt na kolejkę</small></th><th>Rekord<small>najwięcej w 1 kolejce</small></th><th>Zejście<small>najmniej lotek</small></th></tr></thead><tbody>${rs.map(r=>{const o=S[r.name];return `<tr><td><div class="tsn">${avatar(r.name,9)}<b>${esc(r.name)}</b></div></td><td><b>${f1(o.pts/o.d*3)}</b></td><td><b>${o.mx}</b></td><td><b>${o.best||'–'}</b></td></tr>`}).join('')}</tbody></table></div>`})()}
     <button class="nextb" id="lsave">${last?'<span>🏁</span><b>Koniec turnieju</b><small>podsumuj i zapisz wynik</small>'+'</button><button class="btn2 gx-xleg" id="lxtra">➕ Dodatkowy leg':`<span>▶</span><b>Przejdź dalej</b><small>leg ${nDone+1}${tgt?' z '+tgt:''}</small>`}</button>
@@ -1396,6 +1413,17 @@ const avatar=(nm,i)=>{const im=imgOf(nm);return `<span class="av g${i<3?i+1:0}">
 const whoCell=(nm,i,meta='')=>`<td class="nmc"><div class="who">${avatar(nm,i)}<div><div>${esc(nm)}</div>${meta?`<div class="meta">${meta}</div>`:''}</div></div></td>`;
 const openT=new Set();let DC=3;
 let legHold=false;
+function fixRem(){if(!cur)return;const s=sim(cur.order,cur.ev,cur);const old=document.getElementById('gx-fix');if(old)old.remove();
+  const ov=document.createElement('div');ov.id='gx-fix';document.body.appendChild(ov);let sel=null,msg='';
+  const draw=()=>{const ok=s.phase==='play';
+    ov.innerHTML=`<div class="gx-fxc"><h3>Popraw resztę · Leg ${cur.legNo}</h3>${!ok?'<p>Teraz trwa dogrywka – korekta reszty działa tylko w zwykłej kolejce.</p>':sel==null?`<p class="mut">Stuknij zawodnika, któremu zmieniasz resztę.</p><div class="gx-fxl">${cur.order.map((nm,i)=>s.placed[i]||s.rem[i]<=0?'':`<button class="gx-fxp" data-i="${i}"><span>${esc(nm)}</span><b>${s.rem[i]}</b></button>`).join('')}</div>`
+      :`<p><b>${esc(cur.order[sel])}</b> · teraz w apce: <b>${s.rem[sel]}</b></p><label class="gx-fxin">Ma zostać<input id="gxfv" type="number" inputmode="numeric" min="1" max="${s.start}" value="${s.rem[sel]}"></label><p class="mut">Korekta nie wchodzi do średnich, rekordów ani 180. Cofnij ostatnią lotkę = cofa też korektę.</p>`}
+      ${msg?`<div class="msg">${esc(msg)}</div>`:''}<div class="gx-fxb">${sel!=null&&ok?'<button class="btn" id="gxfok">✓ Zapisz</button>':''}<button class="btn2" id="gxfno">Anuluj</button></div></div>`;
+    ov.querySelectorAll('.gx-fxp').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(s.who===i&&s.vis&&s.vis.darts.length){msg='Ten zawodnik jest w trakcie kolejki – najpierw cofnij jego lotki.';draw();return}sel=i;msg='';draw();const v=ov.querySelector('#gxfv');if(v){v.focus();v.select()}});
+    ov.querySelector('#gxfno').onclick=()=>ov.remove();
+    const okb=ov.querySelector('#gxfok');if(okb)okb.onclick=()=>{const r=Math.round(+ov.querySelector('#gxfv').value);if(!(r>=1&&r<=s.start)){msg='Podaj liczbę od 1 do '+s.start+'.';draw();return}
+      if(r===s.rem[sel]){ov.remove();return}cur.ev.push(-2,sel*10000+r);mult=1;keep();ov.remove();legHold=false;view='gra';render();scrollTo({top:0})}};
+  draw()}
 let qStats={}, qEdit=false, addGuest=false, gOpen=false, addOpen=false;
 const qMini=(p,i)=>{const im=imgOf(p);return `<span class="qm" data-qi="${i}">${im?`<img class="${tallOf(im)}" src="${im}" alt="">`:`<i>${esc(String(p).slice(0,1))}</i>`}<b>${i+1}</b><em>${esc(p)}</em></span>`};
 const qChip=(p,i)=>{const im=imgOf(p),s=qStats[p];return `<div class="qc qf" data-nm="${esc(p)}"><div class="qin"><div class="qfront">${im?`<div class="qim"><img class="${tallOf(im)}" src="${im}" alt=""></div>`:`<div class="qi">${esc(String(p).slice(0,1))}</div>`}<span class="qn">${i+1}</span><span class="qname">${esc(p)}</span></div>
@@ -1507,7 +1535,7 @@ function stats(){
       if(v.bust)o.busts++;if(v.score===180)o.s180++;else if(v.score>=140)o.s140++;else if(v.score>=100)o.s100++;
       o.maxV=Math.max(o.maxV,v.score);
       if(v.fin){o.maxCo=Math.max(o.maxCo,v.score);const k=lbl(...v.darts[v.darts.length-1]);o.fin[k]=(o.fin[k]||0)+1}}
-    if(s.place.length){const w=s.place[0];g(l.order[w]).winDarts+=s.visits.filter(v=>v.p===w).reduce((a,v)=>a+v.darts.length,0)}
+    if(s.place.length&&!s.cp.has(s.place[0])){const w=s.place[0];g(l.order[w]).lwD=(g(l.order[w]).lwD||0)+1;g(l.order[w]).winDarts+=s.visits.filter(v=>v.p===w).reduce((a,v)=>a+v.darts.length,0)}
     for(const v of s.pov){g(l.order[v.p]).poP++}
   }
   return Object.values(S).sort((a,b)=>(b.pts/b.darts||0)-(a.pts/a.darts||0));
@@ -1517,7 +1545,7 @@ function renderStaty(){
   const {y}=seasonData(), A=stats();
   $('#v-staty').innerHTML=`<h2>Statystyki ${esc(y)}</h2><div class="filt">${seasonSel()}</div>
   ${A.length?`<div class="scroll"><table><thead><tr><th>Zawodnik</th><th>Średnia 3 lotek</th><th>First 9</th><th>Legi</th><th>Wygrane</th><th>Śr. miejsce</th><th>180</th><th>140+</th><th>100+</th><th>Max podejście</th><th>Max checkout</th><th>Lotek na wygr. leg</th><th>Rzuty na zejście</th><th>Trafione</th><th>Skut. zejścia</th><th>Przerzucenia</th><th>Ulubione zejście</th></tr></thead><tbody>
-  ${A.map((o,i)=>{const fav=Object.entries(o.fin).sort((a,b)=>b[1]-a[1])[0];return `<tr class="${i===0?'top':''}"><td>${esc(o.name)}</td><td><b>${f2(o.pts/o.darts*3)}</b></td><td>${f2(o.f9p/o.f9d*3)}</td><td>${o.legs}</td><td>${o.lw}</td><td>${f2(o.rank/o.legs)}</td><td>${o.s180}</td><td>${o.s140}</td><td>${o.s100}</td><td>${o.maxV}</td><td>${o.maxCo||'–'}</td><td>${o.lw?f2(o.winDarts/o.lw):'–'}</td><td>${o.coA||0}</td><td>${o.coH||0}</td><td>${o.coA?Math.round(o.coH/o.coA*100)+'%':'–'}</td><td>${o.busts}</td><td>${fav?esc(fav[0])+' ('+fav[1]+'×)':'–'}</td></tr>`}).join('')}</tbody></table></div>
+  ${A.map((o,i)=>{const fav=Object.entries(o.fin).sort((a,b)=>b[1]-a[1])[0];return `<tr class="${i===0?'top':''}"><td>${esc(o.name)}</td><td><b>${f2(o.pts/o.darts*3)}</b></td><td>${f2(o.f9p/o.f9d*3)}</td><td>${o.legs}</td><td>${o.lw}</td><td>${f2(o.rank/o.legs)}</td><td>${o.s180}</td><td>${o.s140}</td><td>${o.s100}</td><td>${o.maxV}</td><td>${o.maxCo||'–'}</td><td>${o.lwD?f2(o.winDarts/o.lwD):'–'}</td><td>${o.coA||0}</td><td>${o.coH||0}</td><td>${o.coA?Math.round(o.coH/o.coA*100)+'%':'–'}</td><td>${o.busts}</td><td>${fav?esc(fav[0])+' ('+fav[1]+'×)':'–'}</td></tr>`}).join('')}</tbody></table></div>
   <p class="note">Średnia: punkty / lotki × 3 (podejście z przerzuceniem liczy się jako 0 pkt). First 9: pierwsze trzy podejścia w legu. Rzut na zejście: lotka rzucona, gdy zostało tyle, ile da się zamknąć jedną lotką (np. 40, 57, 25, 50). Pudła na zejściu = rzuty − trafione. Finały na 3 lotki nie wchodzą do średnich. Legi wpisane ręcznie liczą się do tabeli, ale nie do statystyk lotek.</p>`:(seasonData().ts.length?'<p>Ten sezon jest zaimportowany z Excela, bez zapisu lotek – wyniki są w Tabeli, Kartach i Historii. Statystyki lotek liczą się od gier wpisanych w aplikacji.</p>':'<p>Brak zapisanych legów w tym sezonie.</p>')}`;
   bindSeason();
 }
@@ -1817,9 +1845,16 @@ function arkForm(t){const lp=players.filter(p=>p.league!==false&&!p.hidden).map(
   const x=$('#afx');if(x)x.onclick=()=>{if(!x.dataset.c){x.dataset.c=1;x.textContent='Na pewno? Stuknij jeszcze raz';return}if(db)db.doc('tournaments/'+t.id).delete();tours=tours.filter(y=>y.id!==t.id);close()};
 }
 
+function legRecords(){const okT=new Map(tours.filter(t=>!t.friendly).map(t=>[t.id,t]));const R=[];
+  for(const l of legsDb){if(!l||!l.order||!l.ev||!l.ev.length||!okT.has(l.tid))continue;let sm;try{sm=sim(l.order,l.ev,l)}catch(e){continue}
+    l.order.forEach((nm,i)=>{const vs=sm.visits.filter(v=>v.p===i),d=vs.reduce((a,v)=>a+v.darts.length,0),p=vs.reduce((a,v)=>a+v.score,0);
+      if(d>=9)R.push({nm,avg:p/d*3,date:l.date||okT.get(l.tid).date,legNo:l.legNo,fin:sm.place[0]===i})})}
+  R.sort((a,b)=>b.avg-a.avg);const best={},top=[];for(const r of R){if(top.length>=5)break;top.push(r)}
+  if(!top.length)return '';
+  return `<div class="card gx-rec"><div class="gx-rech"><h3>📈 Najwyższa średnia w legu</h3><small class="mut">pkt na kolejkę · legi rozegrane w apce · min. 3 kolejki</small></div>${top.map((r,k)=>`<div class="gx-recr">${avatar(r.nm,k)}<div class="gx-recn"><b>${esc(r.nm)}</b><small>${esc(fmtD(r.date))} · leg ${r.legNo}${r.fin?' · wygrał lega':''}</small></div><span class="pv ${['lead','pv2','pv3'][k]||'pvx'}">${r.avg.toFixed(1).replace('.',',')}</span></div>`).join('')}</div>`}
 function renderHistoria(){
   const el=$('#v-historia');
-  el.innerHTML=`<h2>Historia</h2>${tours.map((t,ti)=>{const tl=legs.filter(l=>l.tid===t.id).sort((a,b)=>a.legNo-b.legNo),r=tourPts(t,tl),has=tl.length||t.fixed,pod=r.slice(0,3),rest=r.slice(3);
+  el.innerHTML=`<h2>Historia</h2>${legRecords()}${tours.map((t,ti)=>{const tl=legs.filter(l=>l.tid===t.id).sort((a,b)=>a.legNo-b.legNo),r=tourPts(t,tl),has=tl.length||t.fixed,pod=r.slice(0,3),rest=r.slice(3);
     return `<div class="card hc"><div class="hch"><div><b class="hcd">${esc(fmtD(t.date))}</b><span class="mut"> · ${t.players.length} graczy</span></div>${t.friendly?'<span class="hfr">towarzyski · poza ligą</span>':''}${has&&t.status!=='active'?`<button class="btn2 hsum" data-sum="${esc(t.id)}">Podsumowanie</button>`:''}<span class="hst ${t.status==='active'?'on':''}">${t.status==='active'?'w trakcie':has?'zakończony':'bez wyników'} · ${tl.length} ${plL(tl.length)}${t.start||t.out?' · '+rulesTxt(t):''}</span></div>
     ${has?`<div class="podium">${[1,0,2].filter(k=>pod[k]).map(k=>`<div class="pd p${k+1}">${avatar(pod[k].name,k)}<b>${esc(pod[k].name)}</b><span class="pdp">${pod[k].pts} pkt · ${pod[k].wins} wygr. ${plL(pod[k].wins)}</span><div class="pdb">${k+1}</div></div>`).join('')}</div>
     ${rest.length?`<div class="hrest">${rest.map((x,j)=>`<span>${j+4}. ${esc(x.name)} <b>${x.pts} pkt</b></span>`).join('')}</div>`:''}`:'<p class="mut">Brak zapisanych legów w tym turnieju.</p>'}
