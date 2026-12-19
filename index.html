@@ -947,7 +947,7 @@ const CANF=(()=>{const D=[0];for(let i=1;i<=20;i++)D.push(i,2*i,3*i);D.push(25,5
 const canFin3=(r,dbl)=>(dbl?CANF.dd:CANF.so).has(r);
 function sim(order,ev,RU){
   const S0=(RU&&RU.start)||START,DBL=!!(RU&&RU.out==='double');
-  const RD=String((RU&&RU.date)||''),SK=RD>='2026-12-17',SKO=RD==='2026-12-17',n=order.length, corr=[], cp=new Set(), rem=Array(n).fill(S0), placed=Array(n).fill(false), place=[], visits=[], pov=[];
+  const RD=String((RU&&RU.date)||''),SK=RD>='2026-12-17',SKO=RD==='2026-12-17',n=order.length, corr=[], cp=new Set(), NS=new Set(((RU&&RU.noStats)||[]).map(x=>order.indexOf(x)).filter(i=>i>=0)), rem=Array(n).fill(S0), placed=Array(n).fill(false), place=[], visits=[], pov=[];
   let phase='play', round=1, roundList=[...Array(n).keys()], pos=0, finR=[], queue=[], po=null;
   let vis={p:0,start:S0,darts:[],round:1};
   const alive=()=>rem.map((r,i)=>r>0&&!placed[i]?i:-1).filter(i=>i>=0);
@@ -960,7 +960,7 @@ function sim(order,ev,RU){
     while(queue.length&&queue[0].length===1){const p=queue.shift()[0];place.push(p);placed[p]=true}
     if(queue.length){po={group:queue[0],idx:0,scores:{},darts:[]}}else{po=null;nextRound()}};
   const endVisit=(bust,fin)=>{const sc=bust?0:vis.darts.reduce((s,d)=>s+d[0]*d[1],0);
-    if(vis.corr){corr.push({...vis,score:sc,bust,fin});cp.add(vis.p)}else visits.push({...vis,score:sc,bust,fin});pos++;
+    if(vis.corr||NS.has(vis.p)){corr.push({...vis,score:sc,bust,fin});cp.add(vis.p)}else visits.push({...vis,score:sc,bust,fin});pos++;
     if(SK&&finR.length)while(pos<roundList.length&&!canFin3(rem[roundList[pos]],DBL)&&(SKO||alive().length===1))pos++;
     if(pos<roundList.length){startVisit();return}
     if(finR.length===1){place.push(finR[0]);placed[finR[0]]=true;nextRound()}
