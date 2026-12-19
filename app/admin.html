@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Złoty Strzał – prowadzący</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-180.png">
+<meta name="theme-color" content="#0f1a33">
+<script src="config.js"></script>
+<script>window.__zsDbP=new Promise(r=>window.__zsDbR=r);</script>
+<style>
+body{margin:0;background:#0f1a33;color:#eef1f8;font:16px/1.45 system-ui,-apple-system,sans-serif;padding:calc(16px + env(safe-area-inset-top)) 16px 32px}
+h1{color:#e2c26a;font-size:22px;margin:0 0 12px}.card{background:#17244a;border:1px solid rgba(226,194,106,.35);border-radius:14px;padding:14px;margin:12px 0}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 16px;background:#e2c26a;color:#0f1a33;width:100%;margin-top:8px}
+button.sec{background:transparent;color:#e2c26a;border:1px solid #e2c26a}
+pre{white-space:pre-wrap;word-break:break-all;background:#0b1430;padding:10px;border-radius:10px;font-size:12px;max-height:240px;overflow:auto}
+.mut{color:#9fb0d6;font-size:14px}a{color:#e2c26a}.ok{color:#9fe0a8}.bad{color:#f0b37a}
+</style></head><body>
+<h1>Prowadzący</h1>
+<div class="card" id="st">Ładowanie…</div>
+<div class="card" id="rules" hidden><b>Krok jednorazowy: reguły bazy</b>
+<p class="mut">Skopiuj tekst i wklej w Firebase → Firestore Database → Reguły (Rules) → zastąp wszystko → Opublikuj (Publish).</p>
+<pre id="rtxt"></pre><button id="rcp">Kopiuj reguły</button></div>
+<div class="card" id="imp" hidden><b>Kopia danych ze starej apki</b>
+<p class="mut" id="imsg">Wgrywa kopię (turnieje, gracze) do nowej bazy. Stara apka zostaje bez zmian.</p>
+<button id="ibtn">Wgraj kopię danych</button></div>
+<p><a href="./">← Wróć do apki</a></p>
+<script type="module">
+import './fb.js';
+const $=s=>document.querySelector(s), st=$('#st'), LID=window.ZS_LEAGUE;
+const RULES=uid=>`rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owner() { return request.auth != null && request.auth.uid == '${uid}'; }
+    function admin(lid) {
+      return owner() || (request.auth != null &&
+        request.auth.uid in get(/databases/$(database)/documents/leagues/$(lid)).data.get('admins', []));
+    }
+    match /leagues/{lid} {
+      allow read: if true;
+      allow write: if owner();
+      match /{col}/{id} {
+        allow read: if true;
+        allow write: if admin(lid);
+      }
+    }
+  }
+}`;
+function draw(){
+  const Z=window.ZS;
+  if(!window.ZS_FB){st.innerHTML='<b>Tryb testowy.</b> <span class="mut">Baza w chmurze nie jest jeszcze podłączona, więc apka zapisuje wszystko tylko na tym telefonie. Każdy jest tu prowadzącym.</span>';return}
+  if(!Z||!Z.login){st.textContent='Łączenie…';return}
+  if(!Z.user){st.innerHTML='Nie jesteś zalogowany. Chłopaki nie muszą się logować, logowanie jest tylko dla prowadzącego.<button id="lg">Zaloguj przez Google</button>';
+    $('#lg').onclick=()=>Z.login().catch(e=>alertMsg(e));return}
+  const adm=Z.isAdmin;
+  st.innerHTML=`Zalogowany: <b>${Z.user.displayName||''}</b><br><span class="mut">Identyfikator: ${Z.user.uid}</span><br>`+
+    (adm===undefined?'Sprawdzam uprawnienia…':adm?'<span class="ok">Masz uprawnienia prowadzącego.</span>':'<span class="bad">Brak uprawnień prowadzącego (jeszcze).</span>')+
+    '<button class="sec" id="lo">Wyloguj</button>';
+  $('#lo').onclick=()=>Z.logout();
+  $('#rules').hidden=false;$('#rtxt').textContent=RULES(Z.user.uid);
+  $('#imp').hidden=false;
+}
+function alertMsg(e){st.insertAdjacentHTML('beforeend','<p class="bad">Błąd: '+(e&&(e.code||e.message)||e)+'</p>')}
+$('#rcp').onclick=async()=>{try{await navigator.clipboard.writeText($('#rtxt').textContent);$('#rcp').textContent='Skopiowane ✓'}catch(e){$('#rcp').textContent='Zaznacz tekst ręcznie'}};
+$('#ibtn').onclick=async()=>{
+  const Z=window.ZS,b=$('#ibtn'),m=$('#imsg');
+  if(!b.dataset.c){b.dataset.c=1;b.textContent='Na pewno? Stuknij jeszcze raz';return}
+  b.disabled=true;b.textContent='Wgrywam…';
+  try{
+    const {F,fs,enc}=Z.raw;
+    const data=await (await fetch('data.json',{cache:'no-store'})).json();
+    await F.setDoc(F.doc(fs,'leagues',LID),{name:'Złoty Strzał',owner:Z.user.uid,admins:[Z.user.uid],createdAt:Date.now()},{merge:true});
+    let n=0;
+    for(const c of ['players','tournaments','legs','adjust']){
+      const docs=Object.entries(data[c]||{});
+      for(let i=0;i<docs.length;i+=400){
+        const batch=F.writeBatch(fs);
+        docs.slice(i,i+400).forEach(([id,d])=>{batch.set(F.doc(fs,'leagues',LID,c,id),enc(d));n++});
+        await batch.commit();
+      }
+    }
+    m.innerHTML='<span class="ok">Gotowe: wgrano '+n+' dokumentów.</span> Odśwież apkę.';b.textContent='Wgrane ✓';
+    try{localStorage.setItem('zs_admin','1')}catch(e){}
+  }catch(e){m.innerHTML='<span class="bad">Nie udało się: '+(e.code||e.message)+'. Sprawdź, czy reguły są opublikowane.</span>';b.disabled=false;b.dataset.c='';b.textContent='Spróbuj jeszcze raz'}
+};
+document.addEventListener('zs-auth',draw);
+window.__zsDbP.then(draw);draw();
+</script></body></html>
