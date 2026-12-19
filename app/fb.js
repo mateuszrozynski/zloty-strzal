@@ -48,6 +48,7 @@ async function fireDb() {
   const auth = A.getAuth(app);
   const prov = new A.GoogleAuthProvider();
   ZS.login = async () => { try { await A.signInWithPopup(auth, prov) } catch (e) { if (e && e.code === 'auth/popup-blocked') await A.signInWithRedirect(auth, prov); else throw e } };
+  ZS.loginEmail = (e, pw) => A.signInWithEmailAndPassword(auth, e, pw);
   ZS.logout = () => A.signOut(auth).then(() => setAdmin(false));
   A.onAuthStateChanged(auth, async u => {
     ZS.user = u;

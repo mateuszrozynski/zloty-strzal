@@ -10,6 +10,7 @@
 body{margin:0;background:#0f1a33;color:#eef1f8;font:16px/1.45 system-ui,-apple-system,sans-serif;padding:calc(16px + env(safe-area-inset-top)) 16px 32px}
 h1{color:#e2c26a;font-size:22px;margin:0 0 12px}.card{background:#17244a;border:1px solid rgba(226,194,106,.35);border-radius:14px;padding:14px;margin:12px 0}
 button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 16px;background:#e2c26a;color:#0f1a33;width:100%;margin-top:8px}
+input{font:inherit;width:100%;box-sizing:border-box;margin-top:8px;padding:12px;border-radius:12px;border:1px solid rgba(226,194,106,.5);background:#0b1430;color:#eef1f8}
 button.sec{background:transparent;color:#e2c26a;border:1px solid #e2c26a}
 pre{white-space:pre-wrap;word-break:break-all;background:#0b1430;padding:10px;border-radius:10px;font-size:12px;max-height:240px;overflow:auto}
 .mut{color:#9fb0d6;font-size:14px}a{color:#e2c26a}.ok{color:#9fe0a8}.bad{color:#f0b37a}
@@ -48,7 +49,10 @@ function draw(){
   const Z=window.ZS;
   if(!window.ZS_FB){st.innerHTML='<b>Tryb testowy.</b> <span class="mut">Baza w chmurze nie jest jeszcze podłączona, więc apka zapisuje wszystko tylko na tym telefonie. Każdy jest tu prowadzącym.</span>';return}
   if(!Z||!Z.login){st.textContent='Łączenie…';return}
-  if(!Z.user){st.innerHTML='Nie jesteś zalogowany. Chłopaki nie muszą się logować, logowanie jest tylko dla prowadzącego.<button id="lg">Zaloguj przez Google</button>';
+  if(!Z.user){st.innerHTML='Nie jesteś zalogowany. Chłopaki nie muszą się logować, logowanie jest tylko dla prowadzącego.'+
+    '<form id="lf"><input id="le" type="email" autocomplete="username" placeholder="E-mail"><input id="lp" type="password" autocomplete="current-password" placeholder="Hasło"><button>Zaloguj</button></form>'+
+    '<button class="sec" id="lg">Zaloguj przez Google</button>';
+    $('#lf').onsubmit=ev=>{ev.preventDefault();Z.loginEmail($('#le').value.trim(),$('#lp').value).catch(e=>alertMsg(e))};
     $('#lg').onclick=()=>Z.login().catch(e=>alertMsg(e));return}
   const adm=Z.isAdmin;
   st.innerHTML=`Zalogowany: <b>${Z.user.displayName||''}</b><br><span class="mut">Identyfikator: ${Z.user.uid}</span><br>`+
