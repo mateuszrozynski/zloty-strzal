@@ -56,9 +56,10 @@ function draw(){
     $('#lg').onclick=()=>Z.login().catch(e=>alertMsg(e));return}
   const adm=Z.isAdmin;
   st.innerHTML=`Zalogowany: <b>${Z.user.displayName||''}</b><br><span class="mut">Identyfikator: ${Z.user.uid}</span><br>`+
-    (adm===undefined?'Sprawdzam uprawnienia…':adm?'<span class="ok">Masz uprawnienia prowadzącego.</span>':'<span class="bad">Brak uprawnień prowadzącego (jeszcze).</span>')+
+    (adm===undefined?(Z.adminErr?'<span class="bad">Nie mogę sprawdzić uprawnień ('+Z.adminErr+').</span> <a href="#" id="rchk">Sprawdź ponownie</a>':'Sprawdzam uprawnienia…'):adm?'<span class="ok">Masz uprawnienia prowadzącego.</span>':'<span class="bad">Brak uprawnień prowadzącego (jeszcze).</span>')+
     '<button class="sec" id="lo">Wyloguj</button>';
   $('#lo').onclick=()=>Z.logout();
+  const rc=$('#rchk');if(rc)rc.onclick=e=>{e.preventDefault();Z.checkAdmin()};
   $('#rules').hidden=false;$('#rtxt').textContent=RULES(Z.user.uid);
   $('#imp').hidden=false;
 }
@@ -83,6 +84,7 @@ $('#ibtn').onclick=async()=>{
     }
     m.innerHTML='<span class="ok">Gotowe: wgrano '+n+' dokumentów.</span> Odśwież apkę.';b.textContent='Wgrane ✓';
     try{localStorage.setItem('zs_admin','1')}catch(e){}
+    Z.checkAdmin();
   }catch(e){m.innerHTML='<span class="bad">Nie udało się: '+(e.code||e.message)+'. Sprawdź, czy reguły są opublikowane.</span>';b.disabled=false;b.dataset.c='';b.textContent='Spróbuj jeszcze raz'}
 };
 document.addEventListener('zs-auth',draw);

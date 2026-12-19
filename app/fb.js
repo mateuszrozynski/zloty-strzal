@@ -50,17 +50,21 @@ async function fireDb() {
   ZS.login = async () => { try { await A.signInWithPopup(auth, prov) } catch (e) { if (e && e.code === 'auth/popup-blocked') await A.signInWithRedirect(auth, prov); else throw e } };
   ZS.loginEmail = (e, pw) => A.signInWithEmailAndPassword(auth, e, pw);
   ZS.logout = () => A.signOut(auth).then(() => setAdmin(false));
-  A.onAuthStateChanged(auth, async u => {
-    ZS.user = u;
-    document.dispatchEvent(new CustomEvent('zs-auth'));
-    if (!u) { setAdmin(false); return }
+  const check = async () => {
+    const u = ZS.user;
+    if (!u) { ZS.isAdmin = false; document.dispatchEvent(new CustomEvent('zs-auth')); setAdmin(false); return }
     let ok;
-    try { const d = await F.getDoc(F.doc(fs, 'leagues', LID)); const x = d.exists() ? d.data() : {}; ok = (x.admins || []).includes(u.uid) || x.owner === u.uid }
-    catch (e) { ZS.isAdmin = undefined; document.dispatchEvent(new CustomEvent('zs-auth')); return } /* bez sieci: nie zmieniamy trybu */
-    ZS.isAdmin = ok;
+    try { const d = await F.getDocFromServer(F.doc(fs, 'leagues', LID)); const x = d.exists() ? d.data() : {}; ok = (x.admins || []).includes(u.uid) || x.owner === u.uid }
+    catch (e) {
+      try { const d = await F.getDoc(F.doc(fs, 'leagues', LID)); const x = d.exists() ? d.data() : {}; ok = (x.admins || []).includes(u.uid) || x.owner === u.uid }
+      catch (e2) { ZS.isAdmin = undefined; ZS.adminErr = e2.code || String(e2); document.dispatchEvent(new CustomEvent('zs-auth')); return } /* bez sieci: nie zmieniamy trybu */
+    }
+    ZS.isAdmin = ok; ZS.adminErr = null;
     document.dispatchEvent(new CustomEvent('zs-auth'));
     setAdmin(ok);
-  });
+  };
+  ZS.checkAdmin = check;
+  A.onAuthStateChanged(auth, u => { ZS.user = u; ZS.isAdmin = undefined; document.dispatchEvent(new CustomEvent('zs-auth')); check() });
   const col = c => F.collection(fs, 'leagues', LID, c);
   const ref = p => { const i = p.indexOf('/'); return F.doc(fs, 'leagues', LID, p.slice(0, i), p.slice(i + 1)) };
   const wrap = s => ({ docs: s.docs.map(d => ({ id: d.id, data: () => dec(d.data()) })) });
