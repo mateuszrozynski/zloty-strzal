@@ -1,0 +1,12 @@
+/* Mecz zdalny: pasek, „Rzuca X…”, blokady */
+#zr-bar{position:relative;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px auto 0;max-width:980px;box-sizing:border-box;padding:10px 12px;border-radius:14px;
+  background:rgba(23,36,74,.95);border:1px solid rgba(226,194,106,.45);color:#eef1f8;font-size:15px}
+#zr-bar button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:8px 14px;background:#e2c26a;color:#0f1a33;cursor:pointer}
+#zr-bar button.zr-sec{background:transparent;color:#e2c26a;border:1px solid rgba(226,194,106,.6)}
+#zr-bar button:disabled{opacity:.5}
+#zr-wait{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0;padding:10px 12px;border-radius:14px;background:rgba(226,194,106,.14);border:1px solid rgba(226,194,106,.45);color:#f3e3b0;font-weight:700}
+#zr-wait .zr-dot{width:10px;height:10px;border-radius:50%;background:#e2c26a;animation:zrPulse 1.2s ease-in-out infinite}
+@keyframes zrPulse{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.1)}}
+body.zr-lock #v-gra [data-s],body.zr-lock #v-gra .mults button,body.zr-lock #v-gra #undo,
+body.zr-lockend #v-gra #lsave,body.zr-lockend #v-gra #lxtra,body.zr-lockend #v-gra #lmenu,body.zr-lockend #v-gra #undo,body.zr-lockend #v-gra #tend{pointer-events:none!important;opacity:.32!important;filter:grayscale(.4)}
+body.lockleg #zr-wait{position:fixed;left:50%;transform:translateX(-50%);top:calc(6px + env(safe-area-inset-top));z-index:20;white-space:nowrap}

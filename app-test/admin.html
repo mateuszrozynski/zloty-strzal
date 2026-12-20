@@ -4,7 +4,7 @@
 <title>Złoty Strzał – prowadzący</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-180.png?v=10">
 <meta name="theme-color" content="#0f1a33">
-<script src="config.js?v=10"></script>
+<script src="config.js?v=15"></script>
 <script>window.__zsDbP=new Promise(r=>window.__zsDbR=r);</script>
 <style>
 body{margin:0;background:#0f1a33;color:#eef1f8;font:16px/1.45 system-ui,-apple-system,sans-serif;padding:calc(16px + env(safe-area-inset-top)) 16px 32px}
@@ -25,23 +25,38 @@ pre{white-space:pre-wrap;word-break:break-all;background:#0b1430;padding:10px;bo
 <button id="ibtn">Wgraj kopię danych</button></div>
 <p><a href="./">← Wróć do apki</a></p>
 <script type="module">
-import './fb.js?v=10';
+import './fb.js?v=15';
 const $=s=>document.querySelector(s), st=$('#st'), LID=window.ZS_LEAGUE;
 const RULES=uid=>`rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function owner() { return request.auth != null && request.auth.uid == '${uid}'; }
-    function admin(lid) {
-      return owner() || (request.auth != null &&
-        request.auth.uid in get(/databases/$(database)/documents/leagues/$(lid)).data.get('admins', []));
+    function lg(lid) { return get(/databases/$(database)/documents/leagues/$(lid)).data; }
+    function member(lid) {
+      return owner() || (request.auth != null && (
+        request.auth.uid in lg(lid).get('admins', []) ||
+        exists(/databases/$(database)/documents/leagues/$(lid)/joins/$(request.auth.uid))));
     }
     match /leagues/{lid} {
       allow read: if true;
       allow write: if owner();
-      match /{col}/{id} {
-        allow read: if true;
-        allow write: if admin(lid);
+      match /secret/{d} {
+        allow read, write: if owner();
       }
+      match /joins/{u} {
+        allow read: if owner() || (request.auth != null && request.auth.uid == u);
+        allow create: if request.auth != null && request.auth.uid == u
+          && lg(lid).get('remote', false) == true
+          && request.resource.data.code == get(/databases/$(database)/documents/leagues/$(lid)/secret/invite).data.code;
+        allow delete: if owner();
+      }
+      match /{col}/{id} {
+        allow read: if col != 'secret' && col != 'joins';
+        allow write: if col != 'secret' && col != 'joins' && member(lid);
+      }
+    }
+    match /users/{u} {
+      allow read, write: if request.auth != null && request.auth.uid == u;
     }
   }
 }`;
@@ -61,7 +76,7 @@ function draw(){
   $('#lo').onclick=()=>Z.logout();
   const rc=$('#rchk');if(rc)rc.onclick=e=>{e.preventDefault();Z.checkAdmin()};
   $('#rules').hidden=false;$('#rtxt').textContent=RULES(Z.user.uid);
-  if(!window.__impChecked&&Z.raw){window.__impChecked=1;
+  if(!window.__impChecked&&Z.raw&&LID==='zloty-strzal'){window.__impChecked=1;
     const {F,fs}=Z.raw;F.getDocFromServer(F.doc(fs,'leagues',LID)).then(d=>{
       if(d.exists()&&d.data().createdAt){$('#imsg').innerHTML='<span class="ok">Kopia danych jest już w bazie.</span> Ponowne wgranie nadpisałoby nowe wyniki, więc przycisk jest wyłączony.';$('#ibtn').hidden=true}
       $('#imp').hidden=false}).catch(()=>{})}
