@@ -18,3 +18,8 @@ nav.zr-grp button[aria-current=page]{border-color:transparent!important;backgrou
 @keyframes zrIn{from{opacity:0;transform:translateY(14px) scale(.97)}}
 
 @media(prefers-reduced-motion:reduce){.zr-in>td{animation:none}.zr-pill{transition:none!important}}
+
+/* Karty: kreska nie przecina imienia – przerwa wokół imienia (Mati 20.12) */
+.fut .at{border-top:0!important}
+.fut .nm{display:flex;align-items:center;gap:12px;padding:0 2%}
+.fut .nm::before,.fut .nm::after{content:'';flex:1;height:1px;background:currentColor;opacity:.85}
