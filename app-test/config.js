@@ -29,6 +29,7 @@ window.ZS_FB = {
   window.ZS_START = !L;
   window.ZS_LEAGUE = L || null;
   window.ZS_LOCAL = L === '_local';
+  if (/\/app-test\//.test(location.pathname)) window.ZS_SND = '../app/snd/'; /* wersja testowa: nagrania komentatora z produkcji */
   window.ZS_OWNER = 'J1oa6ALJiSSvLtTSQxBtpASYSZ63';
   try { if (location.hostname === 'localhost' && ls.getItem('zs_emu')) window.ZS_EMU = true } catch (e) {}
 })();
