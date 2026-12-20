@@ -54,13 +54,14 @@
         else mine.forEach(m => { h += tile('open:' + m.id, '📡', m.name, (m.players || []).join(' vs ') || 'Mecz zdalny'); if (owner) h += '<button class="zst-btn sec zst-lnk" data-lnk="' + esc(m.id) + '" data-nm="' + esc(m.name) + '">🔗 Link-zaproszenie: ' + esc(m.name) + '</button>' });
         if (owner) {
           if (made) {
-            h += '<div class="zst-card"><b class="ok">Mecz założony ✓</b><p class="mut">Wyślij ten link obu graczom. Każdy otwiera go u siebie, loguje się i wybiera, kim jest.</p>' +
+            h += '<div class="zst-card"><b class="ok">Mecz założony ✓</b><p class="mut">Wyślij ten link graczom. Każdy otwiera go u siebie, loguje się kontem Google i klika „To ja”. Dopóki gracz nie dołączy, nikt nie wpisuje rzutów za niego.</p>' +
               '<div class="zst-link" id="zstlink">' + esc(made.link) + '</div><div class="zst-row"><button class="zst-btn" id="zstshare">Wyślij link</button><button class="zst-btn sec" id="zstcopy">Kopiuj</button></div>' +
               '<button class="zst-btn sec" id="zstopen">Otwórz ten mecz</button></div>';
           } else {
             h += '<div class="zst-sec">Nowy mecz zdalny</div><div class="zst-card"><form id="zstnew">' +
               '<input id="zstn" placeholder="Nazwa, np. Paweł vs Toczek" maxlength="40" required>' +
               '<input id="zstp1" placeholder="Gracz 1" maxlength="20" required><input id="zstp2" placeholder="Gracz 2" maxlength="20" required>' +
+              '<label class="mut zst-chk"><input type="checkbox" id="zstme" checked> Gracz 1 to ja (rzucam z tego konta)</label>' +
               '<p class="mut">Format (301/501, single/double out, liczbę legów) wybieracie przy starcie gry, jak w Złotym Strzale.</p>' +
               '<button class="zst-btn"' + (busy ? ' disabled' : '') + '>' + (busy ? 'Zakładam…' : 'Załóż mecz i daj link') + '</button></form></div>';
           }
@@ -86,7 +87,7 @@
     const lo = $('#zstlo'); if (lo) lo.onclick = e => { e.preventDefault(); z.logout && z.logout() };
     const g = $('#zstg'); if (g) g.onclick = () => z.login().catch(e => { msg = 'Nie udało się zalogować: ' + (e.code || e.message); draw() });
     const f = $('#zstf'); if (f) f.onsubmit = e => { e.preventDefault(); z.loginEmail($('#zste').value.trim(), $('#zstp').value).catch(e => { msg = 'Nie udało się zalogować: ' + (e.code || e.message); draw() }) };
-    const nf = $('#zstnew'); if (nf) nf.onsubmit = e => { e.preventDefault(); create($('#zstn').value.trim(), [$('#zstp1').value.trim(), $('#zstp2').value.trim()]) };
+    const nf = $('#zstnew'); if (nf) nf.onsubmit = e => { e.preventDefault(); create($('#zstn').value.trim(), [$('#zstp1').value.trim(), $('#zstp2').value.trim()], $('#zstme').checked) };
     const sh = $('#zstshare'); if (sh) sh.onclick = () => { if (navigator.share) navigator.share({ title: made.name, text: 'Zagrajmy w darta na odległość: ' + made.name, url: made.link }).catch(() => {}); else copy() };
     const cp = $('#zstcopy'); if (cp) cp.onclick = copy;
     root.querySelectorAll('[data-lnk]').forEach(b => b.onclick = async () => {
@@ -106,7 +107,7 @@
     for (const id of ids) { try { const d = await F.getDoc(F.doc(fs, 'leagues', id)); if (d.exists()) { const x = d.data(); out.push({ id, name: x.name || id, players: x.players || [], at: x.createdAt || 0 }) } } catch (e) {} }
     mine = out.sort((a, b) => b.at - a.at); draw();
   }
-  async function create(name, pl) {
+  async function create(name, pl, meFirst) {
     const z = Z(); if (busy || !z.raw) return;
     if (!name || pl.some(p => !p) || pl[0].toLowerCase() === pl[1].toLowerCase()) { msg = 'Podaj nazwę i dwóch różnych graczy.'; draw(); return }
     busy = true; msg = ''; draw();
@@ -115,7 +116,7 @@
       await F.setDoc(F.doc(fs, 'leagues', lid), { name, owner: uid, admins: [uid], remote: true, players: pl, createdAt: Date.now() });
       await F.setDoc(F.doc(fs, 'leagues', lid, 'secret', 'invite'), { code });
       const b = F.writeBatch(fs);
-      pl.forEach((p, i) => b.set(F.doc(fs, 'leagues', lid, 'players', slug(p) + '-' + rnd(3)), { name: p, order: i + 1, league: true }));
+      pl.forEach((p, i) => b.set(F.doc(fs, 'leagues', lid, 'players', slug(p) + '-' + rnd(3)), Object.assign({ name: p, order: i + 1, league: true }, meFirst && i === 0 ? { uid } : {})));
       await b.commit();
       made = { lid, name, link: location.origin + location.pathname + '?liga=' + lid + '&kod=' + code };
       (mine = mine || []).unshift({ id: lid, name, players: pl });

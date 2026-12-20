@@ -1,6 +1,6 @@
 /* Mecz zdalny: dwa telefony, każdy przy swojej tarczy.
    - stan lega (cur) i tak trafia do tournaments/{id}.live (liveSync w apce); tu drugi telefon go przejmuje na żywo,
-   - klawiatura działa tylko u gracza, który ma kolejkę (gracz przypięty do konta: players/{id}.uid),
+   - klawiatura działa tylko u gracza, który ma kolejkę (gracz przypięty do konta: players/{id}.uid); gracz bez konta = czekamy, aż dołączy,
    - leg zapisuje tylko zwycięzca, żeby nie było dubli,
    - pasek u góry: logowanie, „Kim jesteś?”.
    Działa tylko w lidze z remote:true (Złoty Strzał i szybki mecz bez zmian). Korzysta z mostka window.zsApp (wstrzykiwany w mkpwa.py do bloku apki). */
@@ -56,9 +56,13 @@
     if (!R.on) return;
     const a = A(), cur = a && a.cur, view = a && a.view, sim = a && a.sim;
     bar();
-    const b = document.body; b.classList.remove('zr-lock', 'zr-lockend');
+    const b = document.body; b.classList.remove('zr-lock', 'zr-lockend', 'zr-lockstart');
     const old = document.getElementById('zr-wait'); if (old) old.remove();
-    if (!cur || typeof view === 'undefined' || view !== 'gra') return;
+    if (view !== 'gra') return;
+    /* meczu nie da się zacząć, dopóki wszyscy gracze nie dołączą przez link */
+    const miss = ((a && a.players) || []).filter(p => !p.hidden && !p.uid).map(p => p.name);
+    if (miss.length) { b.classList.add('zr-lockstart'); wait('Czekamy, aż dołączy: ' + miss.join(', ') + '. Wyślij link-zaproszenie (ekran startowy → Mecz zdalny).') ; if (!cur) return }
+    if (!cur) return;
     let s; try { s = sim(cur.order, cur.ev, cur) } catch (e) { return }
     const u = me();
     if (s.phase === 'done') {
@@ -68,7 +72,8 @@
     }
     if (s.who == null) return;
     const nm = cur.order[s.who], ou = ownerOf(nm);
-    if (ou && ou !== u) { b.classList.add('zr-lock'); wait('Rzuca ' + nm + '…') }
+    if (!ou) { b.classList.add('zr-lock'); if (!miss.length) wait(nm + ' jeszcze nie dołączył. Wyślij mu link-zaproszenie.') }
+    else if (ou !== u) { b.classList.add('zr-lock'); wait('Rzuca ' + nm + '…') }
   }
   function wait(t) {
     const g = document.getElementById('v-gra'); if (!g) return;

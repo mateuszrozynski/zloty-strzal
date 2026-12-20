@@ -10,3 +10,4 @@
 body.zr-lock #v-gra [data-s],body.zr-lock #v-gra .mults button,body.zr-lock #v-gra #undo,
 body.zr-lockend #v-gra #lsave,body.zr-lockend #v-gra #lxtra,body.zr-lockend #v-gra #lmenu,body.zr-lockend #v-gra #undo,body.zr-lockend #v-gra #tend{pointer-events:none!important;opacity:.32!important;filter:grayscale(.4)}
 body.lockleg #zr-wait{position:fixed;left:50%;transform:translateX(-50%);top:calc(6px + env(safe-area-inset-top));z-index:20;white-space:nowrap}
+body.zr-lockstart #v-gra #tstart,body.zr-lockstart #v-gra #lstart{pointer-events:none!important;opacity:.32!important;filter:grayscale(.4)}

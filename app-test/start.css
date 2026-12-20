@@ -26,3 +26,4 @@
 @keyframes zstIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .zs-home{font-size:20px;line-height:1;color:#e2c26a;text-decoration:none;padding:4px 8px 4px 0;margin-right:4px}
 #zs-start .zst-lnk{margin:-4px 0 14px;padding:9px 12px;font-size:14px}
+#zs-start .zst-chk{display:flex;align-items:center;gap:10px;margin-top:10px}#zs-start .zst-chk input{width:auto;margin:0}
