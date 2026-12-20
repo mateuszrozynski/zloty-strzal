@@ -315,6 +315,8 @@ body.lockleg #gx-xmas{height:20px;opacity:.9}
  if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 })();</script>
 <script type="module" src="fb.js?v=10"></script>
+<link rel="stylesheet" href="ruch.css?v=12">
+<script src="ruch.js?v=11" defer></script>
 <style>
 html.zs-ro nav button[data-v="gra"],html.zs-ro #v-gra,html.zs-ro #gres{display:none!important}
 body:not(.lockleg){padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
@@ -322,6 +324,14 @@ body:not(.lockleg) #gx-xmas{top:env(safe-area-inset-top)}
 .zs-role{margin-left:auto;font-size:13px;color:#c9d3ea;text-decoration:none;border:1px solid rgba(226,194,106,.5);border-radius:999px;padding:4px 10px;white-space:nowrap}
 .zs-testbar{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom));z-index:9999;background:rgba(226,194,106,.92);color:#0f1a33;font-weight:700;font-size:12px;border-radius:999px;padding:4px 12px;pointer-events:none;white-space:nowrap}
 html.zs-test .zs-testbar{display:block}
+</style>
+<style>
+.tile.oxh{grid-column:1/-1;background:none;border:0;padding:6px 2px 0;text-align:left}
+.tile.oxh span{color:var(--gold2,#e2c26a);font-size:13px;letter-spacing:.02em}
+.tile.oxh b{display:none}
+.tile.ox{background:linear-gradient(160deg,#2b3a5e,#22304f);border:1px solid rgba(226,194,106,.45)}
+.tile.ox span{color:#e2c26a}
+.tile.ox b{color:#f4ecd6}
 </style>
 </head>
 <body>
@@ -1471,23 +1481,20 @@ function renderTabela(){
     for(const x of r){let n=0,pl=0,beat=0,opp=0,st=0,best=0,lst=0;const cnt=[];
       for(const l of tl){const m=l.place.length,k=l.place.indexOf(x.name);if(k<0)continue;n++;pl+=k+1;beat+=m-1-k;opp+=m-1;cnt[k]=(cnt[k]||0)+1;if(k===m-1)lst++;if(k===0){st++;best=Math.max(best,st)}else st=0}
       const e=XS[x.name];DS[x.name]={n,lst,avg:n?pl/n:NaN,beat,opp,oc:opp?Math.round(50+50*beat/opp):null,cnt,best,sAvg:e&&e.nl?e.lp/e.nl:NaN}}
-    const ocR=[...r].map(x=>DS[x.name].oc).filter(v=>v!=null).sort((a,b)=>b-a);
+    const ocR=[...r].map(x=>OD[x.name]?OD[x.name].d:null).filter(v=>v!=null).sort((a,b)=>b-a);
     const ocCls=v=>v==null?'pvx':['lead','pv2','pv3'][ocR.indexOf(v)]||'pvx';
     const maxN=Math.max(0,...tl.map(l=>l.place.length));
     el.innerHTML=sw+`<div class="filt"><label>Turniej <select id="tday">${played.map(x=>`<option value="${esc(x.id)}" ${x.id===t.id?'selected':''}>${esc(fmtD(x.date))}${x.status==='active'?' (w trakcie)':''}${x.friendly?' (towarzyski)':''}</option>`).join('')}</select></label><span class="mut">${tl.length} legów</span></div>
-    <div class="scroll"><table class="dayt"><thead><tr><th></th><th class="nmh">Zawodnik</th><th class="odh">OVR dnia</th><th class="pkh">Pkt</th><th class="sub och">Ocena dnia</th><th class="sub">Wygrane legi</th>${tl.map(l=>`<th class="sub">Leg ${l.legNo}</th>`).join('')}</tr></thead><tbody>
-    ${r.map((x,i)=>`<tr class="rw mobx ${i===0?'top':''}${openT.has(x.name)?' open':''}" data-nm="${esc(x.name)}"><td><span class="pos">${i+1}</span></td>${whoCell(x.name,i)}${odC(x.name)}${(h=>h.includes('class="gap"')?h:h.replace('</td>','<span class="gap" style="visibility:hidden">–</span></td>'))(pkCell(x.pts,i,r[0].pts))}<td class="sub occ"><span class="ocv ${ocCls(DS[x.name].oc)}">${DS[x.name].oc??'–'}</span></td><td class="sub wlc"><div class="wlw"><span class="wlb ${x.wins?(i===0||x.wins===r[0].wins?'top':''):'zero'}"><span class="wli">🎯</span>${x.wins}</span><span class="pips" title="${x.wins} z ${DS[x.name].n||tl.length} legów">${Array.from({length:DS[x.name].n||tl.length},(_,k)=>`<i class="${k<x.wins?'on':''}"></i>`).join('')}</span></div></td>${tl.map(l=>{const k=l.place.indexOf(x.name);return `<td class="sub lc"><i class="lgc m${k<0?0:Math.min(k+1,4)}">${k<0?'–':k+1}</i></td>`}).join('')}</tr>${detRow(x.name,[['Punkty',x.pts,'g'],['Ocena dnia',DS[x.name].oc??'–'],['Wygrane legi',x.wins],['Legi',tl.filter(l=>l.place.includes(x.name)).length]],`<div class="lgl">Miejsca w kolejnych legach</div><div class="lgr">${tl.map(l=>{const k=l.place.indexOf(x.name);return `<div class="lg"><i class="m${k<0?0:Math.min(k+1,4)}">${k<0?'–':k+1}</i><small>Leg ${l.legNo}</small></div>`}).join('')}</div>`)}`).join('')}</tbody></table></div>
+    <div class="scroll"><table class="dayt"><thead><tr><th></th><th class="nmh">Zawodnik</th><th class="odh">OVR dnia</th><th class="pkh">Pkt</th><th class="sub">Wygrane legi</th>${tl.map(l=>`<th class="sub">Leg ${l.legNo}</th>`).join('')}</tr></thead><tbody>
+    ${r.map((x,i)=>`<tr class="rw mobx ${i===0?'top':''}${openT.has(x.name)?' open':''}" data-nm="${esc(x.name)}"><td><span class="pos">${i+1}</span></td>${whoCell(x.name,i)}${odC(x.name)}${(h=>h.includes('class="gap"')?h:h.replace('</td>','<span class="gap" style="visibility:hidden">–</span></td>'))(pkCell(x.pts,i,r[0].pts))}<td class="sub wlc"><div class="wlw"><span class="wlb ${x.wins?(i===0||x.wins===r[0].wins?'top':''):'zero'}"><span class="wli">🎯</span>${x.wins}</span><span class="pips" title="${x.wins} z ${DS[x.name].n||tl.length} legów">${Array.from({length:DS[x.name].n||tl.length},(_,k)=>`<i class="${k<x.wins?'on':''}"></i>`).join('')}</span></div></td>${tl.map(l=>{const k=l.place.indexOf(x.name);return `<td class="sub lc"><i class="lgc m${k<0?0:Math.min(k+1,4)}">${k<0?'–':k+1}</i></td>`}).join('')}</tr>${detRow(x.name,[['Punkty',x.pts,'g'],['OVR dnia',OD[x.name]?OD[x.name].d:'–'],['Wygrane legi',x.wins],...(o=>{const f=v=>v==null?'–':v.toFixed(1).replace('.',',');return o?[['Z czego jest OVR dnia','','oxh'],['Wynik',f(o.W),'ox',`${o.beat}/${o.opp} pokonanych`],['Rzuty',f(o.R),'ox',o.R!=null?`śr. ${f(o.avg)}`:'brak rzutów'],['Zejście',f(o.Z),'ox',o.Z!=null?`${o.hit}/${o.att} trafień`:'']]:[]})((OD[x.name]||{}).x)],`<div class="lgl">Miejsca w kolejnych legach</div><div class="lgr">${tl.map(l=>{const k=l.place.indexOf(x.name);return `<div class="lg"><i class="m${k<0?0:Math.min(k+1,4)}">${k<0?'–':k+1}</i><small>Leg ${l.legNo}</small></div>`}).join('')}</div>`)}`).join('')}</tbody></table></div>
     <p class="note">Leg 1, Leg 2… = miejsce w danym legu. Punkty za leg: przy n graczach 1. miejsce = n pkt … ostatnie = 1 pkt.</p>
     ${(()=>{const F=funFacts(t);return F.length?`<h3 class="dsh">💬 Ciekawostki dnia</h3><div class="funl">${F.map(f=>`<div class="dlose">${f}</div>`).join('')}</div>`:''})()}
     ${tl.length?`<h3 class="dsh">Statystyki dnia</h3><div class="dsg">${r.map((x,i)=>{const d=DS[x.name],diff=d.sAvg-d.avg;return `<div class="dsc">
-      <div class="dsh2">${avatar(x.name,i)}<b class="dsn">${esc(x.name)}</b><span class="ocb"><small>Ocena dnia</small><span class="pv ${ocCls(d.oc)}">${d.oc??'–'}</span></span></div>
-      <div class="dsr"><span>Średnie miejsce w legu</span><b>${fx(d.avg)}</b></div>
-      ${isFinite(d.sAvg)?`<div class="dss">reszta sezonu: ${fx(d.sAvg)} <i class="${diff>0.005?'up':diff<-0.005?'dn':'eq'}">${diff>0.005?'▲ lepiej':diff<-0.005?'▼ gorzej':'='}</i></div>`:''}
-      <div class="dsr"><span>Pokonani rywale w legach</span><b>${d.beat} z ${d.opp}</b></div>
+      <div class="dsh2">${avatar(x.name,i)}<b class="dsn">${esc(x.name)}</b><span class="ocb"><small>OVR dnia</small><span class="pv ${ocCls(OD[x.name]?OD[x.name].d:null)}">${OD[x.name]?OD[x.name].d:'–'}</span></span></div>
       <div class="dsr"><span>Najdłuższa seria wygranych legów</span><b>${d.best}</b></div>
-      ${(o=>o?`<div class="gx-odx"><div class="gx-odt"><span>OVR dnia</span><b>${r0(o.ovr)}</b></div><div class="gx-odp"><span>Wynik<b>${o.W.toFixed(1).replace('.',',')}</b><small>${o.beat}/${o.opp} pokonanych</small></span>${o.R!=null?`<span>Rzuty<b>${o.R.toFixed(1).replace('.',',')}</b><small>śr. ${o.avg.toFixed(1).replace('.',',')}</small></span><span>Zejście<b>${o.Z.toFixed(1).replace('.',',')}</b><small>${o.hit}/${o.att} trafień</small></span>`:'<span><small>brak zapisanych rzutów – liczy się sam wynik</small></span>'}</div></div>`:'')((OD[x.name]||{}).x)}
+      ${(o=>o?`<div class="gx-odx"><div class="gx-odt"><span>Z czego jest OVR dnia</span></div><div class="gx-odp"><span>Wynik<b>${o.W.toFixed(1).replace('.',',')}</b><small>${o.beat}/${o.opp} pokonanych</small></span>${o.R!=null?`<span>Rzuty<b>${o.R.toFixed(1).replace('.',',')}</b><small>śr. ${o.avg.toFixed(1).replace('.',',')}</small></span><span>Zejście<b>${o.Z.toFixed(1).replace('.',',')}</b><small>${o.hit}/${o.att} trafień</small></span>`:'<span><small>brak zapisanych rzutów – liczy się sam wynik</small></span>'}</div></div>`:'')((OD[x.name]||{}).x)}
     </div>`}).join('')}</div>
-    <p class="note">Ocena dnia = 50 + 50 × (pokonani rywale ÷ wszyscy możliwi rywale w legach). Wygrany leg w 4-osobowym = 3 pokonanych.</p><p class="note gx-odn"><b>OVR dnia</b> = jak grałeś, nie tylko gdzie skończyłeś: 40% <b>Wynik</b> (75 + 60 × (pokonani ÷ możliwi − ½)), 40% <b>Rzuty</b> (średnia 3 lotek + 40), 20% <b>Zejście</b> (65 + 0,8 × skuteczność w %; przy małej liczbie prób ocena jest ostrożniejsza). Kolejki nadrabiane i korekty nie liczą się do rzutów. ▲▼ = różnica względem Twojego OVR z tego roku sprzed turnieju.</p>`:''}`;
+    <p class="note gx-odn"><b>OVR dnia</b> = jak grałeś w tym turnieju, nie tylko gdzie skończyłeś: 40% <b>Wynik</b> (75 + 60 × (pokonani ÷ możliwi − ½)), 40% <b>Rzuty</b> (średnia 3 lotek + 40), 20% <b>Zejście</b> (65 + 0,8 × skuteczność w %; przy małej liczbie prób ocena jest ostrożniejsza). Kolejki nadrabiane i korekty nie liczą się do rzutów. ▲▼ = różnica względem Twojego OVR sezonu sprzed turnieju. Wygrany leg w 4-osobowym = 3 pokonanych.</p>`:''}`;
     const sel=$('#tday');if(sel)sel.onchange=e=>{tabDay=e.target.value;render()};
     bindTab();return}
   if(tabMode==='legacy'){const {ys,rows}=allTime();DC=9;
@@ -1532,7 +1539,7 @@ function seasonTable(L){DC=8+(L.some(r=>r.kor)?1:0);let OW=null;const OH=nm=>{tr
   const formOf=nm=>`<span class="fmw">${last5.map(({t,r})=>{const k=r.findIndex(x=>x.name===nm);return k<0?fmI(t,-1):fmI(t,k,r[k].pts)}).join('')}</span>`;for(const o of ratings())RT[o.name]=o;const RP={};try{if(chron.length>1){const pr=chron.slice(0,-1);for(const o of ratings({ts:pr,ls:legs.filter(l=>pr.some(z=>z.id===l.tid))}))RP[o.name]=Math.round(o.ovr)}}catch(e){}
   const ovC=nm=>{const o=RT[nm];if(!o)return '<td class="odc"></td>';const v=Math.round(o.ovr),b=RP[nm],df=b==null?null:v-b;return `<td class="odc"><span class="pv pvx gx-odv">${v}</span>${!df?'<span class="gap" style="visibility:hidden">–</span>':`<span class="gap gx-odd ${df>0?'up':'dn'}" title="zmiana po ostatnim turnieju">${df>0?'▲'+df:'▼'+(-df)}</span>`}</td>`};const pc=(a,b)=>b?Math.round(a/b*100)+'%':'–';return `<div class="scroll"><table><thead><tr><th></th><th class="nmh">Zawodnik</th><th class="odh">OVR</th><th class="pkh">Pkt</th><th class="frh">Forma</th>${L.some(r=>r.kor)?'<th class="sub">korekta</th>':''}<th class="sub" style="text-align:center">Występy</th><th class="sub mdh">Podia</th><th class="sub" style="text-align:center">Wygrane legi</th></tr></thead><tbody>
   ${L.map((r,i)=>`<tr class="rw ${i===0?'top':''}${openT.has(r.name)?' open':''}" data-nm="${esc(r.name)}"><td class="pc"><span class="pos">${i+1}</span>${mv(r.name,i)}</td>${whoCell(r.name,i,formOf(r.name))}${ovC(r.name)}${(h=>h.includes('class="gap"')?h:h.replace('</td>','<span class="gap" style="visibility:hidden">–</span></td>'))(pkCell(r.tot,i,L[0].tot))}<td class="frc">${formOf(r.name)}</td>${L.some(x=>x.kor)?`<td class="sub">${r.kor?'+'+r.kor:''}</td>`:''}<td class="sub att"><b>${r.app}</b><small>z ${chron.length}</small><span class="ab"><i style="width:${chron.length?Math.round(r.app/chron.length*100):0}%"></i></span></td><td class="sub mdc"><span class="md d1" title="1. miejsca">${r.p1}</span><span class="md d2" title="2. miejsca">${r.p2}</span><span class="md d3" title="3. miejsca">${r.p3}</span></td><td class="sub att lw">${(()=>{const n=((X[r.name]||{}).nl||0)+((X[r.name]||{}).nlFix||0),pc=n?Math.round(r.legW/n*100):0;return `<b>${r.legW}</b><small>z ${n} · ${pc}%</small><span class="ab"><i style="width:${Math.round(pc/Math.max(1,...L.map(x=>{const m=(X[x.name]||{}).nl||0;return m?x.legW/m*100:0}))*100)}%"></i></span>`})()}</td></tr>${(()=>{const e=X[r.name]||{},o=RT[r.name];return ((nm,h)=>detHtml(nm,h+OH(nm)))(r.name,(()=>{const NL=(e.nl||0)+(e.nlFix||0),gap=i>0?{k:'Strata do miejsca wyżej',v:`−${L[i-1].tot-r.tot}`,s:`pkt do ${esc(L[i-1].name)}`}:{k:'Przewaga nad 2. miejscem',v:L[1]?`+${r.tot-L[1].tot}`:'–',s:L[1]?`pkt nad ${esc(L[1].name)}`:''};
-  return `<div class="gx"><div class="gxo"><div class="gxo1"><span>OVR live</span><b>${o?r0(o.ovr):'–'}</b><small>ocena karty</small></div><div class="gxo2"><div><b>${r.app}</b><span>występów</span></div><div><b>${e.absN??'–'}</b><span>nieobecności</span></div>${r.kor?`<div><b>+${r.kor}</b><span>korekta</span></div>`:''}</div></div>
+  return `<div class="gx"><div class="gxo"><div class="gxo1"><span>OVR sezonu</span><b>${o?r0(o.ovr):'–'}</b><small>jak na karcie</small></div><div class="gxo2"><div><b>${r.app}</b><span>występów</span></div><div><b>${e.absN??'–'}</b><span>nieobecności</span></div>${r.kor?`<div><b>+${r.kor}</b><span>korekta</span></div>`:''}</div></div>
   <div class="gxm"><div class="gxmr"><div class="gxd g1"><i>1</i><b>${r.p1}</b><span>1. miejsca</span></div><div class="gxd g2"><i>2</i><b>${r.p2}</b><span>2. miejsca</span></div><div class="gxd g3"><i>3</i><b>${r.p3}</b><span>3. miejsca</span></div></div><small>${r.p1} ${r.p1===1?'wygrany':'wygranych'} z ${r.app} turniejów (${pc(r.p1,r.app)})</small></div>
   <div class="gxg"><div class="gxt"><span>Wygrane legi</span><b>${r.legW??0}</b><small>z ${NL} (${pc(r.legW,NL)})</small></div><div class="gxt"><span>Legi na podium</span><b>${e.lpod||0}</b><small>z ${NL} (${pc(e.lpod,NL)})</small></div><div class="gxt"><span>Średnio pkt na turniej</span><b>${f1(r.play/r.app)}</b><small>z ${r.app} turniejów</small></div><div class="gxt"><span>Średnie miejsce w legu</span><b>${e.nl?f2(e.lp/e.nl):'–'}</b><small>im bliżej 1, tym lepiej</small></div></div>
   <div class="gxb"><div><span>${gap.k}</span><b class="${i>0?'':'gd'}">${gap.v}</b><small>${gap.s}</small></div><div><span>Najdłuższa seria podiów</span><b>${e.podStreak??'–'}</b><small>${e.podStreak?`z rzędu (${fmtD(e.podFrom).slice(0,5)}–${fmtD(e.podTo).slice(0,5)})`:'z rzędu'}</small></div></div></div>`})())})()}`).join('')}</tbody></table></div>`}
@@ -1653,13 +1660,13 @@ const ACH_DEF=[
  {id:'hat',ic:'🎯',nm:'Hat-trick',ds:'3 wygrane legi z rzędu w jednym turnieju.',tier:'b'},
  {id:'dom',ic:'💪',nm:'Dominacja',ds:'Co najmniej 60% wygranych legów w turnieju (min. 8 legów).',tier:'g'},
  {id:'nolast',ic:'🛡',nm:'Nigdy ostatni',ds:'Ani razu ostatni w legu przez cały turniej (min. 8 legów).',tier:'s'},
- {id:'oc90',ic:'⭐',nm:'Ocena dnia 90+',ds:'Ocena dnia co najmniej 90 (pokonani rywale w legach).',tier:'g'},
+ {id:'oc90',ic:'⭐',nm:'OVR dnia 90+',ds:'OVR dnia co najmniej 90 w jednym turnieju.',tier:'g'},
  {id:'tws',ic:'🏆',nm:'Seria wygranych turniejów',ds:'Najwięcej wygranych turniejów z rzędu (od 2).',tier:'g',ser:1},
  {id:'pds',ic:'🥇',nm:'Seria podiów',ds:'Najwięcej turniejów z rzędu na podium (od 5).',tier:'s',ser:1},
  {id:'rec',ic:'📈',nm:'Rekord punktów w turnieju',ds:'Najwięcej punktów zdobytych w jednym turnieju w sezonie.',tier:'g',ser:1}];
 function achievements(tsIn){const ts=[...(tsIn||seasonData().ts)].sort((a,b)=>(a.date+(a.createdAt||0))<(b.date+(b.createdAt||0))?-1:1);
   const H={};ACH_DEF.forEach(a=>H[a.id]=[]);const hit=(id,nm,t,val)=>H[id].push({nm,d:fmtD(t.date),tid:t.id,val});
-  const tw={},pd={},bestTw={},bestPd={};let rec=0;const recH=[];
+  const DOc=new Map(),tw={},pd={},bestTw={},bestPd={};let rec=0;const recH=[];
   for(const t of ts){const tl=legs.filter(l=>l.tid===t.id).sort((a,b)=>a.legNo-b.legNo),r=tourPts(t,tl);
     if(tl.length)for(const x of r){let st=0,best=0,last=0,beat=0,opp=0,w=0,n=0;
       for(const l of tl){const k=l.place.indexOf(x.name);if(k<0)continue;n++;if(k===0){st++;w++;best=Math.max(best,st)}else st=0;if(k===l.place.length-1)last++;beat+=l.place.length-1-k;opp+=l.place.length-1}
@@ -1668,7 +1675,7 @@ function achievements(tsIn){const ts=[...(tsIn||seasonData().ts)].sort((a,b)=>(a
       if(best>=4)hit('s4',x.name,t,best+' z rzędu');else if(best>=3)hit('hat',x.name,t,'3 z rzędu');
       if(tl.length>=8&&w/tl.length>=.6)hit('dom',x.name,t,w+' z '+tl.length);
       if(tl.length>=8&&last===0)hit('nolast',x.name,t,tl.length+' legów');
-      const oc=opp?Math.round(50+50*beat/opp):0;if(oc>=90)hit('oc90',x.name,t,'ocena '+oc)}
+      if(!DOc.has(t.id))DOc.set(t.id,dayOvr(tl));const ov=(DOc.get(t.id)[x.name]||{}).ovr;if(ov!=null&&r0(ov)>=90)hit('oc90',x.name,t,'OVR '+r0(ov))}
     r.forEach((x,k)=>{if(x.pts>rec){rec=x.pts;recH.length=0}if(x.pts===rec)recH.push({nm:x.name,d:fmtD(t.date),tid:t.id,val:x.pts+' pkt'});
       tw[x.name]=k===0?(tw[x.name]||0)+1:0;pd[x.name]=k<3?(pd[x.name]||0)+1:0;
       if(tw[x.name]>=2&&tw[x.name]>(bestTw[x.name]?.v||0))bestTw[x.name]={v:tw[x.name],t};
@@ -1736,9 +1743,9 @@ function renderKarty(){
   let Rt;
   if(kMode==='final')Rt=Object.entries(FINAL2026.d).map(([name,v])=>({name,ovr:v.ovr,A:{LEG:v.A[0],DOM:v.A[1],TRN:v.A[2],CON:v.A[3],WIN:v.A[4],POD:v.A[5]},nl:v.nl,W:v.W,nt:v.nt,tw:v.tw,p:v.p,m:v.m,pts:v.pts,q:v.q})).sort((a,b)=>b.ovr-a.ovr||a.m-b.m);
   else{const L=league();Rt=ratings().map(o=>{const k=L.findIndex(r=>r.name===o.name),r=L[k];return {...o,nt:o.tp.length,m:k>=0?k+1:null,pts:r?r.tot:null,p:r?[r.p1,r.p2,r.p3]:null,q:qOf(o.name)}})}
-  const sw=`<div class="mults" style="margin:14px 0"><button data-km="live" aria-pressed="${kMode==='live'}">OVR live</button><button data-km="final" aria-pressed="${kMode==='final'}">Koniec 2026</button><span></span></div>`;
+  const sw='';
   const filt=kMode==='live'?`<div class="filt">${seasonSel()}</div>`:`<p class="note">Stan ${FINAL2026.asOf}. Po Wigilii (17.12) wartości zostaną podmienione na końcowe i zamrożone.</p>`;
-  $('#v-karty').innerHTML=`<h2>${kMode==='final'?'Karty 2026 – koniec roku':`Karty ${esc(y)} – OVR live`}</h2>${sw}${filt}
+  $('#v-karty').innerHTML=`<h2>${kMode==='final'?'Karty 2026 – koniec roku':`Karty ${esc(y)} – OVR sezonu`}</h2>${sw}${filt}
   ${Rt.length?`<div class="cards">${Rt.map((o,i)=>{const st=S[o.name],im=imgOf(o.name),cls=i===0?'gold':i<3?'silver':'navy',NM=esc(o.name).toUpperCase();
     const at=[['CHECKOUT',o.A.LEG],['DOMINACJA',o.A.DOM],['POZIOM',o.A.TRN],['STABILNOŚĆ',o.A.CON],['WYKOŃCZENIE',o.A.WIN],['REGULARNOŚĆ',o.A.POD]];
     const e=X[o.name];
@@ -1759,12 +1766,12 @@ function renderKarty(){
     <div class="fut ${cls}">${im?`<img src="${im}" alt="">`:''}<div class="ovr">${r0(o.ovr)}</div><div class="lb">OVERALL</div><div class="rk">${o.m||i+1}.</div><div class="lb">${o.m?'W LIDZE':'W RANKINGU OVR'}</div>
     <div class="nm">${NM}</div><div class="at">${at.map(([k,v])=>`<div><b>${r0(v)}</b>${k}</div>`).join('')}</div>
     <div class="ds">${st&&st.darts?`śr. ${f2(st.pts/st.darts*3)} · 180: ${st.s180} · `:''}${o.nl} legów · ${o.nt} turn.</div></div>
-    <div class="fut ${cls} back"><div class="bh">${NM}</div><div class="bs">OVR ${r0(o.ovr)} · ${kMode==='final'?'KONIEC 2026':'LIVE '+esc(y)}</div>
+    <div class="fut ${cls} back"><div class="bh">${NM}</div><div class="bs">OVR ${r0(o.ovr)} · ${kMode==='final'?'KONIEC 2026':'SEZON '+esc(y)}</div>
     <div class="bt6">${[['Miejsce w lidze',o.m?`${o.m}.`:'–',o.pts!=null?o.pts+' pkt':''],['Rozegrane turnieje',o.nt,`wygranych: ${o.tw}`],['Podia w turniejach',o.p?o.p.reduce((s,x)=>s+x,0):'–',o.p?`🥇 ${o.p[0]}  🥈 ${o.p[1]}  🥉 ${o.p[2]}`:''],['Wygrane legi',`${o.W+(e&&e.wFix||0)}`,`z ${o.nl+(e&&e.nlFix||0)} legów (${o.nl?Math.round((o.W+(e&&e.wFix||0))/(o.nl+(e&&e.nlFix||0))*100):0}%)`],['Średnie miejsce w legu',e&&e.nl?f2(e.lp/e.nl):'–','1 = zawsze wygrywa'],['Punkty na turniej',e&&e.nt?f1(e.tpts/e.nt):'–','średnio']].map(([k,v,s])=>`<div><span>${k}</span><b>${v}</b>${s?`<small>${s}</small>`:''}</div>`).join('')}</div>
     ${e&&e.tr.length?`<div class="lb2" style="margin-top:8px">MIEJSCA W OSTATNICH TURNIEJACH (NAJNOWSZY PO LEWEJ)</div><div class="fd">${e.tr.slice(-5).reverse().map(p=>`<i class="${p<=3?'pod':''}">${p}</i>`).join('')}</div>`:''}
     <button class="more" data-more="${esc(o.name)}">Więcej statystyk</button>
     <div class="bt">stuknij, aby odwrócić</div></div>
-    ${(DET[o.name]=`<h2 style="margin:0">${NM}</h2><p class="mut" style="margin:4px 0 12px">OVR ${r0(o.ovr)} · ${kMode==='final'?'koniec 2026':'live '+esc(y)}</p>
+    ${(DET[o.name]=`<h2 style="margin:0">${NM}</h2><p class="mut" style="margin:4px 0 12px">OVR ${r0(o.ovr)} · ${kMode==='final'?'koniec 2026':'sezon '+esc(y)}</p>
     <div class="kv">${rows.map(([k,v])=>`<span>${k}</span><b>${v}</b>`).join('')}</div>
     ${e&&e.tr.length?(()=>{const n=Math.min(5,e.tr.length),sp=e.trp.slice(-5).reduce((s,x)=>s+x,0);return `<div class="kv" style="margin-top:6px"><span>Punkty w ${n} ostatnich turniejach</span><b>${sp} (śr. ${f1(sp/n)} na turniej)</b><span>Średnie miejsce w ${n} ostatnich turniejach</span><b>${f1(e.tr.slice(-5).reduce((s,x)=>s+x,0)/n)}</b>${o.q&&o.q.some(Boolean)?`<span>Średni OVR z kwartałów</span><b>${f1(o.q.filter(Boolean).reduce((s,v)=>s+v[0],0)/o.q.filter(Boolean).length)}</b>`:''}</div>`})():''}
     ${sparkQ(o.q)}
