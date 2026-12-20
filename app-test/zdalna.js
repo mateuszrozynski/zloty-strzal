@@ -5,7 +5,7 @@
    - pasek u góry: logowanie, „Kim jesteś?”.
    Działa tylko w lidze z remote:true (Złoty Strzał i szybki mecz bez zmian). Korzysta z mostka window.zsApp (wstrzykiwany w mkpwa.py do bloku apki). */
 (function () {
-  const R = window.zsRemote = { on: false };
+  const R = window.zsRemote = { on: false, said: '', seen: 0 };
   const Z = () => window.ZS || {};
   const me = () => (Z().user && Z().user.uid) || null;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -24,6 +24,7 @@
     /* dźwięk na telefonie, który głównie ogląda: iOS odblokowuje audio dopiero po dotknięciu ekranu */
     const un = () => { try { A().audioOn() } catch (e) {} };
     ['touchend', 'click'].forEach(t => document.addEventListener(t, un, { passive: true }));
+    R.seen = Date.now();
     adopt(); try { A().render() } catch (e) {}
   }
 
@@ -43,17 +44,21 @@
       return;
     }
     const L = t.live;
-    if (L.by && L.by === me()) return; /* echo własnego zapisu */
+    if (L.by && L.by === me()) { R.seen = Date.now(); return } /* echo własnego zapisu */
     if (cur && cur.tid === L.tid && cur.legNo === L.legNo && JSON.stringify(cur.ev) === JSON.stringify(L.ev)) return;
     const same = cur && cur.tid === L.tid && cur.legNo === L.legNo, old = same ? cur.ev.slice() : null;
     const nc = clone(L); a.cur = nc; a.mult = 1; a.legHold = false; a.legMsg = ''; store(nc);
-    /* komentator po stronie widza: lotka po lotce */
-    if (same && L.ev.length > old.length && JSON.stringify(L.ev.slice(0, old.length)) === JSON.stringify(old)) {
-      for (let i = old.length; i + 2 <= L.ev.length; i += 2) {
-        try { a.announce(a.sim(nc.order, L.ev.slice(0, i), nc), a.sim(nc.order, L.ev.slice(0, i + 2), nc), nc.order) } catch (e) { console.warn(e) }
-      }
+    /* komentator po stronie widza: tylko świeży przyrost (max 1 kolejka = 3 lotki), każdy stan raz.
+       Po wybudzeniu telefonu / pierwszym wczytaniu albo większym skoku – cisza, żeby nie czytał zaległych wyników. */
+    const key = L.tid + '|' + L.legNo + '|' + L.ev.length;
+    if (same && L.ev.length > old.length && L.ev.length - old.length <= 6 && R.said !== key && R.seen > 0 && !R.slept &&
+        JSON.stringify(L.ev.slice(0, old.length)) === JSON.stringify(old)) {
+      R.said = key;
+      try { a.announce(a.sim(nc.order, old, nc), a.sim(nc.order, L.ev, nc), nc.order) } catch (e) { console.warn(e) }
     }
+    R.seen = Date.now(); R.slept = document.hidden;
   }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) R.slept = true });
   function store(cur) { try { if (cur) localStorage.setItem('zs_live', JSON.stringify(cur)); else localStorage.removeItem('zs_live') } catch (e) {} }
 
   /* po każdym renderze: blokada klawiatury / zapisu lega + pasek */
