@@ -62,17 +62,15 @@
    i klika oryginalny przycisk, więc logika apki się nie zmienia. */
 (()=>{
  function init(){
-  const nav=document.querySelector('header nav');if(!nav||document.querySelector('.zr-bar'))return;
+  const nav=document.querySelector('header nav');if(!nav||document.querySelector('.zr-mb'))return;
   document.documentElement.classList.add('zr-menu');
-  const bar=document.createElement('div');bar.className='zr-bar';
-  bar.innerHTML='<button class="zr-mb" type="button" aria-label="Menu" aria-expanded="false">☰</button><button class="zr-cur" type="button"></button><span></span>';
-  nav.parentNode.insertBefore(bar,nav);
+  const wrap=nav.parentNode,mb=document.createElement('button');
+  mb.className='zr-mb';mb.type='button';mb.setAttribute('aria-label','Menu');mb.setAttribute('aria-expanded','false');mb.textContent='☰';
+  wrap.prepend(mb);
   const dim=document.createElement('div');dim.className='zr-dim';
   const mp=document.createElement('div');mp.className='zr-mp';mp.setAttribute('role','menu');
   document.body.append(dim,mp);
-  const mb=bar.querySelector('.zr-mb'),cur=bar.querySelector('.zr-cur');
   const vis=()=>[...nav.querySelectorAll('button')].filter(b=>getComputedStyle(b).display!=='none');
-  const sync=()=>{const a=nav.querySelector('button[aria-current=page]');cur.textContent=a?a.textContent.trim():''};
   let open=false;
   function place(btn,anim){const g=mp.querySelector('.zr-grp');window.__zrPill&&window.__zrPill(g,'menu',btn,anim)}
   function tog(o){
@@ -87,7 +85,7 @@
    }
    mp.classList.toggle('open',o);dim.classList.toggle('on',o);
   }
-  mb.addEventListener('click',()=>tog(!open));cur.addEventListener('click',()=>tog(!open));
+  mb.addEventListener('click',()=>tog(!open));
   dim.addEventListener('click',()=>tog(false));
   addEventListener('keydown',e=>{if(e.key==='Escape'&&open)tog(false)});
   mp.addEventListener('click',e=>{
@@ -98,7 +96,6 @@
    mp.querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x));place(x,true);
    setTimeout(()=>{tog(false);b.click()},320);
   });
-  new MutationObserver(sync).observe(nav,{subtree:true,attributes:true,attributeFilter:['aria-current']});sync();
  }
  document.readyState==='loading'?addEventListener('DOMContentLoaded',init):init();
 })();
