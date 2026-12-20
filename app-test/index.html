@@ -2,7 +2,7 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<script src="config.js?v=15"></script>
+<script src="config.js?v=22"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Złoty Strzał</title>
 
@@ -317,10 +317,10 @@ body.lockleg #gx-xmas{height:20px;opacity:.9}
 <script type="module" src="fb.js?v=15"></script>
 <link rel="stylesheet" href="ruch.css?v=17">
 <script src="ruch.js?v=17" defer></script>
-<link rel="stylesheet" href="start.css?v=21">
-<script src="start.js?v=21" defer></script>
+<link rel="stylesheet" href="start.css?v=22">
+<script src="start.js?v=22" defer></script>
 <link rel="stylesheet" href="zdalna.css?v=21">
-<script src="zdalna.js?v=21" defer></script>
+<script src="zdalna.js?v=23" defer></script>
 <style>
 html.zs-ro nav button[data-v="gra"],html.zs-ro #v-gra,html.zs-ro #gres{display:none!important}
 body:not(.lockleg){padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
@@ -1904,7 +1904,7 @@ function _render0(){document.body.classList.remove('inleg','lockleg');{const g=d
   if(cur&&view!=='gra'){const m=document.querySelector('#v-'+view);if(m&&m.insertAdjacentHTML){m.insertAdjacentHTML('afterbegin',`<div class="resb gres"><div><b>Leg ${cur.legNo} jest w trakcie</b><small>Wynik jest zapisany.</small></div><button class="btn" id="gres">▶ Wznów leg</button></div>`);const b=document.getElementById('gres');if(b)b.onclick=()=>{view='gra';legHold=false;document.querySelectorAll('nav button').forEach(x=>x.dataset.v==='gra'?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));render();scrollTo({top:0})}}}
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{backSt=null;backBtn();view=b.dataset.v;document.querySelectorAll('nav button').forEach(x=>x.toggleAttribute('aria-current',x===b));document.querySelectorAll('nav button').forEach(x=>x===b?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));render()});
-document.querySelector('nav button[data-v="'+view+'"]')?.setAttribute('aria-current','page');window.zsApp={get cur(){return cur},set cur(v){cur=v},get tours(){return tours},get players(){return players},get view(){return view},get db(){return db},set mult(v){mult=v},set legHold(v){legHold=v},set legMsg(v){legMsg=v},sim:(...a)=>sim(...a),announce:(...a)=>announce(...a),render:()=>render()};
+document.querySelector('nav button[data-v="'+view+'"]')?.setAttribute('aria-current','page');window.zsApp={get cur(){return cur},set cur(v){cur=v},get tours(){return tours},get players(){return players},get view(){return view},get db(){return db},set mult(v){mult=v},set legHold(v){legHold=v},set legMsg(v){legMsg=v},sim:(...a)=>sim(...a),announce:(...a)=>announce(...a),render:()=>render(),audioOn:()=>{try{if(voiceMode==='off')return;AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();vUnlock();vElems();vLoad()}catch(e){}}};
 render();
 (async()=>{try{db=await window.claude?.use?.('db')}catch(e){db=null}
   if(db)bindDb();else $('#sync').textContent='tryb offline – wyniki się nie zapiszą'})();

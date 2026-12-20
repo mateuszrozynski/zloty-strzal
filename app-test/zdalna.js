@@ -12,12 +12,18 @@
   const A = () => window.zsApp;
   const pl = nm => ((A() && A().players) || []).find(p => p.name === nm);
   const ownerOf = nm => { const p = pl(nm); return p && p.uid ? p.uid : null };
+  const inappLink = () => { let k = null; const lid = window.ZS_LEAGUE; try { k = lid && localStorage.getItem('zs_kod_' + lid) } catch (e) {} return location.origin + location.pathname + (lid ? '?liga=' + lid + (k ? '&kod=' + k : '') : '') };
+  const inappHtml = () => 'Logowanie Google nie działa w przeglądarce Messengera/Instagrama. Stuknij <b>⋯</b> w rogu i wybierz <b>Otwórz w Safari</b> (albo w przeglądarce). Możesz też skopiować link i wkleić go w Safari.<button class="zr-sec" data-inapp="1">Kopiuj link</button>';
+  const inappBind = el => el.querySelectorAll('[data-inapp]').forEach(b => b.onclick = () => { const l = inappLink(); (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(() => { b.textContent = 'Skopiowane ✓' }, () => { prompt('Skopiuj link:', l) }) });
   const clone = L => { const c = { ...L, ev: L.ev.slice(), order: L.order.slice() }; delete c.by; return c };
 
   function enable() {
     if (R.on || !(Z().league && Z().league.remote)) return;
     R.on = window.ZS_REMOTE = true;
     document.documentElement.classList.add('zr-remote');
+    /* dźwięk na telefonie, który głównie ogląda: iOS odblokowuje audio dopiero po dotknięciu ekranu */
+    const un = () => { try { A().audioOn() } catch (e) {} };
+    ['touchend', 'click'].forEach(t => document.addEventListener(t, un, { passive: true }));
     adopt(); try { A().render() } catch (e) {}
   }
 
@@ -87,7 +93,7 @@
     let el = document.getElementById('zr-bar');
     const z = Z(), u = z.user;
     let h = '';
-    if (!u) h = 'To mecz zdalny. Zaloguj się, żeby wpisywać swoje rzuty.<button id="zrlog">Zaloguj przez Google</button>';
+    if (!u) h = window.ZS_INAPP ? inappHtml() : 'To mecz zdalny. Zaloguj się, żeby wpisywać swoje rzuty.<button id="zrlog">Zaloguj przez Google</button>';
     else if (z.isAdmin === false) h = 'Nie masz dostępu do tego meczu' + (z.joinErr ? ' (' + esc(z.joinErr) + ')' : '') + '. Otwórz link-zaproszenie jeszcze raz.';
     else if (z.isAdmin && A() && A().players.length && !A().players.some(p => p.uid === u.uid)) {
       const players = A().players;
@@ -100,6 +106,7 @@
     if (el.dataset.h === h) return;
     el.dataset.h = h; el.innerHTML = h;
     const wb = el.querySelector('#zrwatch'); if (wb) wb.onclick = () => { try { sessionStorage.setItem('zr_watch_' + window.ZS_LEAGUE, '1') } catch (e) {} bar() };
+    inappBind(el);
     const lb = el.querySelector('#zrlog'); if (lb) lb.onclick = () => z.login().catch(e => alert('Logowanie: ' + (e.code || e.message)));
     el.querySelectorAll('[data-zrme]').forEach(b => b.onclick = async () => {
       const p = A().players.find(x => x.id === b.dataset.zrme); if (!p || claimBusy) return;

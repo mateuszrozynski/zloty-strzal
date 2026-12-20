@@ -42,6 +42,7 @@
       h += '<button class="zst-back" id="zstback">← Wróć</button><h2>Mecz zdalny</h2>';
       if (!window.ZS_FB) h += '<div class="zst-card">Mecz zdalny działa tylko z bazą w chmurze.</div>';
       else if (!z.login) h += '<div class="zst-card mut">Łączenie…</div>';
+      else if (!u && window.ZS_INAPP) h += '<div class="zst-card">' + inappHtml() + '</div>';
       else if (!u) {
         h += '<div class="zst-card">Zaloguj się, żeby grać na odległość. Wystarczy konto Google.' +
           '<button class="zst-btn" id="zstg">Zaloguj przez Google</button>' +
@@ -73,6 +74,9 @@
     root.innerHTML = h + '</div>';
     bind();
   }
+  const inappLink = () => { let k = null; const lid = window.ZS_LEAGUE; try { k = lid && localStorage.getItem('zs_kod_' + lid) } catch (e) {} return location.origin + location.pathname + (lid ? '?liga=' + lid + (k ? '&kod=' + k : '') : '') };
+  const inappHtml = () => 'Logowanie Google nie działa w przeglądarce Messengera/Instagrama. Stuknij <b>⋯</b> w rogu i wybierz <b>Otwórz w Safari</b> (albo w przeglądarce). Możesz też skopiować link i wkleić go w Safari.<button class="zst-btn sec" data-inapp="1">Kopiuj link</button>';
+  const inappBind = el => el.querySelectorAll('[data-inapp]').forEach(b => b.onclick = () => { const l = inappLink(); (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(() => { b.textContent = 'Skopiowane ✓' }, () => { prompt('Skopiuj link:', l) }) });
   const tile = (k, ic, t, s) => '<button class="zst-tile" data-k="' + esc(k) + '"><span class="zst-ic">' + ic + '</span><span><b>' + esc(t) + '</b><small>' + esc(s) + '</small></span></button>';
   function bind() {
     const $ = s => root.querySelector(s), z = Z();
@@ -83,6 +87,7 @@
       else if (k === 'remote') { view = 'remote'; msg = ''; draw(); loadMine() }
       else if (k.startsWith('open:')) go(k.slice(5));
     });
+    inappBind(root);
     const bk = $('#zstback'); if (bk) bk.onclick = () => { view = 'home'; msg = ''; made = null; draw() };
     const lo = $('#zstlo'); if (lo) lo.onclick = e => { e.preventDefault(); z.logout && z.logout() };
     const g = $('#zstg'); if (g) g.onclick = () => z.login().catch(e => { msg = 'Nie udało się zalogować: ' + (e.code || e.message); draw() });

@@ -11,12 +11,14 @@ window.ZS_FB = {
    Brak ligi = ekran startowy. '_local' = szybki mecz tylko na tym urządzeniu. */
 (function () {
   var L = null, q = new URLSearchParams(location.search), ls = window.localStorage;
+  /* przeglądarka w aplikacji (Messenger, Instagram, Facebook…): logowanie Google tam nie działa */
+  window.ZS_INAPP = /FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram|Line\/|MicroMessenger|Snapchat|TikTok|musical_ly|GSA\//i.test(navigator.userAgent || '');
   try { L = ls.getItem('zs_league') } catch (e) {}
   var ql = q.get('liga');
   if (ql && /^[a-z0-9_-]{1,40}$/.test(ql)) {
     L = ql;
     try { ls.setItem('zs_league', ql); if (q.get('kod')) ls.setItem('zs_kod_' + ql, q.get('kod')) } catch (e) {}
-    try { history.replaceState(null, '', location.pathname) } catch (e) {}
+    if (!window.ZS_INAPP) { try { history.replaceState(null, '', location.pathname) } catch (e) {} } /* w aplikacji zostawiamy link z kodem do „Otwórz w Safari” */
   }
   if (!L) { /* kto już używał apki Złotego Strzału, zostaje w niej jak dotąd */
     var old = false; try { old = ['zs_admin', 'zs_live', 'zs_testdb'].some(function (k) { return ls.getItem(k) !== null }) } catch (e) {}
