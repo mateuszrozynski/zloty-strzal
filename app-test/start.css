@@ -25,3 +25,4 @@
 #zs-start .zst-anim{animation:zstIn .32s cubic-bezier(.2,.8,.2,1) both}
 @keyframes zstIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .zs-home{font-size:20px;line-height:1;color:#e2c26a;text-decoration:none;padding:4px 8px 4px 0;margin-right:4px}
+#zs-start .zst-lnk{margin:-4px 0 14px;padding:9px 12px;font-size:14px}

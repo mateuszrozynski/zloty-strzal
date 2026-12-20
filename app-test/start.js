@@ -51,7 +51,7 @@
         h += '<div class="zst-sec">Twoje mecze</div>';
         if (mine === null) h += '<div class="zst-card mut">Wczytuję…</div>';
         else if (!mine.length) h += '<div class="zst-card mut">' + (owner ? 'Nie ma jeszcze meczów zdalnych. Załóż pierwszy poniżej.' : 'Nie masz jeszcze meczu. Poproś organizatora o link-zaproszenie i otwórz go na tym telefonie.') + '</div>';
-        else mine.forEach(m => { h += tile('open:' + m.id, '📡', m.name, (m.players || []).join(' vs ') || 'Mecz zdalny') });
+        else mine.forEach(m => { h += tile('open:' + m.id, '📡', m.name, (m.players || []).join(' vs ') || 'Mecz zdalny'); if (owner) h += '<button class="zst-btn sec zst-lnk" data-lnk="' + esc(m.id) + '" data-nm="' + esc(m.name) + '">🔗 Link-zaproszenie: ' + esc(m.name) + '</button>' });
         if (owner) {
           if (made) {
             h += '<div class="zst-card"><b class="ok">Mecz założony ✓</b><p class="mut">Wyślij ten link obu graczom. Każdy otwiera go u siebie, loguje się i wybiera, kim jest.</p>' +
@@ -89,6 +89,11 @@
     const nf = $('#zstnew'); if (nf) nf.onsubmit = e => { e.preventDefault(); create($('#zstn').value.trim(), [$('#zstp1').value.trim(), $('#zstp2').value.trim()]) };
     const sh = $('#zstshare'); if (sh) sh.onclick = () => { if (navigator.share) navigator.share({ title: made.name, text: 'Zagrajmy w darta na odległość: ' + made.name, url: made.link }).catch(() => {}); else copy() };
     const cp = $('#zstcopy'); if (cp) cp.onclick = copy;
+    root.querySelectorAll('[data-lnk]').forEach(b => b.onclick = async () => {
+      const { F, fs } = z.raw, lid = b.dataset.lnk;
+      try { const d = await F.getDoc(F.doc(fs, 'leagues', lid, 'secret', 'invite')); made = { lid, name: b.dataset.nm, link: location.origin + location.pathname + '?liga=' + lid + '&kod=' + d.data().code }; draw(); scrollTo({ top: document.body.scrollHeight }) }
+      catch (e) { msg = 'Nie udało się pobrać linku: ' + (e.code || e.message); draw() }
+    });
     const op = $('#zstopen'); if (op) op.onclick = () => go(made.lid);
   }
   function copy() { const b = root.querySelector('#zstcopy'); navigator.clipboard.writeText(made.link).then(() => { if (b) b.textContent = 'Skopiowane ✓' }, () => { if (b) b.textContent = 'Zaznacz link ręcznie' }) }
