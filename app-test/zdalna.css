@@ -8,6 +8,14 @@
 #zr-wait .zr-dot{width:10px;height:10px;border-radius:50%;background:#e2c26a;animation:zrPulse 1.2s ease-in-out infinite}
 @keyframes zrPulse{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.1)}}
 body.zr-lock #v-gra [data-s],body.zr-lock #v-gra .mults button,body.zr-lock #v-gra #undo,
-body.zr-lockend #v-gra #lsave,body.zr-lockend #v-gra #lxtra,body.zr-lockend #v-gra #lmenu,body.zr-lockend #v-gra #undo,body.zr-lockend #v-gra #tend{pointer-events:none!important;opacity:.32!important;filter:grayscale(.4)}
-body.lockleg #zr-wait{position:fixed;left:50%;transform:translateX(-50%);top:calc(6px + env(safe-area-inset-top));z-index:20;white-space:nowrap}
-body.zr-lockstart #v-gra #tstart,body.zr-lockstart #v-gra #lstart{pointer-events:none!important;opacity:.32!important;filter:grayscale(.4)}
+body.zr-lockend #v-gra #lsave,body.zr-lockend #v-gra #lxtra,body.zr-lockend #v-gra #lmenu,body.zr-lockend #v-gra #undo,body.zr-lockend #v-gra #tend{pointer-events:none!important;opacity:.22!important;filter:grayscale(.5)}
+#zr-wait.zr-kb{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;margin:0;padding:0;background:transparent;border:0;pointer-events:none}
+#zr-wait .zr-card{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 26px;border-radius:20px;background:rgba(15,26,51,.88);border:1px solid rgba(226,194,106,.35);box-shadow:0 10px 30px rgba(0,0,0,.35);animation:zrIn .35s cubic-bezier(.2,.8,.2,1) both}
+#zr-wait .zr-card small{color:#9fb0d6;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+#zr-wait .zr-card b{color:#f3e3b0;font-size:24px;font-weight:800}
+#zr-wait .zr-dots{display:flex;gap:6px;margin-top:2px}
+#zr-wait .zr-dots i{width:7px;height:7px;border-radius:50%;background:#e2c26a;opacity:.3;animation:zrDots 1.4s ease-in-out infinite}
+#zr-wait .zr-dots i:nth-child(2){animation-delay:.2s}#zr-wait .zr-dots i:nth-child(3){animation-delay:.4s}
+@keyframes zrDots{0%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+@keyframes zrIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+body.zr-lockstart #v-gra #tstart,body.zr-lockstart #v-gra #lstart{pointer-events:none!important;opacity:.22!important;filter:grayscale(.5)}

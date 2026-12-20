@@ -79,12 +79,21 @@
     if (s.who == null) return;
     const nm = cur.order[s.who], ou = ownerOf(nm);
     if (!ou) { b.classList.add('zr-lock'); if (!miss.length) wait(nm + ' jeszcze nie dołączył. Wyślij mu link-zaproszenie.') }
-    else if (ou !== u) { b.classList.add('zr-lock'); wait('Rzuca ' + nm + '…') }
+    else if (ou !== u) { b.classList.add('zr-lock'); wait('Rzuca ' + nm + '…', nm) }
   }
-  function wait(t) {
+  function wait(t, who) {
     const g = document.getElementById('v-gra'); if (!g) return;
-    const d = document.createElement('div'); d.id = 'zr-wait'; d.innerHTML = '<span class="zr-dot"></span>' + esc(t);
-    g.prepend(d);
+    const d = document.createElement('div'); d.id = 'zr-wait';
+    /* w trakcie lega: spokojna karta na środku przyciemnionej klawiatury; poza legiem: pasek na górze */
+    const m = g.querySelector('.mults'), u = g.querySelector('#undo');
+    let box = null;
+    if (m && u) { box = m.parentElement; while (box && box !== g && !box.contains(u)) box = box.parentElement }
+    if (who && box && box !== g) {
+      d.className = 'zr-kb';
+      d.innerHTML = '<div class="zr-card"><small>Czekamy na swoją kolejkę</small><b>Rzuca ' + esc(who) + '</b><span class="zr-dots"><i></i><i></i><i></i></span></div>';
+      if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
+      box.appendChild(d);
+    } else { d.innerHTML = '<span class="zr-dot"></span>' + esc(t); g.prepend(d) }
   }
 
   /* pasek: logowanie / brak dostępu / kim jesteś */
