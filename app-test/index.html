@@ -317,8 +317,8 @@ body.lockleg #gx-xmas{height:20px;opacity:.9}
 <script type="module" src="fb.js?v=15"></script>
 <link rel="stylesheet" href="ruch.css?v=27">
 <script src="ruch.js?v=27" defer></script>
-<link rel="stylesheet" href="start.css?v=22">
-<script src="start.js?v=22" defer></script>
+<link rel="stylesheet" href="start.css?v=29">
+<script src="start.js?v=27" defer></script>
 <link rel="stylesheet" href="zdalna.css?v=25">
 <script src="zdalna.js?v=26" defer></script>
 <style>
@@ -1361,7 +1361,7 @@ function renderLeg(el){document.body.classList.add('inleg');
     const gain={};const factH=dayFact(T0,tlP,s.place.map(i=>cur.order[i]),before,after,nDone);s.place.forEach((i,k)=>gain[cur.order[i]]=pts-k);
     const PV=['lead','pv2','pv3'],podO=s.place.slice(0,3),podV=podO.length===3?[podO[1],podO[0],podO[2]]:podO;
     el.innerHTML=`<div class="lres"><div class="lrh"><span class="lrk">Leg ${nDone}${tgt?' z '+tgt:''}</span><h2>Wynik lega</h2></div>
-    <div class="lpod">${podV.map(i=>{const k=s.place.indexOf(i),nm=cur.order[i],im=imgOf(nm);return `<div class="lpc lp${k+1}">${im?`<img src="${im}" alt="">`:`<div class="noimg">${esc(nm.slice(0,1))}</div>`}<div class="lpb"><span class="lpm">${k+1}</span><b>${esc(nm)}</b><span class="lpp">+${pts-k} pkt</span></div></div>`}).join('')}</div>
+    <div class="lpod">${podV.map(i=>{const k=s.place.indexOf(i),nm=cur.order[i],im=imgOf(nm);return `<div class="lpc lp${k+1}">${im?`<img src="${im}" alt="">`:`<div class="noimg" data-i="${esc(nm.slice(0,1))}">${esc(nm.slice(0,1))}</div>`}<div class="lpb"><span class="lpm">${k+1}</span><b>${esc(nm)}</b><span class="lpp">+${pts-k} pkt</span></div></div>`}).join('')}</div>
     ${s.place.length>3?`<div class="lrest">${s.place.slice(3).map((i,k)=>`<span>${k+4}. ${esc(cur.order[i])} <b>+${pts-k-3}</b></span>`).join('')}</div>`:''}
     ${factH}<div class="card lcard"><div class="lch"><h3>Tabela turnieju na żywo</h3><span class="mut">po ${nDone} ${nDone===1?'legu':'legach'}${tgt?' z '+tgt:''}</span></div>
     <table class="ft lgt"><tbody>${after.map((r,i)=>{const mv=tlP.length?bpos[r.name]-i:0;return `<tr class="${i===0?'top':''}"><td class="pc"><span class="pos">${i+1}</span>${mv>0?`<span class="mv up">▲${mv}</span>`:mv<0?`<span class="mv dn">▼${-mv}</span>`:''}</td><td class="nmc"><div class="who">${avatar(r.name,i)}<div><span>${esc(r.name)}</span><div class="lgw">${r.wins} ${r.wins===1?'wygrany leg':(r.wins%10>=2&&r.wins%10<=4&&(r.wins%100<10||r.wins%100>=20))?'wygrane legi':'wygranych legów'}</div></div></div></td><td class="lgg">${gain[r.name]?`<span class="gainb">+${gain[r.name]}</span>`:''}</td><td class="pk"><span class="pv ${PV[i]||'pvx'}">${r.pts}</span></td></tr>`}).join('')}</tbody></table></div>

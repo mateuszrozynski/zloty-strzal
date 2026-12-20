@@ -52,7 +52,7 @@
         h += '<div class="zst-sec">Twoje mecze</div>';
         if (mine === null) h += '<div class="zst-card mut">Wczytuję…</div>';
         else if (!mine.length) h += '<div class="zst-card mut">' + (owner ? 'Nie ma jeszcze meczów zdalnych. Załóż pierwszy poniżej.' : 'Nie masz jeszcze meczu. Poproś organizatora o link-zaproszenie i otwórz go na tym telefonie.') + '</div>';
-        else mine.forEach(m => { h += tile('open:' + m.id, '📡', m.name, (m.players || []).join(' vs ') || 'Mecz zdalny'); if (owner) h += '<button class="zst-btn sec zst-lnk" data-lnk="' + esc(m.id) + '" data-nm="' + esc(m.name) + '">🔗 Link-zaproszenie: ' + esc(m.name) + '</button>' });
+        else mine.forEach(m => { h += tile('open:' + m.id, '📡', m.name, (m.players || []).join(' vs ') || 'Mecz zdalny'); if (owner) h += '<div class="zst-row zst-lnk"><button class="zst-btn sec" data-lnk="' + esc(m.id) + '" data-nm="' + esc(m.name) + '">🔗 Link-zaproszenie</button><button class="zst-btn sec zst-del" data-del="' + esc(m.id) + '">🗑 Usuń</button></div>' });
         if (owner) {
           if (made) {
             h += '<div class="zst-card"><b class="ok">Mecz założony ✓</b><p class="mut">Wyślij ten link graczom. Każdy otwiera go u siebie, loguje się kontem Google i klika „To ja”. Dopóki gracz nie dołączy, nikt nie wpisuje rzutów za niego.</p>' +
@@ -99,6 +99,18 @@
       const { F, fs } = z.raw, lid = b.dataset.lnk;
       try { const d = await F.getDoc(F.doc(fs, 'leagues', lid, 'secret', 'invite')); made = { lid, name: b.dataset.nm, link: location.origin + location.pathname + '?liga=' + lid + '&kod=' + d.data().code }; draw(); scrollTo({ top: document.body.scrollHeight }) }
       catch (e) { msg = 'Nie udało się pobrać linku: ' + (e.code || e.message); draw() }
+    });
+    root.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+      if (!b.dataset.c) { b.dataset.c = 1; b.textContent = 'Na pewno? Stuknij jeszcze raz'; return }
+      const { F, fs } = z.raw, lid = b.dataset.del; b.disabled = true; b.textContent = 'Usuwam…';
+      try {
+        for (const c of ['players', 'tournaments', 'legs', 'adjust', 'joins', 'secret']) {
+          const q = await F.getDocs(F.collection(fs, 'leagues', lid, c));
+          for (const d of q.docs) await F.deleteDoc(d.ref);
+        }
+        await F.deleteDoc(F.doc(fs, 'leagues', lid));
+        mine = (mine || []).filter(m => m.id !== lid); if (made && made.lid === lid) made = null; draw();
+      } catch (e) { msg = 'Nie udało się usunąć: ' + (e.code || e.message); draw() }
     });
     const op = $('#zstopen'); if (op) op.onclick = () => go(made.lid);
   }

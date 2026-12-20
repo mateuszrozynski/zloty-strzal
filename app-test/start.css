@@ -25,5 +25,12 @@
 #zs-start .zst-anim{animation:zstIn .32s cubic-bezier(.2,.8,.2,1) both}
 @keyframes zstIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .zs-home{font-size:20px;line-height:1;color:#e2c26a;text-decoration:none;padding:4px 8px 4px 0;margin-right:4px}
-#zs-start .zst-lnk{margin:-4px 0 14px;padding:9px 12px;font-size:14px}
+#zs-start .zst-lnk{margin:-4px 0 14px}#zs-start .zst-lnk .zst-btn{margin-top:0;padding:9px 12px;font-size:14px}#zs-start .zst-del{flex:0 0 38%!important;color:#f0b37a;border-color:rgba(240,179,122,.6)}
 #zs-start .zst-chk{display:flex;align-items:center;gap:10px;margin-top:10px}#zs-start .zst-chk input{width:auto;margin:0}
+/* Wynik lega: gracz bez zdjęcia – złoty krążek z inicjałem na środku karty (zamiast wielkiej litery przy krawędzi) */
+.lpc .noimg{display:grid!important;place-items:center!important;aspect-ratio:.7;font-size:0!important;border-radius:16px;background:linear-gradient(180deg,rgba(35,48,90,.9),rgba(23,36,74,.4))!important}
+.lpc .noimg::before{content:attr(data-i);display:grid;place-items:center;width:62%;max-width:120px;aspect-ratio:1;border-radius:50%;
+  font:700 clamp(44px,13vw,72px)/1 Oswald,'Anton',system-ui,sans-serif;color:#e9d08a;
+  background:radial-gradient(circle at 35% 30%,rgba(226,194,106,.22),rgba(226,194,106,.06) 70%);border:2px solid rgba(226,194,106,.65);box-shadow:0 8px 24px rgba(0,0,0,.35),inset 0 0 18px rgba(226,194,106,.12)}
+.lpc.lp2 .noimg::before{color:#dfe3ec;border-color:rgba(223,227,236,.6);background:radial-gradient(circle at 35% 30%,rgba(223,227,236,.18),rgba(223,227,236,.05) 70%)}
+html.zr-remote .zs-role{display:none!important}
