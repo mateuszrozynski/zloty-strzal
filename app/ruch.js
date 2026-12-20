@@ -49,6 +49,7 @@
    });
   });
  }
+ window.__zrPill=pill;
  const mo=new MutationObserver(ms=>{
   if(busy)return;
   for(const m of ms){const t=m.target;if(t.nodeType===1&&(t.classList.contains('pv')||t.classList.contains('zr-grp')&&[...m.addedNodes].every(n=>n.classList&&n.classList.contains('zr-pill'))))continue;if(t.nodeType===3)continue;busy=true;requestAnimationFrame(scan);return}
@@ -56,4 +57,45 @@
  const go=()=>{mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-current','aria-pressed']});scan()};
  document.readyState==='loading'?addEventListener('DOMContentLoaded',go):go();
  addEventListener('resize',()=>{for(const k in last)delete last[k];scan()});
+})();
+/* Krok 2: szklane menu ☰. Panel odzwierciedla przyciski <nav> (te widoczne dla danej roli)
+   i klika oryginalny przycisk, więc logika apki się nie zmienia. */
+(()=>{
+ function init(){
+  const nav=document.querySelector('header nav');if(!nav||document.querySelector('.zr-mb'))return;
+  document.documentElement.classList.add('zr-menu');
+  const wrap=nav.parentNode,mb=document.createElement('button');
+  mb.className='zr-mb';mb.type='button';mb.setAttribute('aria-label','Menu');mb.setAttribute('aria-expanded','false');mb.textContent='☰';
+  wrap.prepend(mb);
+  const dim=document.createElement('div');dim.className='zr-dim';
+  const mp=document.createElement('div');mp.className='zr-mp';mp.setAttribute('role','menu');
+  document.body.append(dim,mp);
+  const vis=()=>[...nav.querySelectorAll('button')].filter(b=>getComputedStyle(b).display!=='none');
+  let open=false;
+  function place(btn,anim){const g=mp.querySelector('.zr-grp');window.__zrPill&&window.__zrPill(g,'menu',btn,anim)}
+  function tog(o){
+   open=o;mb.setAttribute('aria-expanded',o);mb.textContent=o?'✕':'☰';
+   if(o){
+    const r=mb.getBoundingClientRect();mp.style.left=r.left+'px';mp.style.top=(r.bottom+8)+'px';
+    mp.innerHTML='<div class="zr-grp"></div>';const g=mp.firstChild;
+    vis().forEach((b,i)=>{const x=document.createElement('button');x.type='button';x.setAttribute('role','menuitem');x.textContent=b.textContent.trim();x.dataset.v=b.dataset.v;x.style.setProperty('--zd',(40+i*28)+'ms');if(b.getAttribute('aria-current')==='page')x.classList.add('on');g.append(x)});
+    const hm=document.getElementById('zshome');
+    if(hm){const x=document.createElement('button');x.type='button';x.setAttribute('role','menuitem');x.textContent='⌂ Ekran startowy';x.dataset.home=1;x.style.setProperty('--zd',(40+g.children.length*28)+'ms');g.append(x)}
+    requestAnimationFrame(()=>place(g.querySelector('.on'),false));
+   }
+   mp.classList.toggle('open',o);dim.classList.toggle('on',o);
+  }
+  mb.addEventListener('click',()=>tog(!open));
+  dim.addEventListener('click',()=>tog(false));
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&open)tog(false)});
+  mp.addEventListener('click',e=>{
+   const x=e.target.closest('button');if(!x)return;
+   if(x.dataset.home){tog(false);document.getElementById('zshome')?.click();return}
+   const b=nav.querySelector(`button[data-v="${x.dataset.v}"]`);
+   if(x.classList.contains('on')||!b){tog(false);return}
+   mp.querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x));place(x,true);
+   setTimeout(()=>{tog(false);b.click()},320);
+  });
+ }
+ document.readyState==='loading'?addEventListener('DOMContentLoaded',init):init();
 })();

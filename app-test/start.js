@@ -22,6 +22,12 @@
     }
   }
   document.addEventListener('zs-league', header);
+  /* powrót na ekran startowy: przesunięcie palcem od lewej krawędzi w prawo (poza trwającym legiem) */
+  if (!window.ZS_START) {
+    let sx = -1, sy = 0;
+    document.addEventListener('touchstart', e => { const t = e.touches[0]; sx = (t && t.clientX < 28 && !document.body.classList.contains('inleg') && !document.body.classList.contains('lockleg')) ? t.clientX : -1; sy = t ? t.clientY : 0 }, { passive: true });
+    document.addEventListener('touchend', e => { if (sx < 0) return; const t = e.changedTouches[0]; if (t && t.clientX - sx > 90 && Math.abs(t.clientY - sy) < 60) go('_start'); sx = -1 }, { passive: true });
+  }
   if (!window.ZS_START) { if (document.readyState === 'loading') addEventListener('DOMContentLoaded', header); else header(); return }
 
   /* ---------- ekran startowy ---------- */

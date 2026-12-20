@@ -2,7 +2,7 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<script src="config.js?v=10"></script>
+<script src="config.js?v=24"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Złoty Strzał</title>
 
@@ -309,14 +309,18 @@ body.lockleg #gx-xmas{height:20px;opacity:.9}
  window.__zsDbP=new Promise(r=>window.__zsDbR=r);
  window.claude={use:async k=>k==='db'?await window.__zsDbP:null};
  let a=false;try{a=localStorage.getItem('zs_admin')==='1'}catch(e){}
- window.__ZS_ADMIN=a||!window.ZS_FB;
+ window.__ZS_ADMIN=a||!window.ZS_FB||!!window.ZS_LOCAL;
  document.documentElement.classList.add(window.__ZS_ADMIN?'zs-admin':'zs-ro');
  if(!window.ZS_FB)document.documentElement.classList.add('zs-test');
  if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 })();</script>
-<script type="module" src="fb.js?v=10"></script>
-<link rel="stylesheet" href="ruch.css?v=12">
-<script src="ruch.js?v=11" defer></script>
+<script type="module" src="fb.js?v=15"></script>
+<link rel="stylesheet" href="ruch.css?v=27">
+<script src="ruch.js?v=27" defer></script>
+<link rel="stylesheet" href="start.css?v=29">
+<script src="start.js?v=30" defer></script>
+<link rel="stylesheet" href="zdalna.css?v=25">
+<script src="zdalna.js?v=26" defer></script>
 <style>
 html.zs-ro nav button[data-v="gra"],html.zs-ro #v-gra,html.zs-ro #gres{display:none!important}
 body:not(.lockleg){padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
@@ -1065,11 +1069,11 @@ function vUnlock(){if(vUnlocked||!AC)return;vUnlocked=true;
   try{const a=document.createElement('audio');a.setAttribute('playsinline','');a.loop=true;a.volume=0.01;
     a.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAABErAAABAAgAZGF0YQAAAAA=';const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}}
 const VEL={pl:{},en:{}},VST={};
-function vElems(){const L=voiceMode;if(!VIDX_ALL[L])return;for(const b of Object.keys(VIDX_ALL[L])){if(VEL[L][b])continue;const a=new Audio('snd/'+L+'_'+b+(b==='k'?'_v10.mp3':b==='x'?'_v6.mp3':b==='n'?'_v9.mp3':b==='p'?'_v8.mp3':'_v5.mp3'));a.preload='auto';a.setAttribute('playsinline','');VEL[L][b]=a;
+function vElems(){const L=voiceMode;if(!VIDX_ALL[L])return;for(const b of Object.keys(VIDX_ALL[L])){if(VEL[L][b])continue;const a=new Audio((window.ZS_SND||'snd/')+L+'_'+b+(b==='k'?'_v10.mp3':b==='x'?'_v6.mp3':b==='n'?'_v9.mp3':b==='p'?'_v8.mp3':'_v5.mp3'));a.preload='auto';a.setAttribute('playsinline','');VEL[L][b]=a;
   try{a.muted=true;const pr=a.play();if(pr&&pr.then)pr.then(()=>{a.pause();a.muted=false}).catch(()=>{a.muted=false});else{a.pause();a.muted=false}}catch(e){a.muted=false}}}
 function vStat(){const b=document.getElementById('vbtn');if(b&&voiceMode!=='off'){const st=VST[voiceMode];b.dataset.st=st||'';b.title={ok:'nagrania wczytane',el:'nagrania – tryb zapasowy',err:'nie udało się wczytać nagrań',load:'wczytuję nagrania'}[st]||''}}
 function vLoad(){const L=voiceMode;if(!AC||!VIDX_ALL[L]||vLoading[L])return;VST[L]='load';vStat();
-  vLoading[L]=Promise.all(Object.keys(VIDX_ALL[L]).map(b=>fetch('snd/'+L+'_'+b+(b==='k'?'_v10.mp3':b==='x'?'_v6.mp3':b==='n'?'_v9.mp3':b==='p'?'_v8.mp3':'_v5.mp3')).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((ok,no)=>AC.decodeAudioData(a,ok,no))).then(buf=>{VBUF[L][b]=buf})))
+  vLoading[L]=Promise.all(Object.keys(VIDX_ALL[L]).map(b=>fetch((window.ZS_SND||'snd/')+L+'_'+b+(b==='k'?'_v10.mp3':b==='x'?'_v6.mp3':b==='n'?'_v9.mp3':b==='p'?'_v8.mp3':'_v5.mp3')).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((ok,no)=>AC.decodeAudioData(a,ok,no))).then(buf=>{VBUF[L][b]=buf})))
    .then(()=>{VST[L]='ok';vStat()}).catch(()=>{VST[L]=Object.keys(VEL[L]).length?'el':'err';vStat()})}
 let elQ=[],elBusy=false;
 function vPlayEl(keys){const L=voiceMode;for(const[b,l]of keys){if(!VEL[L][b])return false}elQ.push(...keys.map(k=>[L,...k]));if(!elBusy)elNext();return true}
@@ -1127,7 +1131,7 @@ function bindDb(){
   const ok=()=>{got=1;clearTimeout(t);$('#sync').textContent=''};
   db.collection('players').onSnapshot(s=>{ok();players=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order??99)-(b.order??99)||a.name.localeCompare(b.name));render()},e=>{$('#sync').textContent='błąd bazy'});
   db.collection('tournaments').onSnapshot(s=>{ok();tours=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.date+(a.createdAt||0))<(b.date+(b.createdAt||0))?1:-1);mergeLegs();
-    if(!liveDone){liveDone=true;if(cur&&!tours.some(t=>t.id===cur.tid&&t.status==='active')){cur=null;try{localStorage.removeItem(LS)}catch(e){}}if(!cur){const t=tours.find(x=>x.status==='active'&&x.live&&x.live.order&&x.live.ev);if(t){cur={...t.live,ev:t.live.ev.slice(),order:t.live.order.slice()};legHold=true}}else legHold=true}
+    if(liveDone&&window.zsRemote&&zsRemote.on)zsRemote.adopt();if(!liveDone){liveDone=true;if(cur&&!tours.some(t=>t.id===cur.tid&&t.status==='active')){cur=null;try{localStorage.removeItem(LS)}catch(e){}}if(!cur){const t=tours.find(x=>x.status==='active'&&x.live&&x.live.order&&x.live.ev);if(t){cur={...t.live,ev:t.live.ev.slice(),order:t.live.order.slice()};legHold=true}}else legHold=true}
     render()});
   db.collection('adjust').onSnapshot(s=>{adj=s.docs.map(d=>({id:d.id,...d.data()}));render()});
   db.collection('legs').onSnapshot(s=>{ok();legsDb=s.docs.map(d=>({id:d.id,...d.data()}));mergeLegs();render()});
@@ -1138,8 +1142,8 @@ const keep=()=>{try{localStorage.setItem(LS,JSON.stringify(cur))}catch(e){}liveS
 let liveT=null,liveDone=false;
 function liveSync(){clearTimeout(liveT);liveT=setTimeout(()=>{if(!db||!liveDone)return;const want=cur?cur.tid:null;
   for(const t of tours){if(t.live&&t.id!==want){delete t.live;save('tournaments/'+t.id,{...strip(t)})}}
-  if(cur){const t=tours.find(x=>x.id===cur.tid);if(t){const L={tid:cur.tid,legNo:cur.legNo,order:cur.order,ev:cur.ev,date:cur.date,start:rulesOf(cur).start,out:rulesOf(cur).out};
-    if(JSON.stringify(t.live||null)!==JSON.stringify(L)){t.live=L;save('tournaments/'+t.id,{...strip(t)})}}}},400)}
+  if(cur){const t=tours.find(x=>x.id===cur.tid);if(t){const L={tid:cur.tid,legNo:cur.legNo,order:cur.order,ev:cur.ev,date:cur.date,start:rulesOf(cur).start,out:rulesOf(cur).out};if(window.ZS_REMOTE)L.by=(window.ZS&&ZS.user&&ZS.user.uid)||null;
+    if(JSON.stringify(t.live||null)!==JSON.stringify(L)){t.live=L;save('tournaments/'+t.id,{...strip(t)})}}}},window.ZS_REMOTE?40:400)}
 try{const s=JSON.parse(localStorage.getItem(LS)||'null');if(s&&s.ev)cur=s}catch(e){}
 
 /* ---------- widok: gra ---------- */
@@ -1357,7 +1361,7 @@ function renderLeg(el){document.body.classList.add('inleg');
     const gain={};const factH=dayFact(T0,tlP,s.place.map(i=>cur.order[i]),before,after,nDone);s.place.forEach((i,k)=>gain[cur.order[i]]=pts-k);
     const PV=['lead','pv2','pv3'],podO=s.place.slice(0,3),podV=podO.length===3?[podO[1],podO[0],podO[2]]:podO;
     el.innerHTML=`<div class="lres"><div class="lrh"><span class="lrk">Leg ${nDone}${tgt?' z '+tgt:''}</span><h2>Wynik lega</h2></div>
-    <div class="lpod">${podV.map(i=>{const k=s.place.indexOf(i),nm=cur.order[i],im=imgOf(nm);return `<div class="lpc lp${k+1}">${im?`<img src="${im}" alt="">`:`<div class="noimg">${esc(nm.slice(0,1))}</div>`}<div class="lpb"><span class="lpm">${k+1}</span><b>${esc(nm)}</b><span class="lpp">+${pts-k} pkt</span></div></div>`}).join('')}</div>
+    <div class="lpod">${podV.map(i=>{const k=s.place.indexOf(i),nm=cur.order[i],im=imgOf(nm);return `<div class="lpc lp${k+1}">${im?`<img src="${im}" alt="">`:`<div class="noimg" data-i="${esc(nm.slice(0,1))}">${esc(nm.slice(0,1))}</div>`}<div class="lpb"><span class="lpm">${k+1}</span><b>${esc(nm)}</b><span class="lpp">+${pts-k} pkt</span></div></div>`}).join('')}</div>
     ${s.place.length>3?`<div class="lrest">${s.place.slice(3).map((i,k)=>`<span>${k+4}. ${esc(cur.order[i])} <b>+${pts-k-3}</b></span>`).join('')}</div>`:''}
     ${factH}<div class="card lcard"><div class="lch"><h3>Tabela turnieju na żywo</h3><span class="mut">po ${nDone} ${nDone===1?'legu':'legach'}${tgt?' z '+tgt:''}</span></div>
     <table class="ft lgt"><tbody>${after.map((r,i)=>{const mv=tlP.length?bpos[r.name]-i:0;return `<tr class="${i===0?'top':''}"><td class="pc"><span class="pos">${i+1}</span>${mv>0?`<span class="mv up">▲${mv}</span>`:mv<0?`<span class="mv dn">▼${-mv}</span>`:''}</td><td class="nmc"><div class="who">${avatar(r.name,i)}<div><span>${esc(r.name)}</span><div class="lgw">${r.wins} ${r.wins===1?'wygrany leg':(r.wins%10>=2&&r.wins%10<=4&&(r.wins%100<10||r.wins%100>=20))?'wygrane legi':'wygranych legów'}</div></div></div></td><td class="lgg">${gain[r.name]?`<span class="gainb">+${gain[r.name]}</span>`:''}</td><td class="pk"><span class="pv ${PV[i]||'pvx'}">${r.pts}</span></td></tr>`}).join('')}</tbody></table></div>
@@ -1893,13 +1897,15 @@ function renderHistoria(){
   el.querySelectorAll('[data-sum]').forEach(b=>b.onclick=()=>{const t=tours.find(x=>x.id===b.dataset.sum);if(t)openPanel(tSummary(t))});
   el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(b.dataset.c){db&&db.doc('legs/'+b.dataset.del).delete();legsDb=legsDb.filter(l=>l.id!==b.dataset.del);mergeLegs();render()}else{b.dataset.c=1;b.textContent='na pewno?'}});
 }
-function render(){document.body.classList.remove('inleg','lockleg');{const g=document.getElementById('v-gra');if(g){g.ontouchstart=g.ontouchmove=g.ontouchend=null}}
+function render(){_render0();try{window.zsRemote&&zsRemote.after&&zsRemote.after()}catch(e){console.warn(e)}}
+function _render0(){document.body.classList.remove('inleg','lockleg');{const g=document.getElementById('v-gra');if(g){g.ontouchstart=g.ontouchmove=g.ontouchend=null}}
   document.querySelectorAll('main').forEach(m=>m.hidden=m.id!=='v-'+view);
   ({gra:renderGra,tabela:renderTabela,staty:renderStaty,karty:renderKarty,h2h:renderH2H,osiag:renderOsiag,historia:renderHistoria,arkusz:renderArkusz})[view]();
   if(cur&&view!=='gra'){const m=document.querySelector('#v-'+view);if(m&&m.insertAdjacentHTML){m.insertAdjacentHTML('afterbegin',`<div class="resb gres"><div><b>Leg ${cur.legNo} jest w trakcie</b><small>Wynik jest zapisany.</small></div><button class="btn" id="gres">▶ Wznów leg</button></div>`);const b=document.getElementById('gres');if(b)b.onclick=()=>{view='gra';legHold=false;document.querySelectorAll('nav button').forEach(x=>x.dataset.v==='gra'?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));render();scrollTo({top:0})}}}
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{backSt=null;backBtn();view=b.dataset.v;document.querySelectorAll('nav button').forEach(x=>x.toggleAttribute('aria-current',x===b));document.querySelectorAll('nav button').forEach(x=>x===b?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));render()});
-document.querySelector('nav button[data-v="'+view+'"]')?.setAttribute('aria-current','page');render();
+document.querySelector('nav button[data-v="'+view+'"]')?.setAttribute('aria-current','page');window.zsApp={get cur(){return cur},set cur(v){cur=v},get tours(){return tours},get players(){return players},get view(){return view},get db(){return db},set mult(v){mult=v},set legHold(v){legHold=v},set legMsg(v){legMsg=v},sim:(...a)=>sim(...a),announce:(...a)=>announce(...a),render:()=>render(),audioOn:()=>{try{if(voiceMode==='off')return;AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();vUnlock();vElems();vLoad()}catch(e){}}};
+render();
 (async()=>{try{db=await window.claude?.use?.('db')}catch(e){db=null}
   if(db)bindDb();else $('#sync').textContent='tryb offline – wyniki się nie zapiszą'})();
 }
