@@ -1,0 +1,20 @@
+/* Płynne przejścia (kierunek D „Złoty środek”, 20.12.2026).
+   Tylko transform/opacity + mała pigułka; bez rozmycia i ruchomego tła. */
+.zr-grp{position:relative}
+.zr-pill{display:block;position:absolute;z-index:0;pointer-events:none;border-radius:12px;will-change:left,right,top,bottom}
+.zr-grp>button{position:relative;z-index:1}
+
+/* zakładki u góry: obrys złoty płynie między przyciskami */
+nav.zr-grp .zr-pill{box-shadow:inset 0 0 0 1.5px var(--gold,#e2c26a);background:rgba(226,194,106,.10)}
+nav.zr-grp button[aria-current=page]{border-color:transparent!important;background:transparent!important}
+
+/* Turniej dnia / Tabela ogólna: złota pigułka */
+.mults.zr-grp .zr-pill{background:linear-gradient(180deg,#f0d27f,#c99d3f);box-shadow:0 6px 16px -8px rgba(217,180,90,.7)}
+.mults.zr-grp>button[aria-pressed=true]{background:transparent!important;transition:color .3s}
+.mults.zr-grp>button{transition:color .3s}
+
+/* wiersze tabeli wpływają po kolei */
+.zr-in>td{animation:zrIn .55s cubic-bezier(.16,1,.3,1) var(--zd,0ms) both}
+@keyframes zrIn{from{opacity:0;transform:translateY(14px) scale(.97)}}
+
+@media(prefers-reduced-motion:reduce){.zr-in>td{animation:none}.zr-pill{transition:none!important}}
