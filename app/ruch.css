@@ -49,3 +49,9 @@ html.zr-menu header .wrap>#sync:empty{display:none}
 .zr-mp.open button{opacity:1;transform:none;transition:color .3s,opacity .3s var(--zd,0ms),transform .4s cubic-bezier(.16,1,.3,1) var(--zd,0ms)}
 .zr-mp button.on{color:#1b1405}
 @media(prefers-reduced-motion:reduce){.zr-mp,.zr-mp button,.zr-dim{transition:none!important}}
+
+/* 21.12 przed turniejem: głośnik nie nachodzi na wynik, nagłówek mieści „ZŁOTY STRZAŁ” na iPhonie */
+@media(max-width:700px){html body.lockleg #v-gra #hero .hi>.hr{padding-left:24px!important;padding-right:56px!important}}
+html.zr-menu header .wrap>h1{font-size:clamp(18px,5.6vw,30px)!important;letter-spacing:.04em!important}
+html.zr-menu header .wrap>#zsrole{font-size:11px;padding:4px 8px}
+html.zr-menu header .wrap{gap:6px}
