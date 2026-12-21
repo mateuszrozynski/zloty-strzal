@@ -1032,7 +1032,7 @@ const ONE=new Set([...Array.from({length:20},(_,i)=>i+1),...Array.from({length:2
 function coStats(visits,pIdx){let att=0,hit=0;for(const v of visits){if(pIdx!=null&&v.p!==pIdx)continue;let r=v.start;for(const [sg,m] of v.darts){if(ONE.has(r)){att++;if(sg*m===r)hit++}r-=sg*m;if(r<0)break}}return {att,hit}}
 const avgOf=(vs)=>{let p=0,d=0;for(const v of vs){p+=v.score;d+=v.darts.length}return d?p/d*3:NaN};
 const IMGS=['orzech','mati','pionek','tomek','przemek','siwy','pablo','mlody'];
-/* ukryci z wyboru graczy (historia zostaje w bazie) */const HIDE=['Soprano'];
+/* ukryci z wyboru graczy (historia zostaje w bazie) */const HIDE=[];
 const TALL=[];const tallOf=src=>{const k=TALL.find(k=>String(src).includes('/'+k+'_p'));return k?'tall t-'+k:''};
 const imgOf=nm=>{const pp=(typeof players!=='undefined'?players:[]).find(p=>p.name===nm);if(pp&&pp.photo)return pp.photo;const k=String(nm).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l');return IMGS.includes(k)?'img/'+k+'_p.webp':null};
 const cardImgOf=nm=>{const x=imgOf(nm);return x?x.replace('_p.webp','.webp'):null};
