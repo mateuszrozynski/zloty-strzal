@@ -55,3 +55,7 @@ html.zr-menu header .wrap>#sync:empty{display:none}
 html.zr-menu header .wrap>h1{font-size:clamp(18px,5.6vw,30px)!important;letter-spacing:.04em!important}
 html.zr-menu header .wrap>#zsrole{font-size:11px;padding:4px 8px}
 html.zr-menu header .wrap{gap:6px}
+
+/* 21.12 v2: ekran gry w obrębie body (fixed, inset:0); rozmiary z --zs-u (ruch.js) zamiast dvh (mkpwa.py) */
+html body.lockleg #v-gra{position:relative!important}
+html body.lockleg #v-gra .kp{position:absolute!important;left:10px!important;right:10px!important;bottom:max(6px,env(safe-area-inset-bottom))!important;top:auto!important}

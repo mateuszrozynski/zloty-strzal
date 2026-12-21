@@ -99,16 +99,25 @@
  }
  document.readyState==='loading'?addEventListener('DOMContentLoaded',init):init();
 })();
-/* 21.12: błąd iOS w apce z ikony – widok bywa krótszy od ekranu o pasek statusu,
-   przez co pod klawiaturą zostaje pusty pas. Mierzymy różnicę i dociągamy klawiaturę do dołu. */
+/* 21.12 v2: ekran gry liczony od RZECZYWISTEJ wysokości body (fixed, inset:0), nie od dvh.
+   iOS w apce z ikony potrafi podać dvh inne niż faktyczny widok – wtedy klawiatura się ucinała
+   albo zostawał pas. Teraz cały układ (góra + klawiatura) zawsze mieści się w tym, co widać. */
 (()=>{
- const st=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+ const R=document.documentElement;let last=0;
  function fix(){
-  let g=0;
-  if(st()){const full=matchMedia('(orientation: portrait)').matches?screen.height:screen.width;g=full-innerHeight;if(!(g>8&&g<120))g=0}
-  document.documentElement.style.setProperty('--zs-vgap',g+'px');
+  const b=document.body;if(!b)return;
+  if(!b.classList.contains('lockleg')){last=0;return}
+  const h=Math.round(b.getBoundingClientRect().height)||innerHeight;
+  if(h>200&&h!==last){last=h;R.style.setProperty('--zs-h',h+'px');R.style.setProperty('--zs-u',(h/100)+'px')}
  }
- fix();addEventListener('resize',fix);addEventListener('orientationchange',()=>setTimeout(fix,300));
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(fix,200)});
- new MutationObserver(fix).observe(document.body||document.documentElement,{attributes:true,attributeFilter:['class']});
+ function burst(){fix();[50,150,300,600,1000,1600].forEach(t=>setTimeout(fix,t))}
+ function go(){
+  fix();addEventListener('resize',burst);addEventListener('orientationchange',burst);
+  if(window.visualViewport)visualViewport.addEventListener('resize',burst);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)burst()});
+  let was=false;
+  new MutationObserver(()=>{const on=document.body.classList.contains('lockleg');if(on&&!was){try{const a=document.activeElement;if(a&&a.blur&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))a.blur()}catch(e){}try{scrollTo(0,0)}catch(e){}burst()}was=on;fix()}).observe(document.body,{attributes:true,attributeFilter:['class']});
+  document.addEventListener('pointerdown',fix,true);
+ }
+ document.body?go():addEventListener('DOMContentLoaded',go);
 })();

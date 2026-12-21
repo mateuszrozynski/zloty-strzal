@@ -55,14 +55,14 @@ input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg2);
 .gx-pom{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #v-gra .info .vic{margin-left:auto}
 @media(max-width:700px){
-body.lockleg #v-gra .hero{grid-template-columns:42vw minmax(0,1fr)!important;gap:8px;flex:0 1 auto!important;grid-template-rows:auto!important;max-height:44dvh}
-body.lockleg #v-gra .hero img,body.lockleg #v-gra .hero .noimg{object-position:center center!important;height:auto!important;max-height:44dvh;align-self:center}
+body.lockleg #v-gra .hero{grid-template-columns:42vw minmax(0,1fr)!important;gap:8px;flex:0 1 auto!important;grid-template-rows:auto!important;max-height:calc(var(--zs-u,1dvh)*44)}
+body.lockleg #v-gra .hero img,body.lockleg #v-gra .hero .noimg{object-position:center center!important;height:auto!important;max-height:calc(var(--zs-u,1dvh)*44);align-self:center}
 body.lockleg #v-gra .hi{align-items:center;text-align:center;justify-content:center}
 body.lockleg #v-gra .hn{font-size:clamp(28px,9vw,40px);line-height:1.05}
 body.lockleg #v-gra .gx-pol{align-self:center}
-body.lockleg #v-gra .hr{font-size:clamp(56px,min(30vw,14dvh),120px)!important;line-height:.95;text-align:center}
+body.lockleg #v-gra .hr{font-size:clamp(56px,min(30vw,calc(var(--zs-u,1dvh)*14)),120px)!important;line-height:.95;text-align:center}
 body.lockleg #v-gra .hd{gap:5px;margin:6px 0;width:100%}
-body.lockleg #v-gra .dt{font-size:clamp(17px,5.6vw,24px);min-height:clamp(34px,6dvh,48px);display:flex;align-items:center;justify-content:center;padding:2px}
+body.lockleg #v-gra .dt{font-size:clamp(17px,5.6vw,24px);min-height:clamp(34px,calc(var(--zs-u,1dvh)*6),48px);display:flex;align-items:center;justify-content:center;padding:2px}
 body.lockleg #v-gra .cohint{flex-direction:column;align-items:center;gap:0;width:100%;margin:4px 0 2px;padding:4px 6px 5px;border:1px solid rgba(201,162,74,.55);border-radius:12px;background:rgba(201,162,74,.08)}
 body.lockleg #v-gra .cohint span{font-size:11px;letter-spacing:.14em;color:#c9a24a}
 body.lockleg #v-gra .cohint b{font-size:clamp(24px,8vw,34px);line-height:1.05}
@@ -98,16 +98,16 @@ body.lockleg #v-gra .info:has(.badge){flex-wrap:wrap!important}
 body.lockleg #v-gra .info>.mut.gx-inf{flex:1 1 auto;min-width:0;flex-wrap:nowrap;overflow:hidden}
 body.lockleg #v-gra .gx-inf i{font-size:10px;letter-spacing:.03em;padding:3px 4px}
 body.lockleg #v-gra .info .lgout{flex:0 0 auto}
-body.lockleg #v-gra .hr{font-size:clamp(48px,min(28vw,11dvh),110px)!important}
-body.lockleg #v-gra .dt{min-height:clamp(30px,5dvh,44px)!important}
+body.lockleg #v-gra .hr{font-size:clamp(48px,min(28vw,calc(var(--zs-u,1dvh)*11)),110px)!important}
+body.lockleg #v-gra .dt{min-height:clamp(30px,calc(var(--zs-u,1dvh)*5),44px)!important}
 body.lockleg #v-gra .cohint{flex-direction:row!important;justify-content:center;gap:8px!important;padding:3px 6px!important}
 body.lockleg #v-gra .cohint span{font-size:10px!important}
 body.lockleg #v-gra .cohint b{font-size:clamp(22px,7vw,30px)!important}
 }
 
 .gx-lv{display:none}
-@media(max-width:700px){body.lockleg #v-gra:has(.sb.many) .hr{font-size:clamp(44px,min(24vw,9dvh),90px)!important}
-body.lockleg #v-gra:has(.sb.many) .dt{min-height:clamp(26px,4.2dvh,40px)!important}
+@media(max-width:700px){body.lockleg #v-gra:has(.sb.many) .hr{font-size:clamp(44px,min(24vw,calc(var(--zs-u,1dvh)*9)),90px)!important}
+body.lockleg #v-gra:has(.sb.many) .dt{min-height:clamp(26px,calc(var(--zs-u,1dvh)*4.2),40px)!important}
 body.lockleg #v-gra:has(.sb.many) .hd{margin:3px 0}
 body.lockleg #v-gra:has(.sb.many) .cohint{margin:2px 0!important}
 body.lockleg #v-gra:has(.sb.many) .cohint b{font-size:clamp(20px,6vw,26px)!important}}
@@ -146,12 +146,12 @@ body.lockleg #v-gra .gx-last .gx-lk span{letter-spacing:.02em;white-space:nowrap
 .kp .row4 #undo,.kp .row4 #quit{background:#2a2e38!important;color:#e2cf98!important;box-shadow:inset 0 0 0 1px rgba(201,162,74,.4)}
 .kp .row4 #undo.pvl{color:#f0d78c!important}
 @media(max-width:700px){
-body.lockleg #v-gra{--kph:clamp(300px,54dvh,520px)}
-body.lockleg #v-gra:has(.sb.many){--kph:clamp(280px,47dvh,480px)}
+body.lockleg #v-gra{--kph:clamp(300px,calc(var(--zs-u,1dvh)*54),520px)}
+body.lockleg #v-gra:has(.sb.many){--kph:clamp(280px,calc(var(--zs-u,1dvh)*47),480px)}
 body.lockleg #v-gra .kp{flex:0 0 var(--kph)!important;height:var(--kph)!important;min-height:var(--kph)!important;max-height:var(--kph)!important;margin-top:auto!important}
 body.lockleg #v-gra .hero{flex:0 1 auto!important;min-height:0!important;overflow:hidden}
 body.lockleg #v-gra .kp .nums button{min-height:0!important}
-body.lockleg #v-gra .kp .mults button,body.lockleg #v-gra .kp .row4 button{min-height:clamp(34px,5.6dvh,50px)!important}
+body.lockleg #v-gra .kp .mults button,body.lockleg #v-gra .kp .row4 button{min-height:clamp(34px,calc(var(--zs-u,1dvh)*5.6),50px)!important}
 body.lockleg #v-gra .kp .nums{min-height:0;overflow:hidden}
 body.lockleg #v-gra .info,body.lockleg #v-gra .sb,body.lockleg #v-gra .msg{flex-shrink:0}
 }
@@ -315,8 +315,8 @@ body.lockleg #gx-xmas{height:20px;opacity:.9}
  if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 })();</script>
 <script type="module" src="fb.js?v=15"></script>
-<link rel="stylesheet" href="ruch.css?v=30">
-<script src="ruch.js?v=29" defer></script>
+<link rel="stylesheet" href="ruch.css?v=31">
+<script src="ruch.js?v=30" defer></script>
 <link rel="stylesheet" href="start.css?v=29">
 <script src="start.js?v=30" defer></script>
 <link rel="stylesheet" href="zdalna.css?v=25">
@@ -885,13 +885,13 @@ td.pc{text-align:center}.mv{display:block;font-size:11px;font-weight:800;margin-
 html:has(body.lockleg){overflow:hidden;height:100%;overscroll-behavior:none}
 body.lockleg{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
 body.lockleg header{display:none}
-body.lockleg #v-gra{touch-action:none;height:100dvh;display:flex;flex-direction:column;padding:max(6px,env(safe-area-inset-top)) 10px max(6px,env(safe-area-inset-bottom));box-sizing:border-box;max-width:none;overflow:hidden}
+body.lockleg #v-gra{touch-action:none;height:100%;display:flex;flex-direction:column;padding:max(6px,env(safe-area-inset-top)) 10px max(6px,env(safe-area-inset-bottom));box-sizing:border-box;max-width:none;overflow:hidden}
 body.lockleg #v-gra .hero{flex:1 1 0;min-height:0;margin:0;grid-template-columns:auto 1fr;grid-template-rows:minmax(0,1fr);gap:10px;align-items:stretch;overflow:hidden}
 body.lockleg #v-gra .hero img,body.lockleg #v-gra .hero .noimg{height:100%!important;width:auto!important;max-width:44vw;max-height:100%;object-fit:contain;object-position:bottom center;-webkit-mask-image:none;mask-image:none}
 body.lockleg #v-gra .hero .noimg{aspect-ratio:.86;display:flex;align-items:center;justify-content:center;font-size:48px;background:var(--bg2);border-radius:12px}
 body.lockleg #v-gra .hi{justify-content:flex-start;gap:0;overflow:hidden;min-height:0}
 body.lockleg #v-gra .hn{font-size:clamp(20px,6vw,28px)}
-body.lockleg #v-gra .hr{font-size:clamp(44px,min(14vw,11dvh),80px)}
+body.lockleg #v-gra .hr{font-size:clamp(44px,min(14vw,calc(var(--zs-u,1dvh)*11)),80px)}
 body.lockleg #v-gra .hd{grid-template-columns:repeat(3,1fr);margin:4px 0}
 body.lockleg #v-gra .dt{min-width:0;padding:3px 2px;font-size:clamp(14px,4.4vw,18px)}
 body.lockleg #v-gra .hero .mut{font-size:12px}
@@ -914,7 +914,7 @@ body.lockleg #v-gra .sb.many .pl .nm{font-size:13px}
 body.lockleg #v-gra .sb.many .pl .rm{font-size:19px}
 body.lockleg #v-gra .kp{flex:0 0 auto;padding:2px 0 0;gap:5px}
 body.lockleg #v-gra .kp .mults,body.lockleg #v-gra .nums,body.lockleg #v-gra .row4{gap:5px}
-body.lockleg #v-gra .nums button,body.lockleg #v-gra .row4 button,body.lockleg #v-gra .kp .mults button{min-height:clamp(38px,6.4dvh,52px)!important;padding:0;touch-action:manipulation}
+body.lockleg #v-gra .nums button,body.lockleg #v-gra .row4 button,body.lockleg #v-gra .kp .mults button{min-height:clamp(38px,calc(var(--zs-u,1dvh)*6.4),52px)!important;padding:0;touch-action:manipulation}
 }
 .info.stk{position:static!important;box-shadow:none!important;padding:0!important;background:none!important}.qn.qnf{animation:qnf .5s ease-out}@keyframes qnf{0%{transform:scale(1.6)}100%{transform:scale(1)}}
 .lgb button[aria-pressed=true]{background:#d9b25f1f!important;color:var(--gold2)!important;border:2px solid var(--gold)!important}.lgb button[aria-pressed=true] small{color:var(--gold2)}
