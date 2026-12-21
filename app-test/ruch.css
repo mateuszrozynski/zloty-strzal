@@ -55,3 +55,9 @@ html.zr-menu header .wrap>#sync:empty{display:none}
 html.zr-menu header .wrap>h1{font-size:clamp(18px,5.6vw,30px)!important;letter-spacing:.04em!important}
 html.zr-menu header .wrap>#zsrole{font-size:11px;padding:4px 8px}
 html.zr-menu header .wrap{gap:6px}
+
+/* 21.12: iOS (apka z ikony) czasem skraca ekran o wysokość paska statusu – klawiatura dociągnięta do dołu.
+   --zs-vgap liczy ruch.js (0 poza tym błędem). */
+body.lockleg{bottom:calc(-1 * var(--zs-vgap,0px))!important}
+body.lockleg #v-gra{height:calc(100dvh + var(--zs-vgap,0px))!important}
+body.lockleg #v-gra .kp{bottom:calc(max(6px,env(safe-area-inset-bottom)) - var(--zs-vgap,0px))!important}

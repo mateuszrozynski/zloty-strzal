@@ -99,3 +99,16 @@
  }
  document.readyState==='loading'?addEventListener('DOMContentLoaded',init):init();
 })();
+/* 21.12: błąd iOS w apce z ikony – widok bywa krótszy od ekranu o pasek statusu,
+   przez co pod klawiaturą zostaje pusty pas. Mierzymy różnicę i dociągamy klawiaturę do dołu. */
+(()=>{
+ const st=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+ function fix(){
+  let g=0;
+  if(st()){const full=matchMedia('(orientation: portrait)').matches?screen.height:screen.width;g=full-innerHeight;if(!(g>8&&g<120))g=0}
+  document.documentElement.style.setProperty('--zs-vgap',g+'px');
+ }
+ fix();addEventListener('resize',fix);addEventListener('orientationchange',()=>setTimeout(fix,300));
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(fix,200)});
+ new MutationObserver(fix).observe(document.body||document.documentElement,{attributes:true,attributeFilter:['class']});
+})();
