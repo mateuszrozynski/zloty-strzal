@@ -34,3 +34,5 @@
   background:radial-gradient(circle at 35% 30%,rgba(226,194,106,.22),rgba(226,194,106,.06) 70%);border:2px solid rgba(226,194,106,.65);box-shadow:0 8px 24px rgba(0,0,0,.35),inset 0 0 18px rgba(226,194,106,.12)}
 .lpc.lp2 .noimg::before{color:#dfe3ec;border-color:rgba(223,227,236,.6);background:radial-gradient(circle at 35% 30%,rgba(223,227,236,.18),rgba(223,227,236,.05) 70%)}
 html.zr-remote .zs-role{display:none!important}
+
+#zs-start .zst-code{margin:10px 0 4px;font-size:15px}#zs-start .zst-code b{display:block;font-size:30px;letter-spacing:.12em;color:#e2c26a;font-variant-numeric:tabular-nums;user-select:all;-webkit-user-select:all;margin-top:4px}

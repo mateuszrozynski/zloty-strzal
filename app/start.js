@@ -5,6 +5,7 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const go = lid => { try { ls.setItem('zs_league', lid) } catch (e) {} location.replace(location.pathname) };
   const slug = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24) || 'mecz';
+  const shortCode = (lid, code) => /^z-[a-z0-9]{4}$/.test(lid) && /^[a-z0-9]{4}$/.test(code || '') ? (lid.slice(2) + '-' + code).toUpperCase() : '';
   const rnd = n => { const a = 'abcdefghjkmnpqrstuvwxyz23456789'; let s = ''; const r = crypto.getRandomValues(new Uint32Array(n)); for (const x of r) s += a[x % a.length]; return s };
 
   /* ---------- nagłówek apki w lidze: ⌂ + nazwa ligi ---------- */
@@ -55,14 +56,15 @@
           '<form id="zstf"><input id="zste" type="email" autocomplete="username" placeholder="albo e-mail"><input id="zstp" type="password" autocomplete="current-password" placeholder="hasło"><button class="zst-btn sec">Zaloguj e-mailem</button></form></div>';
       } else {
         const owner = u.uid === window.ZS_OWNER;
-        h += '<div class="zst-sec">Twoje mecze</div>';
+        h += '<div class="zst-sec">Dołącz do meczu</div><div class="zst-card"><form id="zstj"><input id="zstjc" placeholder="Kod meczu, np. K7PQ-3MXA" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="400"><button class="zst-btn"' + (busy ? ' disabled' : '') + '>' + (busy ? 'Sprawdzam…' : 'Dołącz') + '</button></form><p class="mut">Kod dostajesz od organizatora. Możesz też wkleić cały link-zaproszenie.</p></div>' +
+          '<div class="zst-sec">Twoje mecze</div>';
         if (mine === null) h += '<div class="zst-card mut">Wczytuję…</div>';
-        else if (!mine.length) h += '<div class="zst-card mut">' + (owner ? 'Nie ma jeszcze meczów zdalnych. Załóż pierwszy poniżej.' : 'Nie masz jeszcze meczu. Poproś organizatora o link-zaproszenie i otwórz go na tym telefonie.') + '</div>';
+        else if (!mine.length) h += '<div class="zst-card mut">' + (owner ? 'Nie ma jeszcze meczów zdalnych. Załóż pierwszy poniżej.' : 'Nie masz jeszcze meczu. Wpisz kod od organizatora powyżej.') + '</div>';
         else mine.forEach(m => { h += tile('open:' + m.id, '📡', m.name, (m.players || []).join(' vs ') || 'Mecz zdalny'); if (owner) h += '<div class="zst-row zst-lnk"><button class="zst-btn sec" data-lnk="' + esc(m.id) + '" data-nm="' + esc(m.name) + '">🔗 Link-zaproszenie</button><button class="zst-btn sec zst-del" data-del="' + esc(m.id) + '">🗑 Usuń</button></div>' });
         if (owner) {
           if (made) {
-            h += '<div class="zst-card"><b class="ok">Mecz założony ✓</b><p class="mut">Wyślij ten link graczom. Każdy otwiera go u siebie, loguje się kontem Google i klika „To ja”. Dopóki gracz nie dołączy, nikt nie wpisuje rzutów za niego.</p>' +
-              '<div class="zst-link" id="zstlink">' + esc(made.link) + '</div><div class="zst-row"><button class="zst-btn" id="zstshare">Wyślij link</button><button class="zst-btn sec" id="zstcopy">Kopiuj</button></div>' +
+            h += '<div class="zst-card"><b class="ok">Mecz założony ✓</b><p class="mut">Każdy gracz loguje się u siebie swoim kontem, dołącza kodem albo linkiem i klika swoje imię. Dopóki gracz nie dołączy, nikt nie wpisuje rzutów za niego.</p>' +
+              (made.code ? '<div class="zst-code">Kod meczu: <b>' + esc(made.code) + '</b></div><p class="mut">Gracz wpisuje go w apce: Mecz zdalny → Dołącz do meczu. Albo wyślij link:</p>' : '') + '<div class="zst-link" id="zstlink">' + esc(made.link) + '</div><div class="zst-row"><button class="zst-btn" id="zstshare">Wyślij link</button><button class="zst-btn sec" id="zstcopy">Kopiuj</button></div>' +
               '<button class="zst-btn sec" id="zstopen">Otwórz ten mecz</button></div>';
           } else {
             h += '<div class="zst-sec">Nowy mecz zdalny</div><div class="zst-card"><form id="zstnew">' +
@@ -98,12 +100,13 @@
     const lo = $('#zstlo'); if (lo) lo.onclick = e => { e.preventDefault(); z.logout && z.logout() };
     const g = $('#zstg'); if (g) g.onclick = () => z.login().catch(e => { msg = 'Nie udało się zalogować: ' + (e.code || e.message); draw() });
     const f = $('#zstf'); if (f) f.onsubmit = e => { e.preventDefault(); z.loginEmail($('#zste').value.trim(), $('#zstp').value).catch(e => { msg = 'Nie udało się zalogować: ' + (e.code || e.message); draw() }) };
+    const jf = $('#zstj'); if (jf) jf.onsubmit = e => { e.preventDefault(); join($('#zstjc').value) };
     const nf = $('#zstnew'); if (nf) nf.onsubmit = e => { e.preventDefault(); create($('#zstn').value.trim(), [$('#zstp1').value.trim(), $('#zstp2').value.trim()], $('#zstme').checked) };
-    const sh = $('#zstshare'); if (sh) sh.onclick = () => { if (navigator.share) navigator.share({ title: made.name, text: 'Zagrajmy w darta na odległość: ' + made.name, url: made.link }).catch(() => {}); else copy() };
+    const sh = $('#zstshare'); if (sh) sh.onclick = () => { if (navigator.share) navigator.share({ title: made.name, text: 'Zagrajmy w darta na odległość: ' + made.name + (made.code ? '. Kod meczu: ' + made.code + ' (apka → Mecz zdalny → Dołącz do meczu)' : ''), url: made.link }).catch(() => {}); else copy() };
     const cp = $('#zstcopy'); if (cp) cp.onclick = copy;
     root.querySelectorAll('[data-lnk]').forEach(b => b.onclick = async () => {
       const { F, fs } = z.raw, lid = b.dataset.lnk;
-      try { const d = await F.getDoc(F.doc(fs, 'leagues', lid, 'secret', 'invite')); made = { lid, name: b.dataset.nm, link: location.origin + location.pathname + '?liga=' + lid + '&kod=' + d.data().code }; draw(); scrollTo({ top: document.body.scrollHeight }) }
+      try { const d = await F.getDoc(F.doc(fs, 'leagues', lid, 'secret', 'invite')); made = { lid, name: b.dataset.nm, code: shortCode(lid, d.data().code), link: location.origin + location.pathname + '?liga=' + lid + '&kod=' + d.data().code }; draw(); scrollTo({ top: document.body.scrollHeight }) }
       catch (e) { msg = 'Nie udało się pobrać linku: ' + (e.code || e.message); draw() }
     });
     root.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
@@ -130,18 +133,36 @@
     for (const id of ids) { try { const d = await F.getDoc(F.doc(fs, 'leagues', id)); if (d.exists()) { const x = d.data(); out.push({ id, name: x.name || id, players: x.players || [], at: x.createdAt || 0 }) } } catch (e) {} }
     mine = out.sort((a, b) => b.at - a.at); draw();
   }
+  async function join(txt) {
+    const z = Z(); if (busy || !z.raw || !z.user) return;
+    let lid = '', code = '';
+    try { const q = new URL(String(txt).trim().match(/https?:\/\/\S+/)[0]).searchParams; lid = q.get('liga') || ''; code = q.get('kod') || '' } catch (e) {}
+    if (!lid) { const c = String(txt).toLowerCase().replace(/[^a-z0-9]/g, ''); if (c.length === 8) { lid = 'z-' + c.slice(0, 4); code = c.slice(4) } }
+    if (!lid || !code) { msg = 'Kod ma 8 znaków, np. K7PQ-3MXA.'; draw(); return }
+    busy = true; msg = ''; draw();
+    const { F, fs } = z.raw, u = z.user;
+    try {
+      const L = await F.getDoc(F.doc(fs, 'leagues', lid));
+      if (!L.exists() || !L.data().remote) { msg = 'Nie ma meczu z takim kodem. Sprawdź kod u organizatora.'; busy = false; draw(); return }
+      let j = null; try { j = await F.getDoc(F.doc(fs, 'leagues', lid, 'joins', u.uid)) } catch (e) {}
+      if (!(j && j.exists()) && (L.data().admins || []).indexOf(u.uid) < 0) await F.setDoc(F.doc(fs, 'leagues', lid, 'joins', u.uid), { code, name: u.displayName || u.email || '', at: Date.now() });
+      await F.setDoc(F.doc(fs, 'users', u.uid), { leagues: F.arrayUnion(lid) }, { merge: true });
+      busy = false; go(lid); return;
+    } catch (e) { msg = e && e.code === 'permission-denied' ? 'Zły kod. Sprawdź go u organizatora.' : 'Nie udało się dołączyć: ' + (e.code || e.message) }
+    busy = false; draw();
+  }
   async function create(name, pl, meFirst) {
     const z = Z(); if (busy || !z.raw) return;
     if (!name || pl.some(p => !p) || pl[0].toLowerCase() === pl[1].toLowerCase()) { msg = 'Podaj nazwę i dwóch różnych graczy.'; draw(); return }
     busy = true; msg = ''; draw();
     try {
-      const { F, fs } = z.raw, uid = z.user.uid, lid = slug(name) + '-' + rnd(4), code = rnd(10);
+      const { F, fs } = z.raw, uid = z.user.uid, code = rnd(4); let lid = 'z-' + rnd(4); for (let i = 0; i < 5 && (await F.getDoc(F.doc(fs, 'leagues', lid))).exists(); i++) lid = 'z-' + rnd(4);
       await F.setDoc(F.doc(fs, 'leagues', lid), { name, owner: uid, admins: [uid], remote: true, players: pl, createdAt: Date.now() });
       await F.setDoc(F.doc(fs, 'leagues', lid, 'secret', 'invite'), { code });
       const b = F.writeBatch(fs);
       pl.forEach((p, i) => b.set(F.doc(fs, 'leagues', lid, 'players', slug(p) + '-' + rnd(3)), Object.assign({ name: p, order: i + 1, league: true }, meFirst && i === 0 ? { uid } : {})));
       await b.commit();
-      made = { lid, name, link: location.origin + location.pathname + '?liga=' + lid + '&kod=' + code };
+      made = { lid, name, code: shortCode(lid, code), link: location.origin + location.pathname + '?liga=' + lid + '&kod=' + code };
       (mine = mine || []).unshift({ id: lid, name, players: pl });
     } catch (e) { msg = 'Nie udało się założyć meczu: ' + (e.code || e.message) }
     busy = false; draw();
