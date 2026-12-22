@@ -59,3 +59,11 @@ html.zr-menu header .wrap{gap:6px}
 /* 21.12 v2: ekran gry w obrębie body (fixed, inset:0); rozmiary z --zs-u (ruch.js) zamiast dvh (mkpwa.py) */
 html body.lockleg #v-gra{position:relative!important}
 html body.lockleg #v-gra .kp{position:absolute!important;left:10px!important;right:10px!important;bottom:max(6px,env(safe-area-inset-bottom))!important;top:auto!important}
+
+/* 22.12: znany błąd iOS w apce z ikony (black-translucent + pion): start z widokiem krótszym o pasek statusu,
+   pas na dole. Korzeń 100vh (tylko w apce z ikony) sprawia, że iOS w ~1 s powiększa apkę do pełnego ekranu.
+   Źródło: github.com/LivingSparks10/ios-pwa-status-bar-gap */
+@media (display-mode: standalone),(display-mode: fullscreen){
+ html,html:has(body.lockleg){height:100vh!important}
+ body{min-height:100vh}
+}
