@@ -263,7 +263,6 @@ body.lockleg #v-gra .gx-tr .vic b{font-size:9px!important;line-height:1!importan
 @media(prefers-reduced-motion:reduce){#gx-xmas .gx-xb{animation:none}}
 #gx-xsub{flex:1 1 100%;text-align:center;font-family:Montserrat,sans-serif;font-weight:800;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:#e9d9a8;margin:-2px 0 4px;opacity:.95}
 #gx-xsub span{color:#c9a24a;font-size:10px}
-#gx-xsub{display:none!important}
 html.gx-xm header{padding-top:30px!important}
 body.lockleg #gx-xmas{height:20px;opacity:.9}
 
@@ -892,26 +891,28 @@ body.lockleg #v-gra .hero{grid-template-columns:44vw minmax(0,1fr)!important}bod
 <main class="wrap" id="v-arkusz" hidden></main>
 
 <script>(()=>{try{localStorage.setItem('zs_voice','off')}catch(e){}
-const subs={};let st=null,ts=0;
-const snap=c=>({docs:Object.entries((st&&st[c])||{}).map(([id,d])=>({id,data:()=>JSON.parse(JSON.stringify(d))}))});
-const fire=c=>(subs[c]||[]).forEach(f=>{try{f(snap(c))}catch(e){console.error(e)}});
-const two=n=>String(n).padStart(2,'0');
-const stamp=()=>{const el=document.getElementById('pvupd');if(!el||!ts)return;const d=new Date(ts),now=new Date();
- const same=d.toDateString()===now.toDateString();
- el.textContent='Stan na '+(same?'dziś':two(d.getDate())+'.'+two(d.getMonth()+1))+', '+two(d.getHours())+':'+two(d.getMinutes())};
-async function load(){try{const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
- if(j._ts!==ts){const keepY=scrollY;ts=j._ts;st=j;Object.keys(subs).forEach(fire);requestAnimationFrame(()=>scrollTo(0,keepY))}stamp()}catch(e){}}
-const ok=()=>Promise.resolve();
-const db={collection:c=>({onSnapshot:(f)=>{(subs[c]=subs[c]||[]).push(f);if(st)setTimeout(()=>f(snap(c)),0);return()=>{}}}),
- doc:()=>({set:ok,update:ok,delete:ok})};
-const first=load();
-window.claude={use:async k=>{if(k!=='db')return null;await first;return db}};
-setInterval(load,30000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
-addEventListener('DOMContentLoaded',stamp);
+const two=n=>String(n).padStart(2,'0');let ts=0;
+window.__pvStamp=()=>{const el=document.getElementById('pvupd');if(!el)return;if(!ts){el.textContent='łączenie…';return}const d=new Date(ts),now=new Date();
+ el.textContent='Stan na '+(d.toDateString()===now.toDateString()?'dziś':two(d.getDate())+'.'+two(d.getMonth()+1))+', '+two(d.getHours())+':'+two(d.getMinutes())};
+window.__pvTick=()=>{ts=Date.now();window.__pvStamp()};
+let res;const ready=new Promise(r=>res=r);window.__pvDb=res;
+window.claude={use:async k=>k==='db'?ready:null};
+addEventListener('DOMContentLoaded',window.__pvStamp);
 })();</script>
+<script type="module">
+const cfg={apiKey:"AIzaSyCxSVEmYY8WNmKchEo3WReWv6-7qXH_pgs",authDomain:"zloty-strzal.firebaseapp.com",projectId:"zloty-strzal",appId:"1:227555506629:web:2eb4704683d00ee6bab3ac"};
+const LID='zloty-strzal';
+const dec=v=>Array.isArray(v)?v.map(dec):(v&&typeof v==='object')?(Object.keys(v).length===1&&Array.isArray(v.__arr)?dec(v.__arr):Object.fromEntries(Object.entries(v).map(([k,x])=>[k,dec(x)]))):v;
+try{
+ const F=await import('./lib/firebase.bundle.js?v=1');
+ const fs=F.getFirestore(F.initializeApp(cfg));
+ const ok=()=>Promise.resolve();
+ window.__pvDb({collection:c=>({onSnapshot:(f,err)=>F.onSnapshot(F.collection(fs,'leagues',LID,c),s=>{window.__pvTick();f({docs:s.docs.map(d=>({id:d.id,data:()=>{const x=dec(d.data());if(c==='tournaments')delete x.live;return x}}))})},e=>{console.error(e);err&&err(e)})}),
+  doc:()=>({set:ok,update:ok,delete:ok})});
+}catch(e){console.error(e);window.__pvDb(null)}
+</script>
 <style>
-nav,#sync,#v-gra,#gres{display:none!important}
+nav,#sync,#v-gra,#gres,#gx-xsub{display:none!important}
 .pvbar{display:flex;align-items:center;gap:8px;font-size:14px;color:#c9d3ea;margin-top:2px}
 .pvdot{width:9px;height:9px;border-radius:50%;background:#e2c26a;box-shadow:0 0 0 0 rgba(226,194,106,.6);animation:pvp 2s infinite;flex:none}
 @keyframes pvp{0%{box-shadow:0 0 0 0 rgba(226,194,106,.55)}70%{box-shadow:0 0 0 8px rgba(226,194,106,0)}100%{box-shadow:0 0 0 0 rgba(226,194,106,0)}}
@@ -1015,7 +1016,7 @@ function coHint(r,d,dbl){const k=r+'|'+d+'|'+(dbl?1:0);if(k in coC)return coC[k]
 const ONE=new Set([...Array.from({length:20},(_,i)=>i+1),...Array.from({length:20},(_,i)=>2*(i+1)),...Array.from({length:20},(_,i)=>3*(i+1)),25,50]);
 function coStats(visits,pIdx){let att=0,hit=0;for(const v of visits){if(pIdx!=null&&v.p!==pIdx)continue;let r=v.start;for(const [sg,m] of v.darts){if(ONE.has(r)){att++;if(sg*m===r)hit++}r-=sg*m;if(r<0)break}}return {att,hit}}
 const avgOf=(vs)=>{let p=0,d=0;for(const v of vs){p+=v.score;d+=v.darts.length}return d?p/d*3:NaN};
-const IMGS=['orzech','mati','pionek','tomek','przemek','siwy','pablo','mlody'];
+const IMGS=['orzech','mati','pionek','tomek','przemek','siwy','pablo','mlody','soprano'];
 /* ukryci z wyboru graczy (historia zostaje w bazie) */const HIDE=['Soprano'];
 const TALL=[];const tallOf=src=>{const k=TALL.find(k=>String(src).includes('/'+k+'_p'));return k?'tall t-'+k:''};
 const imgOf=nm=>{const pp=(typeof players!=='undefined'?players:[]).find(p=>p.name===nm);if(pp&&pp.photo)return pp.photo;const k=String(nm).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l');return IMGS.includes(k)?'img/'+k+'_p.webp':null};
