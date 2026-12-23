@@ -405,14 +405,16 @@
   document.addEventListener('visibilitychange', () => { sync() });
 })();
 
-/* Gracz ligi Złoty Strzał: konto Google ↔ gracz z ósemki. leagues/zloty-strzal/kto/{uid} {gracz, kod, at} i konta/{gracz} {uid, at}, zakładane razem kodem ligi
-   (reguły: reguly_bazy.txt). Daje tylko rozpoznanie, bez prawa prowadzenia. Liczby z ligi liczy ta sama apka (zsApp.liga) z danych pobranych teraz; nic nie jest kopiowane. */
+/* Gracz ligi Złoty Strzał: konto Google ↔ gracz z ósemki, w leagues/zloty-strzal (reguły: reguly_bazy.txt):
+   weryfikacja/liga {pytanie}, secret/liga {code: id gracza, który jest odpowiedzią} – ustawia właściciel w swoim profilu; odpowiedź sprawdza baza, nie ma jej w kodzie.
+   proby/{uid} {n, odp, email, at} najwyżej 3, potem czlonek/{uid} {email, at}, a na końcu razem kto/{uid} {gracz, at} i konta/{gracz} {uid, at}.
+   Daje tylko rozpoznanie, bez prawa prowadzenia. Liczby z ligi liczy ta sama apka (zsApp.liga) z danych pobranych teraz; nic nie jest kopiowane. */
 (function () {
   const L = 'leagues/zloty-strzal/', Z = () => window.ZS || {}, esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const user = () => Z().user, wlasc = () => !!(user() && user().uid === window.ZS_OWNER), KEY = 'zs_profil';
   const get = () => window.zsProfil.get(), put = p => localStorage.setItem(KEY, JSON.stringify(p));
   const ref = (p) => Z().raw.F.doc(Z().raw.fs, ...(L + p).split('/')), col = async c => (await Z().raw.F.getDocs(Z().raw.F.collection(Z().raw.fs, 'leagues', 'zloty-strzal', c))).docs;
-  let dane = null, wToku = null, wybor = '', kod = '', blad = '', zajete = null, admin = null;
+  let dane = null, wToku = null, wybor = '', krok = 'start', blad = '', zajete = null, pytanie = null, admin = null;
   /* dane ligi prosto z bazy, przeliczone funkcjami apki; świeże przy każdym wejściu w profil */
   const wczytaj = () => wToku = wToku || (async () => {
     const [p, t, a, l] = await Promise.all(['players', 'tournaments', 'adjust', 'legs'].map(col)), d = q => q.map(x => ({ id: x.id, ...Z().raw.dec(x.data()) }));
@@ -435,7 +437,8 @@
     } catch (e) { console.info('liga', e && (e.code || e.message)) }
   }
   const kaf = (t, v) => `<div><small>${t}</small><b>${v}</b></div>`;
-  const wroc = nav => { wybor = kod = blad = ''; nav.back() };
+  const wroc = nav => { wybor = blad = ''; nav.back() };
+  const kom = u => ({ email: u.email || '', at: Date.now() }), mow = e => e.code || e.message, limit = p => Promise.race([p, new Promise((x, no) => setTimeout(() => no(Error('czas')), 15000))]);
   function karta(root, nav) {
     const p = get(), g = dane && dane.find(x => x.id === p.gracz); if (!nav.swieze) { nav.swieze = 1; wczytaj().then(odswiez, () => { blad = 'x'; odswiez() }); if (wlasc() && !admin) konta() }
     root.classList.remove('trgra');
@@ -453,50 +456,82 @@
     };
     bindAdmin(root, re);
   }
-  /* wybór siebie z ósemki + kod ligi */
-  const zacheta = () => user() && !wlasc() && window.ZS_FB ? '<button class="zst-card kpa" data-lg="1"><span><b>Grasz w lidze Złoty Strzał?</b><small>Połącz konto, a zobaczysz tu swoje zdjęcie, OVR i miejsce.</small></span><em>Połącz</em></button>' : '';
-  function polacz(root, nav) {
-    if (!nav.swieze) { nav.swieze = 1; Promise.all([dane || wczytaj(), col('konta').then(d => { zajete = {}; d.forEach(x => { zajete[x.id] = x.data().uid }) }, () => { zajete = {} })]).then(nav.odswiez, () => { blad = 'Nie udało się wczytać ligi. Sprawdź internet.'; nav.odswiez() }) }
-    const zaj = id => id === 'mati' || !!(zajete && zajete[id] && zajete[id] !== user().uid);
-    root.classList.remove('trgra');
-    root.innerHTML = `<div class="zst-in"><button class="zst-back" data-l="wroc">← Wróć</button><h2>Grasz w lidze Złoty Strzał?</h2>
-      <p class="mut trrec">Stuknij siebie i wpisz kod ligi od Matiego. Robisz to raz.</p>
-      ${dane && zajete ? `<div class="lgo">${dane.filter(x => x.liga).map(x => `<button data-g="${esc(x.id)}" aria-pressed="${wybor === x.id}"${zaj(x.id) ? ' disabled' : ''}>${window.zsProfil.kolo(x)}<b>${esc(x.name)}</b>${zaj(x.id) ? '<small>zajęty</small>' : ''}</button>`).join('')}</div>` : `<div class="zst-card mut">${blad || 'Wczytuję graczy…'}</div>`}
-      <input id="lgk" type="text" placeholder="Kod ligi" aria-label="Kod ligi" maxlength="12" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done">
-      <p class="bad" role="alert">${dane ? esc(blad) : ''}</p><button class="zst-btn" data-l="ok">To ja</button><button class="zst-btn sec" data-l="nie">Nie gram w tej lidze</button></div>`;
-    const q = s => root.querySelector(s), i = q('#lgk'), ok = q('[data-l=ok]'), st = () => { ok.disabled = !wybor || !kod.trim() }; i.value = kod; st();
-    i.oninput = () => { kod = i.value; st() }; i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); if (!ok.disabled) ok.click() } };
-    root.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { wybor = b.dataset.g; root.querySelectorAll('[data-g]').forEach(x => x.setAttribute('aria-pressed', x === b)); st() });
-    q('[data-l=wroc]').onclick = q('[data-l=nie]').onclick = () => { wybor = kod = blad = ''; nav.dalej() };
-    ok.onclick = async () => {
-      ok.disabled = true; ok.textContent = 'Sprawdzam…'; const u = user(), id = wybor;
-      try {
-        const { F, fs } = Z().raw, b = F.writeBatch(fs), at = Date.now(); b.set(ref('kto/' + u.uid), { gracz: id, kod: kod.toLowerCase().replace(/[^a-z0-9]/g, ''), at }); b.set(ref('konta/' + id), { uid: u.uid, at });
-        await Promise.race([b.commit(), new Promise((x, no) => setTimeout(() => no(Error('czas')), 15000))]);
-        wpisz(id); wybor = kod = blad = ''; window.zsMsg(`Cześć, ${get().name}! Konto połączone z ligą.`); nav.gotowe();
-      } catch (e) {
-        let z = false; if (e.code === 'permission-denied') try { const s = await Z().raw.F.getDocFromServer(ref('konta/' + id)); z = s.exists() } catch (x) {}
-        blad = z ? 'Ten gracz jest już połączony z innym kontem. Napisz do Matiego.' : e.code === 'permission-denied' ? 'Zły kod ligi. Zapytaj Matiego.' : 'Brak połączenia. Spróbuj jeszcze raz.'; nav.odswiez();
-      }
-    };
+  /* „Jestem członkiem ligi” → pytanie → „To ja”; kto nie przejdzie, gra jako gość */
+  const zacheta = () => user() && !wlasc() && window.ZS_FB ? '<button class="zst-card kpa" data-lg="1"><span><b>Grasz w lidze Złoty Strzał?</b><small>Potwierdź to, a zobaczysz tu swoje zdjęcie, OVR i miejsce.</small></span><em>Potwierdź</em></button>' : '';
+  const kafle = zaj => `<div class="lgo">${dane.filter(x => x.liga).map(x => `<button data-g="${esc(x.id)}" aria-pressed="${wybor === x.id}">${window.zsProfil.kolo(x)}<b>${esc(x.name)}</b>${zaj && zaj(x.id) ? '<small>zajęty</small>' : ''}</button>`).join('')}</div>`;
+  const jest = async p => { const d = await limit(Z().raw.F.getDocFromServer(ref(p))); return d.exists() ? d.data() : null };
+  async function przygotuj() {
+    const u = user(); zajete = {}; if (!dane) await limit(wczytaj());
+    (await limit(col('konta'))).forEach(d => { zajete[d.id] = d.data().uid });
+    if (await jest('czlonek/' + u.uid)) { krok = 'ja'; return }
+    pytanie = (await jest('weryfikacja/liga') || {}).pytanie || ''; const p = await jest('proby/' + u.uid); if (p && p.n >= 3) krok = 'stop';
   }
-  /* właściciel ligi: kod i połączone konta */
-  async function konta() { try { const F = Z().raw.F, s = await F.getDoc(ref('secret/liga')), k = await col('konta'); admin = { kod: s.exists() ? s.data().code : '', k: k.map(x => ({ id: x.id, uid: x.data().uid })) }; odswiez() } catch (e) { console.info('konta', e && (e.code || e.message)) } }
-  const ladny = c => c.slice(0, 3).toUpperCase() + ' ' + c.slice(3).toUpperCase();
+  function polacz(root, nav) {
+    if (!nav.swieze) { nav.swieze = 1; nav.gotowe0 = false; krok = nav.odRazu ? 'pytanie' : 'start'; wybor = blad = ''; przygotuj().then(() => { nav.gotowe0 = true; nav.odswiez() }, e => { console.info('liga', mow(e)); blad = 'Nie udało się wczytać ligi. Sprawdź internet.'; nav.odswiez() }) }
+    const got = nav.gotowe0, zaj = id => id === 'mati' || !!(zajete[id] && zajete[id] !== user().uid), T = (h, p, t) => `<h2>${h}</h2>${p ? `<p class="mut trrec">${p}</p>` : ''}${t || ''}`;
+    const czekaj = `<div class="zst-card mut">${blad || 'Wczytuję ligę…'}</div>`, B = (k, t, sec) => `<button class="zst-btn${sec ? ' sec' : ''}" data-l="${k}">${t}</button>`, gosc = B('nie', 'Graj jako gość', 1);
+    root.classList.remove('trgra');
+    root.innerHTML = '<div class="zst-in"><button class="zst-back" data-l="wroc">← Wróć</button>' + (
+      krok === 'start' ? T('Grasz w lidze Złoty Strzał?', 'Członkowie ligi mają tu od razu swoje zdjęcie i statystyki.', B('tak', 'Jestem członkiem ligi') + B('nie', 'Nie gram w tej lidze', 1))
+      : !got ? T('Liga Złoty Strzał', '', czekaj + gosc)
+      : krok === 'stop' ? T('Nie udało się potwierdzić', 'Trzy złe odpowiedzi. Zapytaj administratora, odblokuje Twoje konto. Na razie grasz jako gość.', gosc)
+      : krok === 'zajety' ? T('Ten gracz jest już zajęty', 'To konto jest już powiązane z innym kontem Google. Zapytaj administratora. Na razie grasz jako gość.', gosc + B('inny', 'Wybierz innego gracza', 1))
+      : krok === 'ja' ? T('Która postać to Ty?', nav.brawo ? 'Dziękujemy, konto zostało poprawnie zweryfikowane.' : '', kafle(zaj) + `<p class="bad" role="alert">${blad}</p>` + B('ok', 'To ja') + gosc + '<p class="mut trrec">Administrator ligi widzi e-mail konta połączonego z graczem.</p>')
+      : !pytanie ? T('Jeszcze chwila', 'Administrator nie ustawił pytania dla członków ligi. Na razie grasz jako gość.', gosc)
+      : T(esc(pytanie), 'Pytanie dla członków ligi. Zaznacz jedną osobę.', kafle() + `<p class="bad" role="alert">${blad}</p>` + B('spr', 'Sprawdź') + gosc)) + '</div>';
+    const q = k => root.querySelector(`[data-l=${k}]`), na = (k, f) => { const b = q(k); if (b) b.onclick = f }, dalej = () => { wybor = blad = ''; nav.dalej() }, idz = k => { krok = k; wybor = blad = ''; nav.odswiez(); root.scrollTop = 0 };
+    const st = () => ['ok', 'spr'].forEach(k => { const b = q(k); if (b) b.disabled = !wybor }); st();
+    root.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { if (krok === 'ja' && zaj(b.dataset.g)) { idz('zajety'); return } wybor = b.dataset.g; root.querySelectorAll('[data-g]').forEach(x => x.setAttribute('aria-pressed', x === b)); st() });
+    na('wroc', dalej); na('nie', dalej); na('tak', () => { if (krok === 'start') idz('pytanie') }); na('inny', () => idz('ja'));
+    na('spr', async () => {
+      const b = q('spr'), u = user(), odp = wybor; b.disabled = true; b.textContent = 'Sprawdzam…';
+      try {
+        const { F } = Z().raw, p = await jest('proby/' + u.uid), n = p ? p.n + 1 : 1; if (n > 3) { idz('stop'); return }
+        await limit(F.setDoc(ref('proby/' + u.uid), { n, odp, ...kom(u) }));
+        try { await limit(F.setDoc(ref('czlonek/' + u.uid), kom(u))); nav.brawo = true; idz('ja') }
+        catch (e) { if (e.code !== 'permission-denied') throw e; if (n >= 3) idz('stop'); else { wybor = ''; blad = n === 1 ? 'Zła odpowiedź. Zostały 2 próby.' : 'Zła odpowiedź. Została 1 próba.'; nav.odswiez() } }
+      } catch (e) { console.info('liga', mow(e)); blad = e.code === 'permission-denied' ? 'Sprawdzanie jeszcze nie działa. Napisz do administratora.' : 'Brak połączenia. Spróbuj jeszcze raz.'; nav.odswiez() }
+    });
+    na('ok', async () => {
+      const b = q('ok'), u = user(), id = wybor; b.disabled = true; b.textContent = 'Zapisuję…';
+      try {
+        const { F, fs } = Z().raw, w = F.writeBatch(fs), at = Date.now(); w.set(ref('kto/' + u.uid), { gracz: id, at }); w.set(ref('konta/' + id), { uid: u.uid, at }); await limit(w.commit());
+        wpisz(id); wybor = blad = ''; window.zsMsg(`Cześć, ${get().name}! Konto połączone z ligą.`); nav.gotowe();
+      } catch (e) {
+        if (e.code === 'permission-denied') { const k = await jest('konta/' + id).catch(() => null); if (k) { zajete[id] = k.uid; idz('zajety'); return } }
+        blad = e.code === 'permission-denied' ? 'Nie udało się połączyć. Napisz do administratora.' : 'Brak połączenia. Spróbuj jeszcze raz.'; nav.odswiez();
+      }
+    });
+  }
+  /* panel właściciela: pytanie i odpowiedź, kto z jakiego konta, zwalnianie, odblokowanie */
+  async function konta() {
+    try {
+      const F = Z().raw.F, mapa = async c => Object.fromEntries((await col(c)).map(d => [d.id, d.data()])), [p, o, k, cz, pr] = await Promise.all([F.getDoc(ref('weryfikacja/liga')), F.getDoc(ref('secret/liga')), mapa('konta'), mapa('czlonek'), mapa('proby')]);
+      admin = { pyt: p.exists() ? p.data().pytanie || '' : '', odp: o.exists() ? o.data().code || '' : '', k, cz, pr, edycja: false }; odswiez();
+    } catch (e) { console.info('konta', mow(e)) }
+  }
+  const wiersz = (t, m, akcja) => `<div class="lgz"><span>${esc(t)}<small>${esc(m)}</small></span>${akcja || ''}</div>`;
   function kartaAdmin() {
-    if (!admin) return ''; const nz = id => ((dane || []).find(x => x.id === id) || { name: id }).name, P = admin.k.filter(x => x.id !== 'mati');
-    return `<div class="zst-card kto"><b>Kod ligi dla chłopaków</b>${admin.kod ? `<div class="zst-code"><b>${ladny(admin.kod)}</b></div><p class="mut">Każdy loguje się przez Google, stuka siebie na liście i raz wpisuje ten kod. Kod nie daje prawa prowadzenia turniejów.</p>` : '<p class="mut">Utwórz kod i wyślij go chłopakom. Dzięki niemu apka rozpozna, kto jest kim.</p><button class="zst-btn" data-ad="kod">Utwórz kod</button>'}
-      ${P.length ? P.map(x => `<div class="lgz"><span>${esc(nz(x.id))}</span><button data-zw="${esc(x.id)}">Zwolnij</button></div>`).join('') : admin.kod ? '<p class="mut">Nikt jeszcze nie połączył konta.</p>' : ''}</div>`;
+    if (!admin) return ''; const A = admin, L = (dane || []).filter(x => x.liga && x.id !== 'mati'), zUid = new Set(Object.values(A.k).map(x => x.uid)), mail = u => ((A.cz[u] || A.pr[u] || {}).email) || 'konto bez e-maila';
+    const nowe = !A.pyt || !L.some(x => x.id === A.odp) && A.odp !== 'mati';
+    const form = `<p class="mut">Na to pytanie odpowiada każdy, kto zaznaczy, że jest członkiem ligi.</p><textarea id="lgp" rows="3" maxlength="200" placeholder="Pytanie, na które odpowiedzią jest ktoś z ósemki" aria-label="Pytanie">${esc(A.pytN != null ? A.pytN : A.pyt)}</textarea><p class="mut">Zaznacz dobrą odpowiedź:</p><div class="lgr">${(dane || []).filter(x => x.liga).map(x => `<button data-odp="${esc(x.id)}" aria-pressed="${(A.odpN != null ? A.odpN : A.odp) === x.id}">${esc(x.name)}</button>`).join('')}</div><button class="zst-btn" data-ad="zapisz">Zapisz pytanie</button>`;
+    const bez = Object.keys(A.cz).filter(u => !zUid.has(u)), blok = Object.keys(A.pr).filter(u => A.pr[u].n >= 3 && !A.cz[u]);
+    return `<div class="zst-card kto"><b>Konta graczy</b>${L.map(x => A.k[x.id] ? wiersz(x.name, mail(A.k[x.id].uid), `<button data-zw="${esc(x.id)}">Zwolnij</button>`) : wiersz(x.name, 'wolny')).join('')}
+      ${bez.map(u => wiersz(mail(u), 'zweryfikowany, bez gracza', `<button data-us="${esc(u)}">Usuń</button>`)).join('')}${blok.map(u => wiersz(mail(u), 'zablokowany po 3 złych odpowiedziach', `<button data-us="${esc(u)}">Odblokuj</button>`)).join('')}</div>
+      <div class="zst-card kto"><b>Pytanie dla członków ligi</b>${nowe || A.edycja ? form : `<p>${esc(A.pyt)}</p><button class="pru" data-ad="edytuj">Zmień pytanie lub odpowiedź</button>`}</div>`;
   }
   function bindAdmin(root, re) {
-    const k = root.querySelector('[data-ad=kod]'); if (k) k.onclick = async () => {
-      k.disabled = true; const a = 'abcdefghjkmnpqrstuvwxyz23456789', c = [...crypto.getRandomValues(new Uint32Array(6))].map(x => a[x % a.length]).join('');
-      try { await Z().raw.F.setDoc(ref('secret/liga'), { code: c }); admin.kod = c; re() } catch (e) { k.disabled = false; window.zsMsg('Nie udało się utworzyć kodu: ' + (e.code || e.message)) }
-    };
-    root.querySelectorAll('[data-zw]').forEach(b => b.onclick = async () => {
-      if (b.textContent !== 'Na pewno?') { b.textContent = 'Na pewno?'; return }
-      const x = admin.k.find(y => y.id === b.dataset.zw); try { const { F, fs } = Z().raw, w = F.writeBatch(fs); w.delete(ref('kto/' + x.uid)); w.delete(ref('konta/' + x.id)); await w.commit(); admin.k = admin.k.filter(y => y !== x); re() } catch (e) { window.zsMsg('Nie udało się zwolnić: ' + (e.code || e.message)) }
+    const A = admin, na = (s, f) => root.querySelectorAll(s).forEach(b => b.onclick = () => f(b)), pewne = b => { if (b.textContent === 'Na pewno?') return true; b.textContent = 'Na pewno?'; return false };
+    const usun = async (P, t) => { try { const { F, fs } = Z().raw, w = F.writeBatch(fs); P.forEach(p => w.delete(ref(p))); await limit(w.commit()); admin = null; await konta() } catch (e) { window.zsMsg(t + mow(e)) } };
+    const p = root.querySelector('#lgp'); if (p) p.oninput = () => { A.pytN = p.value };
+    na('[data-odp]', b => { A.odpN = b.dataset.odp; root.querySelectorAll('[data-odp]').forEach(x => x.setAttribute('aria-pressed', x === b)) });
+    na('[data-ad=edytuj]', () => { A.edycja = true; re() });
+    na('[data-ad=zapisz]', async b => {
+      const pyt = p.value.trim().replace(/\s+/g, ' '), odp = A.odpN != null ? A.odpN : A.odp; if (!pyt || !(dane || []).some(x => x.id === odp)) { window.zsMsg('Wpisz pytanie i zaznacz odpowiedź.'); return }
+      b.disabled = true; try { const { F, fs } = Z().raw, w = F.writeBatch(fs); w.set(ref('weryfikacja/liga'), { pytanie: pyt }); w.set(ref('secret/liga'), { code: odp }); await limit(w.commit()); Object.assign(A, { pyt, odp, pytN: null, odpN: null, edycja: false }); window.zsMsg('Pytanie zapisane.'); re() } catch (e) { b.disabled = false; window.zsMsg('Nie udało się zapisać pytania: ' + mow(e)) }
     });
+    na('[data-zw]', b => { if (!pewne(b)) return; const g = b.dataset.zw, u = A.k[g].uid; usun(['konta/' + g, 'kto/' + u, 'czlonek/' + u, 'proby/' + u], 'Nie udało się zwolnić: ') });
+    na('[data-us]', b => { if (pewne(b)) usun(['czlonek/' + b.dataset.us, 'proby/' + b.dataset.us], 'Nie udało się usunąć: ') });
   }
   window.zsLiga = { sprawdz, karta, zacheta, polacz, mozna: () => !!user() && !wlasc() && !(get() || {}).gracz };
   /* w lidze: „Moja karta i statystyki” otwiera od razu profil gracza, gdy dane się wczytają */
@@ -509,10 +544,10 @@
     ['Co to za apka?', '<p>Licznik do darta. Wpisujesz rzuty, a apka liczy punkty, podpowiada zejścia i czyta wyniki na głos.</p><p>Możesz ćwiczyć sam, grać ze znajomymi przy jednej tarczy albo na odległość.</p>'],
     ['Trening', '<p><b>Od 1 do 20</b>: trafiasz po kolei każdą liczbę.</p><p><b>Kończenie doublem</b>: podwójne od 1 do 20, na koniec bull.</p><p><b>301 / 501</b>: zwykły leg w pojedynkę.</p><p>Zbierasz rekordy i trofea. Im mniej lotek, tym lepiej.</p><p><b>Mecz na jednym telefonie</b>: dodajesz graczy i podajecie sobie telefon. Nic z Treningu nie liczy się do ligi.</p>'],
     ['Mecz zdalny', '<p>Każdy gra przy swojej tarczy i wpisuje tylko swoje rzuty. Drugi widzi je na żywo.</p><ol><li>Organizator zakłada mecz i wysyła Ci kod albo link.</li><li>Logujesz się przez Google.</li><li>Wchodzisz w „Mecz zdalny”, wpisujesz kod i stukasz swoje imię.</li></ol><p>Gra rusza, gdy dołączą wszyscy.</p>'],
-    ['Złoty Strzał', '<p>Liga ośmiu znajomych. Tabelę, karty zawodników i trofea może oglądać każdy. Wyniki wpisuje tylko prowadzący.</p><p>Grasz w lidze? Zaloguj się, stuknij siebie na liście i wpisz kod ligi. W profilu zobaczysz swoje zdjęcie, OVR i miejsce.</p>'],
+    ['Złoty Strzał', '<p>Liga ośmiu znajomych. Tabelę, karty zawodników i trofea może oglądać każdy. Wyniki wpisuje tylko prowadzący.</p><p>Grasz w lidze? Zaloguj się, odpowiedz na pytanie dla członków ligi i wskaż siebie. W profilu zobaczysz swoje zdjęcie, OVR i miejsce.</p>'],
     ['Jak dodać apkę do telefonu?', '<p><b>iPhone</b>: otwórz tę stronę w Safari, stuknij Udostępnij, a potem „Do ekranu głównego” i „Dodaj”.</p><p><b>Android</b>: otwórz ją w Chrome, stuknij ⋮ i „Dodaj do ekranu głównego”.</p><p>Link z Messengera otwórz najpierw w Safari albo w Chrome. Logowanie w Messengerze nie działa.</p>'],
     ['Gdzie są moje wyniki?', '<p><b>Z logowaniem</b>: ksywa, zdjęcie, rekordy i trofea z Treningu są na Twoim koncie. Wrócą po ponownej instalacji i na nowym telefonie.</p><p><b>Bez logowania</b>: są tylko na tym telefonie i znikną razem z apką.</p><p>Mecze ze znajomymi na jednym telefonie zawsze zostają tylko na nim.</p>'],
-    ['Czy logowanie jest bezpieczne?', '<p>Hasło wpisujesz na stronie Google, apka go nie widzi. Dostaje imię i nazwisko, e-mail i zdjęcie profilowe z konta. Nie ma dostępu do poczty, kontaktów ani galerii.</p><p>Inni gracze nie widzą Twojego Treningu. Dostęp ma Twoje konto i administrator bazy. W meczu zdalnym przeciwnik widzi Twoje imię w meczu i rzuty.</p><p>Na cudzym telefonie wyloguj się po grze. Twoje dane znikną z niego, a zostaną na koncie.</p>']
+    ['Czy logowanie jest bezpieczne?', '<p>Hasło wpisujesz na stronie Google, apka go nie widzi. Dostaje imię i nazwisko, e-mail i zdjęcie profilowe z konta. Nie ma dostępu do poczty, kontaktów ani galerii.</p><p>Inni gracze nie widzą Twojego Treningu. Dostęp ma Twoje konto i administrator bazy. Gdy połączysz się z graczem ligi, administrator widzi e-mail tego konta. W meczu zdalnym przeciwnik widzi Twoje imię w meczu i rzuty.</p><p>Na cudzym telefonie wyloguj się po grze. Twoje dane znikną z niego, a zostaną na koncie.</p>']
   ];
   window.zsPomoc = {
     link: () => '<button class="pru pom" data-pom="1">Jak to działa?</button>',

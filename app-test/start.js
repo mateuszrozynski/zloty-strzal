@@ -41,15 +41,15 @@
   if (zTr) view = 'trening';
   let zProf = 'home', zNowy = false; if (!zTr && window.zsProfil.powitanie()) view = 'witaj';
   const poWitaj = () => { try { ls.setItem('zs_witaj', '1') } catch (e) {} };
-  let pNav = null, lNav = null, zPom = 'home'; const pomoc = z => { zPom = z; view = 'pomoc'; draw(); root.scrollTop = 0 }; const prof = z => { pNav = null; zProf = z; view = 'profil'; window.zsProfil.reset(); draw(); root.scrollTop = 0 };
+  let pNav = null, lNav = null, zOd = false, zPom = 'home'; const pomoc = z => { zPom = z; view = 'pomoc'; draw(); root.scrollTop = 0 }; const prof = z => { pNav = null; zProf = z; view = 'profil'; window.zsProfil.reset(); draw(); root.scrollTop = 0 };
   let msg = '', made = null, mine = null, busy = false, del = null;
   const root = document.createElement('div'); root.id = 'zs-start';
   const Z = () => window.ZS || {};
   function draw() {
     if (view === 'pomoc') { if (!root.querySelector('.pmc')) window.zsPomoc.draw(root, { back: () => { view = zPom; draw(); root.scrollTop = 0 } }); return }
-    if (view === 'liga') { window.zsLiga.polacz(root, lNav = lNav || { odswiez: () => { if (view === 'liga') draw() }, dalej: () => prof(zProf), gotowe: () => { view = 'home'; draw(); root.scrollTop = 0 } }); return }
+    if (view === 'liga') { window.zsLiga.polacz(root, lNav = lNav || { odRazu: zOd, odswiez: () => { if (view === 'liga') draw() }, dalej: () => prof(zProf), gotowe: () => { view = 'home'; draw(); root.scrollTop = 0 } }); return }
     if (view === 'witaj') { window.zsProfil.witaj(root, { pomoc: () => pomoc('witaj'), inapp: inappHtml(), bind: inappBind, dalej: () => { poWitaj(); view = 'home'; draw(); root.scrollTop = 0 } }); return }
-    if (view === 'profil') { window.zsProfil.draw(root, pNav = pNav || { nowy: zNowy, liga: l => l === 'zloty-strzal' ? go(l) : (view = 'liga', lNav = null, draw(), root.scrollTop = 0), back: () => { view = zProf; draw(); root.scrollTop = 0 } }); return }
+    if (view === 'profil') { window.zsProfil.draw(root, pNav = pNav || { nowy: zNowy, liga: l => l === 'zloty-strzal' ? go(l) : (view = 'liga', lNav = null, zOd = true, draw(), root.scrollTop = 0), back: () => { view = zProf; draw(); root.scrollTop = 0 } }); return }
     if (view === 'trening') { window.zsTrening.draw(root, { on: () => view === 'trening', prof: () => prof('trening'), home: () => { view = 'home'; draw() }, friends: () => go('_local') }); return }
     const z = Z(), u = z.user;
     let h = '<div class="zst-in zst-anim">';
