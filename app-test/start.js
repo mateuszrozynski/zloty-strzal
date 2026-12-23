@@ -83,9 +83,9 @@
               '<button class="zst-btn sec" id="zstopen">Otwórz ten mecz</button></div>';
           } else {
             h += '<div class="zst-sec">Nowy mecz zdalny</div><div class="zst-card"><form id="zstnew">' +
-              '<input id="zstn" placeholder="Nazwa, np. Paweł vs Toczek" maxlength="40" required>' +
-              '<input id="zstp1" placeholder="Gracz 1" maxlength="20" required><input id="zstp2" placeholder="Gracz 2" maxlength="20" required>' +
-              '<div class="zst-q"><b>Grasz w tym meczu?</b><label class="zst-chk"><input type="radio" name="zstme" value="1"> Tak, jestem Graczem 1</label><label class="zst-chk"><input type="radio" name="zstme" value="0"> Nie, tylko zakładam mecz</label></div>' +
+              '<input id="zstn" placeholder="Nazwa, np. Paweł vs Toczek" maxlength="40" required value="' + esc(nform.n) + '">' +
+              '<input id="zstp1" placeholder="Gracz 1" maxlength="20" required value="' + esc(nform.p1) + '"><input id="zstp2" placeholder="Gracz 2" maxlength="20" required value="' + esc(nform.p2) + '">' +
+              '<div class="zst-q" role="radiogroup" aria-label="Grasz w tym meczu?"><b>Grasz w tym meczu?</b><div class="zst-opts"><button type="button" class="zst-opt" data-me="1" role="radio" aria-checked="' + (nform.me === '1') + '"><i></i><span>Tak<small>jestem Graczem 1</small></span></button><button type="button" class="zst-opt" data-me="0" role="radio" aria-checked="' + (nform.me === '0') + '"><i></i><span>Nie<small>tylko zakładam mecz</small></span></button></div></div>' +
               '<p class="mut">Format (301/501, single/double out, liczbę legów) wybieracie przy starcie gry, jak w Złotym Strzale.</p>' +
               '<button class="zst-btn"' + (busy ? ' disabled' : '') + '>' + (busy ? 'Zakładam…' : 'Załóż mecz i daj link') + '</button></form></div>';
           }
@@ -118,7 +118,9 @@
     const g = $('#zstg'); if (g) g.onclick = () => z.login().catch(e => { msg = 'Nie udało się zalogować: ' + (e.code || e.message); draw() });
     const f = $('#zstf'); if (f) f.onsubmit = e => { e.preventDefault(); z.loginEmail($('#zste').value.trim(), $('#zstp').value).catch(e => { msg = 'Nie udało się zalogować: ' + (e.code || e.message); draw() }) };
     const jf = $('#zstj'); if (jf) jf.onsubmit = e => { e.preventDefault(); join($('#zstjc').value) };
-    const nf = $('#zstnew'); if (nf) nf.onsubmit = e => { e.preventDefault(); { const r = root.querySelector('input[name=zstme]:checked'); if (!r) { const q = root.querySelector('.zst-q'); if (q) { q.classList.add('bad'); q.scrollIntoView({ block: 'center', behavior: 'smooth' }) } if (window.zsMsg) window.zsMsg('Zaznacz, czy grasz w tym meczu.'); return } create($('#zstn').value.trim(), [$('#zstp1').value.trim(), $('#zstp2').value.trim()], r.value === '1') } };
+    [['zstn', 'n'], ['zstp1', 'p1'], ['zstp2', 'p2']].forEach(([i, k]) => { const e = $('#' + i); if (e) e.oninput = () => { nform[k] = e.value } });
+    root.querySelectorAll('.zst-opt').forEach(o => o.onclick = () => { nform.me = o.dataset.me; root.querySelectorAll('.zst-opt').forEach(x => x.setAttribute('aria-checked', String(x === o))); const q = root.querySelector('.zst-q'); if (q) q.classList.remove('bad') });
+    const nf = $('#zstnew'); if (nf) nf.onsubmit = e => { e.preventDefault(); { const r = root.querySelector('.zst-opt[aria-checked=true]'); if (!r) { const q = root.querySelector('.zst-q'); if (q) { q.classList.add('bad'); q.scrollIntoView({ block: 'center', behavior: 'smooth' }) } if (window.zsMsg) window.zsMsg('Zaznacz, czy grasz w tym meczu.'); return } create($('#zstn').value.trim(), [$('#zstp1').value.trim(), $('#zstp2').value.trim()], r.dataset.me === '1') } };
     const sh = $('#zstshare'); if (sh) sh.onclick = () => { if (navigator.share) navigator.share({ title: made.name, text: 'Zagrajmy w darta na odległość: ' + made.name + (made.code ? '. Kod meczu: ' + made.code + ' (apka → Mecz zdalny → Dołącz do meczu)' : ''), url: made.link }).catch(() => {}); else copy() };
     const cp = $('#zstcopy'); if (cp) cp.onclick = copy;
     root.querySelectorAll('[data-lnk]').forEach(b => b.onclick = async () => {
@@ -142,14 +144,29 @@
     const op = $('#zstopen'); if (op) op.onclick = () => go(made.lid);
   }
   function copy() { const b = root.querySelector('#zstcopy'); navigator.clipboard.writeText(made.link).then(() => { if (b) b.textContent = 'Skopiowane ✓' }, () => { if (b) b.textContent = 'Zaznacz link ręcznie' }) }
+  /* lista meczów: wszystko naraz i z limitem czasu, żeby „Wczytuję…” nigdy nie wisiało */
+  let mineBusy = false, nform = { n: '', p1: '', p2: '', me: '' };
+  const tmo = (p, ms) => Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error('timeout')), ms))]);
   async function loadMine() {
-    const z = Z(); if (!z.user || !z.raw) return;
+    const z = Z(); if (!z.user || !z.raw || mineBusy) return;
+    mineBusy = true;
     const { F, fs } = z.raw, uid = z.user.uid, ids = new Set();
-    try { const u = await F.getDoc(F.doc(fs, 'users', uid)); if (u.exists()) (u.data().leagues || []).forEach(x => ids.add(x)) } catch (e) {}
-    if (uid === window.ZS_OWNER) { try { (await F.getDocs(F.query(F.collection(fs, 'leagues'), F.where('remote', '==', true)))).forEach(d => ids.add(d.id)) } catch (e) {} }
-    const out = [];
-    for (const id of ids) { try { const d = await F.getDoc(F.doc(fs, 'leagues', id)); if (d.exists()) { const x = d.data(); let act = false; try { act = !(await F.getDocs(F.query(F.collection(fs, 'leagues', id, 'tournaments'), F.where('status', '==', 'active')))).empty } catch (e) {} out.push({ id, name: x.name || id, players: x.players || [], at: x.createdAt || 0, act }) } } catch (e) {} }
-    mine = out.sort((a, b) => b.at - a.at); draw();
+    try {
+      await Promise.all([
+        tmo(F.getDoc(F.doc(fs, 'users', uid)), 8000).then(u => { if (u.exists()) (u.data().leagues || []).forEach(x => ids.add(x)) }, () => {}),
+        uid === window.ZS_OWNER ? tmo(F.getDocs(F.query(F.collection(fs, 'leagues'), F.where('remote', '==', true))), 8000).then(q => q.forEach(d => ids.add(d.id)), () => {}) : null
+      ]);
+      const out = (await Promise.all([...ids].map(async id => {
+        try {
+          const d = await tmo(F.getDoc(F.doc(fs, 'leagues', id)), 8000); if (!d.exists()) return null;
+          const x = d.data(); if (!x.remote) return null;
+          let act = false; try { act = !(await tmo(F.getDocs(F.query(F.collection(fs, 'leagues', id, 'tournaments'), F.where('status', '==', 'active'))), 6000)).empty } catch (e) {}
+          return { id, name: x.name || id, players: x.players || [], at: x.createdAt || 0, act };
+        } catch (e) { return null }
+      }))).filter(Boolean);
+      mine = out.sort((a, b) => b.at - a.at);
+    } catch (e) { mine = mine || [] }
+    mineBusy = false; draw();
   }
   async function join(txt) {
     const z = Z(); if (busy || !z.raw || !z.user) return;
@@ -180,6 +197,7 @@
       const b = F.writeBatch(fs);
       pl.forEach((p, i) => b.set(F.doc(fs, 'leagues', lid, 'players', slug(p) + '-' + rnd(3)), Object.assign({ name: p, order: i + 1, league: true }, meFirst && i === 0 ? { uid } : {})));
       await b.commit();
+      nform = { n: '', p1: '', p2: '', me: '' };
       made = { lid, name, code: shortCode(lid, code), link: location.origin + location.pathname + '?liga=' + lid + '&kod=' + code };
       (mine = mine || []).unshift({ id: lid, name, players: pl });
     } catch (e) { msg = 'Nie udało się założyć meczu: ' + (e.code || e.message) }
