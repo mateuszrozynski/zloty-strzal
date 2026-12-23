@@ -7,7 +7,7 @@
   let D = null; try { D = JSON.parse(localStorage.getItem(KEY) || 'null') } catch (e) {}
   D = Object.assign({ cur: {}, hist: {}, tr: {}, del: [], x: { start: 501, out: 'double' } }, D || {});
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(D)) } catch (e) { if (window.zsMsg) window.zsMsg('Brak miejsca w pamięci telefonu, wynik się nie zapisał.') } };
-  let view = 'list', tab = 'graj', mult = 1, ask = false, root = null, nav = {};
+  let view = 'list', tab = 'graj', mult = 1, ask = false, usun = '', root = null, nav = {};
   const app = () => window.zsApp || {};
   const lot = n => n + ' ' + (n === 1 ? 'lotka' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'lotki' : 'lotek');
   const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
@@ -37,11 +37,11 @@
   const forVoice = (s, r) => ({ visits: s.visits, pov: [], place: s.done ? [0] : [], phase: s.done ? 'done' : 'play', who: s.done ? null : 0, vis: { p: 0, darts: s.darts }, rem: [s.rem], rl: [], dbl: r.out === 'double' });
 
   const sim = m => m === 'x01' ? simX(D.cur.x01.r, D.cur.x01.ev) : simH(m, D.cur[m].ev);
-  function rec(m) { /* skończona próba trafia do historii raz; cofnięcie ostatniej lotki ją wycofuje */
+  function rec(m, zapis) { /* skończona próba trafia do historii dopiero po „Zapisz wynik”; cofnięcie ostatniej lotki ją wycofuje */
     const c = D.cur[m], s = sim(m), k = key(m, c), H = D.hist[k] = D.hist[k] || [];
-    if (s.done && !c.id) { c.id = Date.now(); H.push(m === 'x01' ? { id: c.id, n: s.n, sr: +(s.pts / s.n * 3).toFixed(2) } : { id: c.id, n: s.n, per: s.per }); if (H.length > 2000) { const b = best(k), i = H.findIndex(x => x.n !== b); H.splice(i < 0 ? 0 : i, 1) } }
+    if (s.done && !c.id && zapis) { c.id = Date.now(); H.push(m === 'x01' ? { id: c.id, k: c.k, n: s.n, sr: +(s.pts / s.n * 3).toFixed(2) } : { id: c.id, k: c.k, n: s.n, per: s.per }); if (H.length > 2000) { const b = best(k), i = H.findIndex(x => x.n !== b); H.splice(i < 0 ? 0 : i, 1) } }
     else if (!s.done && c.id) { D.del.push(c.id); D.hist[k] = H.filter(x => x.id !== c.id); delete c.id }
-    trofea(m, c, s); keep(); window.zsKonto.zmiana(s.done);
+    trofea(m, c, s); keep(); window.zsKonto.zmiana(!!zapis);
   }
   /* ---------- trofea treningowe (osobne od ligowych; rysunki te same, z apki) ----------
      [id, rysunek w apce, poziom, tryb, nazwa, warunek, sprawdzenie próby]; D.tr[id] = [{k: próba, at: data}] */
@@ -63,6 +63,16 @@
       if (z && i < 0) { L.push({ k: c.k, at: Date.now() }); nowe = a; clearTimeout(noweT); noweT = setTimeout(() => { nowe = null; const e = document.querySelector('.trnt'); if (e) e.remove() }, 3500) }
       else if (!z && i >= 0) { D.del.push(L[i].k + '|' + L[i].at); L.splice(i, 1); if (nowe === a) nowe = null }
     }
+  }
+  /* próba na niby: nie zostaje po niej wynik ani trofeum */
+  const bezTro = f => TRO.forEach(a => { D.tr[a.id] = (D.tr[a.id] || []).filter(x => { if (!f(a, x)) return true; D.del.push(x.k + '|' + x.at); return false }) });
+  const zdob = c => TRO.filter(a => (D.tr[a.id] || []).some(x => x.k === c.k));
+  function odrzuc(m) { const c = D.cur[m]; bezTro((a, x) => a.m === m && x.k === c.k); nowe = null; delete D.cur[m]; keep(); window.zsKonto.zmiana(true) }
+  function usunOst(k) { /* ostatni zapisany wynik trybu razem z trofeami z tej próby */
+    const H = D.hist[k] || [], x = H[H.length - 1], m = k[0] === 'x' ? 'x01' : k; if (!x) return;
+    const przed = Math.max(0, ...Object.keys(D.hist).filter(q => (q[0] === 'x' ? 'x01' : q) === m).flatMap(q => D.hist[q]).map(q => q.id).filter(q => q < x.id));
+    H.pop(); D.del.push(x.id); bezTro((a, t) => a.m === m && (x.k ? t.k === x.k : t.at > przed && t.at <= x.id + 1000));
+    if (D.cur[m] && D.cur[m].id === x.id) delete D.cur[m]; keep(); window.zsKonto.zmiana(true);
   }
   const start = m => { D.cur[m] = m === 'x01' ? { r: { ...D.x }, ev: [], k: Date.now() } : { ev: [], k: Date.now() }; mult = 1; ask = false; view = m; keep(); redraw(); root.scrollTop = 0 };
   const open = m => { const c = D.cur[m]; if (c && c.ev.length && !c.id) { view = m; mult = 1; ask = false; redraw() } else if (m === 'x01') { view = 'xset'; redraw() } else start(m) };
@@ -95,7 +105,7 @@
   const tile = (k, t, s, z) => `<button class="zst-tile" data-tr="${k}"><span class="zst-ic"><svg viewBox="0 0 24 24" aria-hidden="true">${ICT[k]}</svg></span><span><b>${t}</b><small>${s}</small>${z ? `<em class="trz">${z}</em>` : ''}</span></button>`;
   function stan(m) {
     const c = D.cur[m];
-    if (c && c.ev.length && !c.id) { const s = sim(m); return m === 'x01' ? `W trakcie ${c.r.start}: zostało ${s.rem}` : `W trakcie: ${s.i} z ${s.L.length}` }
+    if (c && c.ev.length && !c.id) { const s = sim(m); if (s.done) return 'Wynik czeka na zapis'; return m === 'x01' ? `W trakcie ${c.r.start}: zostało ${s.rem}` : `W trakcie: ${s.i} z ${s.L.length}` }
     if (m === 'x01') return '';
     return best(m) ? 'Rekord: ' + lot(best(m)) : '';
   }
@@ -109,7 +119,7 @@
   function kWyn(k, t, m) { /* rekordy jednego trybu */
     const H = D.hist[k] || []; if (!H.length) return ''; let trud = '';
     if (m) { const P = LISTA[m].map((x, i) => [lab(m, x), srd(H.map(h => h.per ? h.per[i] : 1))]).filter(x => x[1] > 1).sort((a, b) => b[1] - a[1]).slice(0, 3); if (P.length) trud = `<p class="trtr">Najtrudniejsze ${P.map(x => `<span><b>${x[0]}</b> śr. ${f1(x[1])}</span>`).join('')}</p>` }
-    return `<div class="zst-card trkw"><b>${t}</b><div class="trst">${kaf('Rekord', best(k))}${m ? kaf('Średnio', f1(srd(H.map(h => h.n)))) : kaf('Średnia', f1(srd(H.map(h => h.sr))))}${kaf(m ? 'Próby' : 'Legi', H.length)}</div>${H.length > 1 ? `<p class="mut">Ostatnie: ${H.slice(-6).reverse().map(x => x.n).join(' · ')}</p>` : ''}${trud}</div>`;
+    return `<div class="zst-card trkw"><b>${t}</b><div class="trst">${kaf('Rekord', best(k))}${m ? kaf('Średnio', f1(srd(H.map(h => h.n)))) : kaf('Średnia', f1(srd(H.map(h => h.sr))))}${kaf(m ? 'Próby' : 'Legi', H.length)}</div>${H.length > 1 ? `<p class="mut">Ostatnie: ${H.slice(-6).reverse().map(x => x.n).join(' · ')}</p>` : ''}${trud}<button class="pru trus" data-us="${k}">${usun === k ? 'Na pewno usunąć ' + H[H.length - 1].n + '?' : 'Usuń ostatni wynik'}</button></div>`;
   }
   function kMecze() { /* mecze ze znajomymi z tego telefonu: tylko odczyt */
     let S = null; try { S = JSON.parse(localStorage.getItem('zs_localdb') || 'null') } catch (e) {} if (!S) return '';
@@ -174,12 +184,12 @@
       dol = `<div class="zst-card"><b>Lotki na ${m === 'dbl' ? 'każde pole' : 'każdą liczbę'}</b><div class="trsi">${s.L.map((t, i) => `<span class="${s.per[i] === mx && mx > 1 ? 'mx' : ''}"><small>${lab(m, t)}</small><b>${s.per[i]}</b></span>`).join('')}</div>${m === 'dbl' ? `<p class="mut">Trafione ${s.L.length} z ${s.n} lotek (${Math.round(s.L.length / s.n * 100)}%).</p>` : ''}</div>`;
     }
     return `<div class="zst-in tre"><div class="trw"><small>${m === 'x01' ? `Leg ${c.r.start} ${c.r.out}` : NAZ[m]}</small><b>${s.n}</b><span>${lot(s.n).split(' ')[1]}</span>
-      <p>${b == null ? 'Pierwszy wynik, jest co poprawiać.' : rek ? `Nowy rekord! Poprzedni: ${b}.` : s.n === b ? 'Rekord wyrównany.' : `Rekord: ${b}. Zabrakło ${s.n - b}.`}</p></div>${TRO.filter(a => (D.tr[a.id] || []).some(x => x.k === c.k)).map(a => `<div class="zst-card trwz">${art(a, 1)}<span><small>Trofeum</small><b>${a.nm}</b></span></div>`).join('')}${dol}${ost(k)}
-      <button class="zst-btn" data-a="again">Jeszcze raz</button><div class="zst-row"><button class="zst-btn sec" data-a="undo">Cofnij lotkę</button><button class="zst-btn sec" data-a="exit">Zakończ</button></div></div>`;
+      <p>${b == null ? 'Pierwszy wynik, jest co poprawiać.' : rek ? `Nowy rekord! Poprzedni: ${b}.` : s.n === b ? 'Rekord wyrównany.' : `Rekord: ${b}. Zabrakło ${s.n - b}.`}</p></div>${c.id ? '' : `<p class="mut trzp">Zapisać ten wynik? Próba na niby nie zostawi śladu w rekordach i trofeach.</p><button class="zst-btn" data-a="zapisz">Zapisz wynik</button><div class="zst-row"><button class="zst-btn sec" data-a="undo">Cofnij lotkę</button><button class="zst-btn sec" data-a="odrzuc">Nie zapisuj</button></div>`}${zdob(c).map(a => `<div class="zst-card trwz">${art(a, 1)}<span><small>Trofeum</small><b>${a.nm}</b></span></div>`).join('')}${dol}${ost(k)}${c.id ? `<p class="mut trzp" role="status">Wynik zapisany.</p><button class="zst-btn" data-a="again">Jeszcze raz</button><div class="zst-row"><button class="zst-btn sec" data-a="undo">Cofnij lotkę</button><button class="zst-btn sec" data-a="exit">Zakończ</button></div>` : ''}</div>`;
   }
 
   /* ---------- obsługa ---------- */
-  const thud = miss => { try { app().thud && app().thud(miss) } catch (e) {} };
+  /* w „Od 1 do 20” i „Kończeniu doublem” trafienie i pudło słychać inaczej (zsApp.traf); w legu zwykłe stuknięcie */
+  const thud = (miss, tryb) => { try { const A = app(); if (tryb && A.traf) A.traf(!miss); else if (A.thud) A.thud(miss) } catch (e) {} };
   function redraw() {
     const gra = !!D.cur[view] && !sim(view).done;
     root.classList.toggle('trgra', gra);
@@ -190,11 +200,12 @@
     const a = b.dataset.a, m = view, c = D.cur[m];
     if (b.dataset.tr) { if (b.dataset.tr === 'fr') { window.zsProfil.doMeczu(); nav.friends() } else open(b.dataset.tr); root.scrollTop = 0; return }
     if (b.dataset.prof) { nav.prof(); return }
-    if (b.dataset.tab) { tab = b.dataset.tab; redraw(); return }
-    if (a !== 'new') ask = false;
+    if (b.dataset.tab) { tab = b.dataset.tab; usun = ''; redraw(); return }
+    if (b.dataset.us) { const k = b.dataset.us; if (usun === k) { usun = ''; usunOst(k) } else usun = k; redraw(); return }
+    usun = ''; if (a !== 'new') ask = false;
     if (b.dataset.x) { const v = b.dataset.v; D.x[b.dataset.x] = b.dataset.x === 'start' ? +v : v; keep() }
     else if (b.dataset.m) { thud(false); mult = +b.dataset.m }
-    else if (b.dataset.h) { thud(b.dataset.h === '0'); c.ev.push(+b.dataset.h); rec(m); if (sim(m).done) { root.scrollTop = 0; try { app().win && app().win() } catch (e) {} } }
+    else if (b.dataset.h) { thud(b.dataset.h === '0', true); c.ev.push(+b.dataset.h); rec(m); if (sim(m).done) { root.scrollTop = 0; try { app().win && app().win() } catch (e) {} } }
     else if (b.dataset.s) {
       const s = +b.dataset.s; let k = s ? mult : 1; if (s === 25 && k === 3) k = 1; thud(!s);
       const p = simX(c.r, c.ev); c.ev.push([s, k]); mult = 1; rec(m); const q = simX(c.r, c.ev); if (q.done) root.scrollTop = 0;
@@ -204,9 +215,11 @@
     else if (a === 'home') { root.classList.remove('trgra'); nav.home(); return }
     else if (a === 'list') view = 'list';
     else if (a === 'exit') { if (!c.ev.length || c.id) { delete D.cur[m]; keep() } view = 'list' }
+    else if (a === 'zapisz') rec(m, true);
+    else if (a === 'odrzuc') { odrzuc(m); view = 'list'; root.scrollTop = 0 }
     else if (a === 'go') { start('x01'); return }
     else if (a === 'again') { if (m === 'x01') D.x = { ...c.r }; start(m); return }
-    else if (a === 'new') { if (c.ev.length && !ask) ask = true; else { ask = false; if (m === 'x01') { delete D.cur.x01; view = 'xset'; keep() } else { start(m); return } } }
+    else if (a === 'new') { if (c.ev.length && !ask) ask = true; else { ask = false; if (c.ev.length && !c.id) bezTro((a, x) => a.m === m && x.k === c.k); if (m === 'x01') { delete D.cur.x01; view = 'xset'; keep() } else { start(m); return } } }
     else if (a === 'voice') { app().voice = { pl: 'en', en: 'off', off: 'pl' }[app().voice] || 'pl' }
     redraw();
   }
@@ -224,7 +237,7 @@
   const pusty = () => { view = 'list'; ask = false; D.cur = {}; D.hist = {}; D.tr = {}; D.del = []; keep() };
   window.zsTrening = { dane, scal, pusty,
     draw(r, n) { nav = n; if (root !== r) { root = r; r.addEventListener('click', e => { if (!nav.on()) return; const b = e.target.closest('button'); if (b && !b.disabled) act(b) }) } redraw() },
-    reset(t) { trwale(); view = 'list'; tab = t || 'graj'; ask = false }, simX, simH
+    reset(t) { trwale(); view = 'list'; tab = t || 'graj'; ask = false; usun = '' }, simX, simH
   };
 })();
 
@@ -258,9 +271,9 @@
       } catch (e) { console.warn(e) }
     },
     reset() { szkic = null },
-    /* ekran powitalny: raz, tylko dla kogoś, kto jeszcze nic tu nie robił; podgląd: ?witaj */
+    /* ekran powitalny: raz, dla każdego bez konta (config.js kieruje tu też z ligi); podgląd: ?witaj */
     powitanie() {
-      try { return /[?&]witaj\b/.test(location.search) || !!window.ZS_FB && !['zs_witaj', KEY, 'zs_konto', 'zs_konto_nie', 'zs_trening', 'zs_localdb', 'zs_admin', 'zs_live', 'zs_testdb'].some(k => localStorage.getItem(k) !== null) } catch (e) { return false }
+      try { return /[?&]witaj\b/.test(location.search) || !!window.ZS_FB && localStorage.getItem('zs_admin') !== '1' && !['zs_witaj', 'zs_konto', 'zs_konto_nie'].some(k => localStorage.getItem(k) !== null) } catch (e) { return false }
     },
     witaj(root, nav) {
       const z = window.ZS || {}, laczy = window.zsKonto.laczy();
@@ -405,7 +418,7 @@
   document.addEventListener('visibilitychange', () => { sync() });
 })();
 
-/* Gracz ligi Złoty Strzał: konto Google ↔ gracz z ósemki, w leagues/zloty-strzal (reguły: reguly_bazy.txt):
+/* Gracz ligi Złoty Strzał: konto Google ↔ gracz z ósemki, w leagues/zloty-strzal (reguły: reguly_bazy_ostateczne.txt):
    weryfikacja/liga {pytanie}, secret/liga {code: id gracza, który jest odpowiedzią} – ustawia właściciel w swoim profilu; odpowiedź sprawdza baza, nie ma jej w kodzie.
    proby/{uid} {n, odp, email, at} najwyżej 3, potem czlonek/{uid} {email, at}, a na końcu razem kto/{uid} {gracz, at} i konta/{gracz} {uid, at}.
    Daje tylko rozpoznanie, bez prawa prowadzenia. Liczby z ligi liczy ta sama apka (zsApp.liga) z danych pobranych teraz; nic nie jest kopiowane. */
@@ -542,7 +555,7 @@
 (function () {
   const P = [
     ['Co to za apka?', '<p>Licznik do darta. Wpisujesz rzuty, a apka liczy punkty, podpowiada zejścia i czyta wyniki na głos.</p><p>Możesz ćwiczyć sam, grać ze znajomymi przy jednej tarczy albo na odległość.</p>'],
-    ['Trening', '<p><b>Od 1 do 20</b>: trafiasz po kolei każdą liczbę.</p><p><b>Kończenie doublem</b>: podwójne od 1 do 20, na koniec bull.</p><p><b>301 / 501</b>: zwykły leg w pojedynkę.</p><p>Zbierasz rekordy i trofea. Im mniej lotek, tym lepiej.</p><p><b>Mecz na jednym telefonie</b>: dodajesz graczy i podajecie sobie telefon. Nic z Treningu nie liczy się do ligi.</p>'],
+    ['Trening', '<p><b>Od 1 do 20</b>: trafiasz po kolei każdą liczbę.</p><p><b>Kończenie doublem</b>: podwójne od 1 do 20, na koniec bull.</p><p><b>301 / 501</b>: zwykły leg w pojedynkę.</p><p>Na końcu wybierasz, czy zapisać wynik. Im mniej lotek, tym lepiej.</p><p><b>Mecz na jednym telefonie</b>: dodajesz graczy i podajecie sobie telefon. Nic z Treningu nie liczy się do ligi.</p>'],
     ['Mecz zdalny', '<p>Każdy gra przy swojej tarczy i wpisuje tylko swoje rzuty. Drugi widzi je na żywo.</p><ol><li>Organizator zakłada mecz i wysyła Ci kod albo link.</li><li>Logujesz się przez Google.</li><li>Wchodzisz w „Mecz zdalny”, wpisujesz kod i stukasz swoje imię.</li></ol><p>Gra rusza, gdy dołączą wszyscy.</p>'],
     ['Złoty Strzał', '<p>Liga ośmiu znajomych. Tabelę, karty zawodników i trofea może oglądać każdy. Wyniki wpisuje tylko prowadzący.</p><p>Grasz w lidze? Zaloguj się, odpowiedz na pytanie dla członków ligi i wskaż siebie. W profilu zobaczysz swoje zdjęcie, OVR i miejsce.</p>'],
     ['Jak dodać apkę do telefonu?', '<p><b>iPhone</b>: otwórz tę stronę w Safari, stuknij Udostępnij, a potem „Do ekranu głównego” i „Dodaj”.</p><p><b>Android</b>: otwórz ją w Chrome, stuknij ⋮ i „Dodaj do ekranu głównego”.</p><p>Link z Messengera otwórz najpierw w Safari albo w Chrome. Logowanie w Messengerze nie działa.</p>'],
@@ -557,4 +570,18 @@
       root.querySelector('.zst-back').onclick = nav.back;
     }
   };
+})();
+
+/* Mecz zdalny i mecz ze znajomymi: złote „← Wróć” z nagłówka zostaje u góry po lewej także po przewinięciu (Mati 23.12: „w każdym miejscu ma jechać ze scrollem”).
+   Nie w trakcie lega i nie wtedy, gdy na ekranie jest już inne „Wróć” (Turniej dnia, karta). W samej lidze ⌂ zostaje jak był. */
+(function () {
+  if (window.ZS_START) return;
+  let b = null;
+  const stan = () => {
+    const h = document.querySelector('#zshome.zs-back'), k = document.body.classList; if (!h && !b) return;
+    const inne = ['#backb', '#pfb'].some(q => { const e = document.querySelector(q); return e && e.offsetParent }), on = !!h && !inne && !k.contains('inleg') && !k.contains('lockleg') && h.getBoundingClientRect().bottom < 0;
+    if (!b) { if (!on) return; b = document.createElement('button'); b.id = 'zsjedz'; b.textContent = '← Wróć'; b.onclick = () => document.querySelector('#zshome').click(); document.body.appendChild(b) }
+    b.hidden = !on;
+  };
+  addEventListener('scroll', stan, { passive: true }); document.addEventListener('click', () => setTimeout(stan, 60));
 })();

@@ -22,9 +22,13 @@ async function localDb() {
   if (!st && !LOCAL) { try { st = await (await fetch('data.json', { cache: 'no-store' })).json() } catch (e) { st = {} } }
   st = st || {};
   ['tournaments', 'players', 'legs', 'adjust'].forEach(c => st[c] = st[c] || {});
+  if (LOCAL) { /* jedna lista zawodników: dawni „goście” też (nic nie jest usuwane) */
+    Object.values(st.players).forEach(p => { p.league = true });
+    try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}) } catch (e) {}
+  }
   const subs = {};
   const snap = c => ({ docs: Object.entries(st[c]).map(([id, d]) => ({ id, data: () => JSON.parse(JSON.stringify(d)) })) });
-  const persist = c => { try { localStorage.setItem(KEY, JSON.stringify(st)) } catch (e) {} (subs[c] || []).forEach(f => f(snap(c))) };
+  const persist = c => { try { localStorage.setItem(KEY, JSON.stringify(st)) } catch (e) { if (LOCAL && window.zsMsg) window.zsMsg('Brak miejsca w pamięci telefonu, ostatni wynik się nie zapisał.') } (subs[c] || []).forEach(f => f(snap(c))) };
   const split = p => { const i = p.indexOf('/'); return [p.slice(0, i), p.slice(i + 1)] };
   return {
     collection: c => ({ onSnapshot: f => { (subs[c] = subs[c] || []).push(f); setTimeout(() => f(snap(c)), 0); return () => {} } }),
@@ -100,5 +104,5 @@ async function fireDb() {
   };
 }
 
-if (LOCAL) { ZS.league = { name: 'Szybki mecz' }; setTimeout(() => document.dispatchEvent(new CustomEvent('zs-league')), 0) }
+if (LOCAL) { ZS.league = { name: 'Ze znajomymi' }; setTimeout(() => document.dispatchEvent(new CustomEvent('zs-league')), 0) }
 (cfg && !LOCAL ? fireDb() : localDb()).then(db => window.__zsDbR(db), e => { console.error(e); window.__zsDbR(null) });

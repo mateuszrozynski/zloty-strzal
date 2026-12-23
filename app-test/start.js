@@ -16,7 +16,7 @@
   function header() {
     const h = document.querySelector('header .wrap h1');
     if (h && !document.getElementById('zshome')) {
-      const a = document.createElement('a'); a.id = 'zshome'; a.className = 'zs-home'; a.href = '#'; a.textContent = window.ZS_LOCAL ? '←' : '⌂'; a.setAttribute('aria-label', window.ZS_LOCAL ? 'Wróć do Treningu' : 'Ekran startowy');
+      const a = document.createElement('a'); a.id = 'zshome'; a.className = 'zs-home'; a.href = '#'; a.textContent = window.ZS_LOCAL ? '← Wróć' : '⌂'; if (window.ZS_LOCAL) a.classList.add('zs-back'); a.setAttribute('aria-label', window.ZS_LOCAL ? 'Wróć do Treningu' : 'Ekran startowy');
       a.onclick = e => { e.preventDefault(); go('_start') };
       h.parentNode.insertBefore(a, h);
     }

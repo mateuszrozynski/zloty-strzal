@@ -24,6 +24,13 @@ window.ZS_FB = {
     var old = false; try { old = ['zs_admin', 'zs_live', 'zs_testdb'].some(function (k) { return ls.getItem(k) !== null }) } catch (e) {}
     if (old) { L = 'zloty-strzal'; try { ls.setItem('zs_league', L) } catch (e) {} }
   }
+  /* 23.12: kto używał apki ligi bez konta, zobaczy raz ekran powitalny z logowaniem (potem wraca do ligi kaflem). Nie dotyczy prowadzącego, trwającego lega ani linków z zaproszeniem. */
+  if (L === 'zloty-strzal' && !ql && window.ZS_FB) {
+    try {
+      var widzial = ['zs_witaj', 'zs_konto', 'zs_konto_nie'].some(function (k) { return ls.getItem(k) !== null });
+      if (!widzial && ls.getItem('zs_admin') !== '1' && !ls.getItem('zs_live')) { L = '_start'; ls.setItem('zs_league', L) }
+    } catch (e) {}
+  }
   if (!L) { try { ls.setItem('zs_league', '_start') } catch (e) {} } /* nowy użytkownik: od teraz bez automatycznego przejścia do ligi */
   if (L === '_start') L = null; /* użytkownik wrócił na ekran startowy */
   window.ZS_START = !L;

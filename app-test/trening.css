@@ -90,3 +90,11 @@ body>#zsfo{z-index:10002!important} /* okienko zdjęcia nad ekranem startowym */
 #zs-start .lgz span{min-width:0;overflow-wrap:anywhere}#zs-start .lgz small{display:block;font-weight:500;font-size:13px;color:#c3cbe2}#zs-start .lgz{padding:6px 0}#zs-start .lgz button{flex:none}
 #zs-start #lgp{width:100%;box-sizing:border-box;margin-top:12px;padding:14px 16px;border:1px solid rgba(245,217,143,.45);border-radius:18px;background:rgba(10,16,38,.75);color:#fff;font:600 16px/1.4 Montserrat,sans-serif;resize:none}
 #zs-start .lgr{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}#zs-start .lgr button{min-width:0;min-height:46px;padding:0 2px;border:0;border-radius:14px;background:rgba(255,255,255,.08);color:#f4f2ec;font:600 13.5px Montserrat,sans-serif}#zs-start .lgr [aria-pressed=true]{background:linear-gradient(180deg,#f5d98f,#cfa246);color:#1c1505}
+
+/* 23.12: złote „← Wróć” jedzie z przewijaniem na każdym ekranie startu, jak w lidze (powrot.py); bez backdrop-filter, bo przycinało */
+/* liczone od wewnętrznego odstępu #zs-start (18px + wcięcie ekranu), stąd minus */
+#zs-start .zst-in>.zst-back{position:sticky;top:-10px;z-index:30;display:flex;width:max-content;background:rgba(240,206,126,.9);box-shadow:0 0 0 1.5px rgba(20,26,52,.6),0 3px 8px rgba(0,0,0,.3);color:#141a34;font:700 15px Montserrat,sans-serif}
+#zs-start .trzp{margin:4px 2px 12px;text-align:center}#zs-start .trus{margin:10px 0 -8px}
+#zsjedz{position:fixed;left:max(14px,calc(50% - 436px));top:calc(8px + env(safe-area-inset-top,0px));z-index:30;min-height:44px;padding:0 18px;border:0;border-radius:22px;background:rgba(240,206,126,.9);box-shadow:0 0 0 1.5px rgba(20,26,52,.6),0 3px 8px rgba(0,0,0,.3);color:#141a34;font:700 15px Montserrat,sans-serif}#zsjedz[hidden]{display:none}
+.zs-msg{pointer-events:none} /* komunikat u góry nie blokuje „Wróć” pod spodem */
+#zs-start .tre .trw+.trzp{margin-top:0}#zs-start .tre .trzp~.zst-row{margin-bottom:16px}

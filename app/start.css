@@ -1,6 +1,6 @@
 /* Ekran startowy: Szybki mecz / Mecz zdalny / Ligi (granat + złoto) */
 #zs-start{position:fixed;inset:0;z-index:10000;overflow:auto;background:#0d142b url(img/tlo2.webp) center/100% 100% no-repeat fixed;color:#f4f2ec;
-  padding:calc(18px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));font:500 16px/1.45 Montserrat,system-ui,sans-serif;-webkit-overflow-scrolling:touch}
+  padding:calc(18px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));font:500 16px/1.45 Montserrat,system-ui,sans-serif}
 #zs-start .zst-in{max-width:520px;margin:0 auto}
 #zs-start .zst-brand{font-family:Oswald,system-ui,sans-serif;font-weight:700;letter-spacing:.08em;color:#e2c26a;font-size:14px;text-transform:uppercase;opacity:.9}
 #zs-start h2{margin:2px 0 18px;font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.01em}
@@ -23,7 +23,7 @@
 #zs-start .zst-link{word-break:break-all;background:#0b1430;border-radius:10px;padding:10px;font-size:13px;margin-top:8px;user-select:all;-webkit-user-select:all}
 #zs-start .zst-row{display:flex;gap:8px}#zs-start .zst-row>*{flex:1}
 #zs-start .zst-anim{animation:zstIn .32s cubic-bezier(.2,.8,.2,1) both}
-@keyframes zstIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes zstIn{from{transform:translateY(10px)}to{transform:translateZ(0)}} /* bez opacity: treść widać też, gdy animacja nie ruszy */
 .zs-home{font-size:20px;line-height:1;color:#e2c26a;text-decoration:none;padding:4px 8px 4px 0;margin-right:4px}
 #zs-start .zst-lnk{margin:-4px 0 14px}#zs-start .zst-lnk .zst-btn{margin-top:0;padding:9px 12px;font-size:14px}#zs-start .zst-del{flex:0 0 38%!important;color:#f0b37a;border-color:rgba(240,179,122,.6)}
 #zs-start .zst-chk{display:flex;align-items:center;gap:10px;margin-top:10px}#zs-start .zst-chk input{width:auto;margin:0}
@@ -39,7 +39,8 @@ html.zr-remote .zs-role{display:none!important}
 
 /* 23.12 szkło jak w lidze (zs-app-v25) */
 #zs-start{--gl:linear-gradient(160deg,rgba(255,255,255,.135),rgba(255,255,255,.055));--ri:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.075)}
-#zs-start::before{content:'';position:fixed;inset:0;height:100lvh;z-index:-1;background:#0d142b url(img/tlo2.webp) center/100% 100%}#zs-start{background:none!important}
+/* iPhone: tło NIE może być w środku #zs-start z ujemnym z-index, bo zasłania treść (23.12). Osobny element pod spodem, treść we własnej warstwie. */
+#zst-tlo{position:fixed;inset:0;height:100lvh;z-index:9999;pointer-events:none;background:#0d142b url(img/tlo2.webp) center/100% 100%}#zs-start{background:none!important}#zs-start>:is(.zst-in,.trg){position:relative;z-index:1;-webkit-transform:translateZ(0);transform:translateZ(0)}
 #zs-start .zst-brand{font:400 17px/1.2 Anton,Impact,sans-serif;color:#f5d98f;opacity:1}#zs-start h2{font:700 27px/1.2 Montserrat,sans-serif;color:#f4f2ec}
 #zs-start .zst-tile,#zs-start .zst-card{background:var(--gl);box-shadow:var(--ri);border:0;border-radius:26px;padding:18px}#zs-start .zst-tile{min-height:92px}
 #zs-start .zst-ic{flex-basis:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.09);color:#f5d98f}#zs-start .zst-ic svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -53,3 +54,25 @@ html.zr-remote .zs-role{display:none!important}
 #zs-start .zst-link{background:rgba(10,16,38,.75);border-radius:16px;padding:12px 14px}#zs-start .zst-code b{font:400 34px/1.2 Anton,Impact,sans-serif;letter-spacing:.08em;color:#f5d98f}
 #zs-start .bad{color:#f5d98f;font-weight:600}#zs-start .ok{color:#f5d98f;font-size:18px}
 .zs-msg{position:fixed;z-index:10001;left:12px;right:12px;top:max(10px,env(safe-area-inset-top));max-width:440px;margin:0 auto;padding:15px 18px;border-radius:20px;background:#28345c;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 12px 30px rgba(0,0,0,.5);color:#f4f2ec;font:600 15px/1.35 Montserrat,sans-serif;text-align:center}
+
+.zsk header .wrap>#zshome.zs-back,#zshome.zs-back{width:auto;min-width:44px;padding:0 14px;font:600 15px/1 Montserrat,sans-serif;border-radius:22px;white-space:nowrap}
+
+#zs-start .zst-tile .zst-go{margin-left:auto;flex:none;font-style:normal;padding:9px 16px;border-radius:999px;background:rgba(226,194,106,.14);box-shadow:inset 0 0 0 1px rgba(226,194,106,.6);color:#e2c26a;font:700 14px/1 Montserrat,sans-serif}
+#zs-start .zst-tile .zst-go.on{background:linear-gradient(160deg,#f3dc98,#c9a04a);box-shadow:0 4px 14px rgba(0,0,0,.3);color:#1a1405}
+#zs-start .zst-tile .zst-go::after{content:' →'}
+#zs-start .zst-mini{display:flex!important;margin:-6px 4px 16px;gap:18px;justify-content:flex-end}
+#zs-start .zst-mini .zst-btn,#zs-start .zst-mini .zst-btn.sec{flex:0 0 auto!important;width:auto!important;min-height:36px!important;padding:0 4px!important;background:none!important;box-shadow:none!important;border:0!important;color:#9fb0d6!important;font:600 13px/1 Montserrat,sans-serif!important;text-decoration:underline;text-underline-offset:3px}
+#zs-start .zst-mini .zst-del{color:#c99a86!important}
+
+#zs-start .zst-q{display:grid;gap:8px;margin:6px 0 10px}#zs-start .zst-q b{font-size:15px}#zs-start .zst-q .zst-chk{display:flex;align-items:center;gap:10px;font-size:15px;color:#e8ebf5}#zs-start .zst-q input{width:20px;height:20px;accent-color:#e2c26a;margin:0}
+#zs-start .zst-q.bad b{color:#f0b37a}
+
+.zsk header .wrap>#zshome.zs-back,#zshome.zs-back{background:rgba(240,206,126,.9);color:#141a34;box-shadow:0 0 0 1px rgba(20,26,52,.35),0 3px 10px rgba(0,0,0,.25);font:700 15px/1 Montserrat,sans-serif;height:44px}
+
+#zs-start .zst-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#zs-start .zst-opt{display:flex;align-items:center;gap:10px;min-height:64px;margin:0;padding:10px 14px;border:0;border-radius:18px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);color:#f4f2ec;text-align:left;font:700 17px/1.15 Montserrat,sans-serif;cursor:pointer;-webkit-appearance:none;appearance:none}
+#zs-start .zst-opt small{display:block;font-weight:500;font-size:12.5px;color:#c3cbe2;margin-top:3px}
+#zs-start .zst-opt i{flex:none;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+#zs-start .zst-opt[aria-checked=true]{background:rgba(226,194,106,.16);box-shadow:inset 0 0 0 2px #e2c26a}
+#zs-start .zst-opt[aria-checked=true] i{background:#e2c26a;box-shadow:inset 0 0 0 5px #3a2f12,0 0 0 2px #e2c26a}
+#zs-start .zst-q.bad .zst-opt{box-shadow:inset 0 0 0 1px #f0b37a}

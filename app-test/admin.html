@@ -37,6 +37,12 @@ service cloud.firestore {
         request.auth.uid in lg(lid).get('admins', []) ||
         exists(/databases/$(database)/documents/leagues/$(lid)/joins/$(request.auth.uid))));
     }
+    function ja(u) { return request.auth != null && request.auth.uid == u; }
+    function proba() {
+      return request.resource.data.keys().hasOnly(['n', 'odp', 'email', 'at'])
+        && request.resource.data.odp is string
+        && request.resource.data.email == request.auth.token.email;
+    }
     match /leagues/{lid} {
       allow read: if true;
       allow write: if owner();
@@ -44,22 +50,61 @@ service cloud.firestore {
         allow read, write: if owner();
       }
       match /joins/{u} {
-        allow read: if owner() || (request.auth != null && request.auth.uid == u);
+        allow read: if owner() || ja(u);
         allow create: if request.auth != null && request.auth.uid == u
           && lg(lid).get('remote', false) == true
           && request.resource.data.code == get(/databases/$(database)/documents/leagues/$(lid)/secret/invite).data.code;
         allow delete: if owner();
       }
+      // członek ligi: pytanie (weryfikacja), odpowiedź ukryta w secret/liga, najwyżej 3 próby na konto (proby),
+      // potem czlonek/{konto} i jego gracz: kto/{konto} razem z konta/{gracz}. Nic z tego nie daje prawa prowadzenia.
+      match /weryfikacja/{d} {
+        allow read: if request.auth != null;
+        allow write: if owner();
+      }
+      match /proby/{u} {
+        allow read: if owner() || ja(u);
+        allow create: if ja(u) && proba() && request.resource.data.n == 1;
+        allow update: if ja(u) && proba() && request.resource.data.n == resource.data.n + 1 && request.resource.data.n <= 3;
+        allow delete: if owner();
+      }
+      match /czlonek/{u} {
+        allow read: if owner() || ja(u);
+        allow create: if ja(u)
+          && request.resource.data.keys().hasOnly(['email', 'at'])
+          && request.resource.data.email == request.auth.token.email
+          && get(/databases/$(database)/documents/leagues/$(lid)/proby/$(u)).data.odp == get(/databases/$(database)/documents/leagues/$(lid)/secret/liga).data.code;
+        allow delete: if owner();
+      }
+      match /kto/{u} {
+        allow read: if owner() || ja(u);
+        allow create: if ja(u)
+          && request.resource.data.keys().hasOnly(['gracz', 'at'])
+          && request.resource.data.gracz is string
+          && exists(/databases/$(database)/documents/leagues/$(lid)/czlonek/$(u))
+          && getAfter(/databases/$(database)/documents/leagues/$(lid)/konta/$(request.resource.data.gracz)).data.uid == u;
+        allow delete: if owner() || ja(u);
+      }
+      match /konta/{gracz} {
+        allow read: if request.auth != null;
+        allow create: if request.auth != null && gracz != 'mati' // Mati = właściciel, rozpoznawany po koncie
+          && request.resource.data.keys().hasOnly(['uid', 'at'])
+          && request.resource.data.uid == request.auth.uid
+          && get(/databases/$(database)/documents/leagues/$(lid)/players/$(gracz)).data.league == true
+          && getAfter(/databases/$(database)/documents/leagues/$(lid)/kto/$(request.auth.uid)).data.gracz == gracz;
+        allow delete: if owner() || (request.auth != null && resource.data.uid == request.auth.uid);
+      }
       match /{col}/{id} {
-        allow read: if col != 'secret' && col != 'joins';
-        allow write: if col != 'secret' && col != 'joins' && member(lid);
+        allow read: if !(col in ['secret', 'joins', 'weryfikacja', 'proby', 'czlonek', 'kto', 'konta']);
+        allow write: if !(col in ['secret', 'joins', 'weryfikacja', 'proby', 'czlonek', 'kto', 'konta']) && member(lid);
       }
     }
     match /users/{u} {
       allow read, write: if request.auth != null && request.auth.uid == u;
     }
   }
-}`;
+}
+`;
 function draw(){
   const Z=window.ZS;
   if(!window.ZS_FB){st.innerHTML='<b>Tryb testowy.</b> <span class="mut">Baza w chmurze nie jest jeszcze podłączona, więc apka zapisuje wszystko tylko na tym telefonie. Każdy jest tu prowadzącym.</span>';return}
