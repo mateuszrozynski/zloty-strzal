@@ -1559,20 +1559,29 @@ function vUnlock(){if(vUnlocked||!AC)return;vUnlocked=true;
   try{if(vSil){const q=vSil.play();if(q&&q.catch)q.catch(()=>{});return}const a=vSil=document.createElement('audio');a.setAttribute('playsinline','');a.loop=true;a.volume=0.01;
     a.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAABErAAABAAgAZGF0YQAAAAA=';const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}}
 const VEL={pl:{},en:{}},VST={};
-function vElems(){const L=voiceMode;if(!VIDX_ALL[L])return;for(const b of Object.keys(VIDX_ALL[L])){if(VEL[L][b])continue;const a=new Audio((window.ZS_SND||'snd/')+L+'_'+b+(b==='k'?'_v10.mp3':b==='x'?'_v6.mp3':b==='r'?'_v1.mp3':b==='t'?'_v4.mp3':b==='c'?(L==='pl'?'_v8.mp3':'_v7.mp3'):b==='n'?'_v9.mp3':b==='p'?'_v8.mp3':'_v5.mp3'));a.preload='auto';a.setAttribute('playsinline','');VEL[L][b]=a;
-  try{a.muted=true;const pr=a.play();if(pr&&pr.then)pr.then(()=>{a.pause();a.muted=false}).catch(()=>{a.muted=false});else{a.pause();a.muted=false}}catch(e){a.muted=false}}}
+/* odtwarzacze zapasowe odblokowujemy PUSTYM dźwiękiem: całe nagranie włączone „po cichu” iPhone potrafi sam wznowić na głos po powrocie do apki */
+const VCI='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAABErAAABAAgAZGF0YQAAAAA=';
+const vUrl=(L,b)=>(window.ZS_SND||'snd/')+L+'_'+b+(b==='k'?'_v10.mp3':b==='x'?'_v6.mp3':b==='r'?'_v1.mp3':b==='t'?'_v4.mp3':b==='c'?(L==='pl'?'_v8.mp3':'_v7.mp3'):b==='n'?'_v9.mp3':b==='p'?'_v8.mp3':'_v5.mp3');
+function vElems(){const L=voiceMode;if(!VIDX_ALL[L])return;for(const b of Object.keys(VIDX_ALL[L])){if(VEL[L][b])continue;const a=new Audio();a.setAttribute('playsinline','');a.src=VCI;VEL[L][b]=a;
+  try{const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}}}
+/* prawdziwe nagranie dopiero w trybie zapasowym */
+function vReal(L,b){const a=VEL[L]&&VEL[L][b];if(a&&!a.zsR){a.zsR=true;a.pause();a.preload='auto';a.src=vUrl(L,b);a.load()}return a}
+let elTok=0;
+/* w tle i po powrocie odtwarzacze stoją: nic samo nie rusza i nic nie jest doczytywane */
+function elHush(){elTok++;elQ=[];elBusy=false;for(const L in VEL)for(const b in VEL[L])try{VEL[L][b].pause()}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')vStop();else elHush();if(document.visibilityState==='visible')[60,300,1000].forEach(t=>setTimeout(()=>{if(!elBusy)for(const L in VEL)for(const b in VEL[L])try{VEL[L][b].pause()}catch(e){}},t))});
 function vStat(){const b=document.getElementById('vbtn');if(b&&voiceMode!=='off'){const st=VST[voiceMode];b.dataset.st=st||'';b.title={ok:'nagrania wczytane',el:'nagrania – tryb zapasowy',err:'nie udało się wczytać nagrań',load:'wczytuję nagrania'}[st]||''}}
 function vLoad(){const L=voiceMode;if(!AC||!VIDX_ALL[L]||vLoading[L])return;VST[L]='load';vStat();
   vLoading[L]=Promise.all(Object.keys(VIDX_ALL[L]).map(b=>fetch((window.ZS_SND||'snd/')+L+'_'+b+(b==='k'?'_v10.mp3':b==='x'?'_v6.mp3':b==='r'?'_v1.mp3':b==='t'?'_v4.mp3':b==='c'?(L==='pl'?'_v8.mp3':'_v7.mp3'):b==='n'?'_v9.mp3':b==='p'?'_v8.mp3':'_v5.mp3')).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((ok,no)=>AC.decodeAudioData(a,ok,no))).then(buf=>{VBUF[L][b]=buf})))
-   .then(()=>{VST[L]='ok';vStat()}).catch(()=>{VST[L]=Object.keys(VEL[L]).length?'el':'err';vStat()})}
+   .then(()=>{VST[L]='ok';vStat()}).catch(()=>{VST[L]=Object.keys(VEL[L]).length?'el':'err';if(VST[L]==='el')for(const b in VEL[L])vReal(L,b);vStat()})}
 let elQ=[],elBusy=false;
 function vPlayEl(keys){const L=voiceMode;for(const[b,l]of keys){if(!VEL[L][b])return false}elQ.push(...keys.map(k=>[L,...k]));if(!elBusy)elNext();return true}
-function elNext(){const it=elQ.shift();if(!it){elBusy=false;return}elBusy=true;if(wysEl&&it[3]==='tab')wysAuto();const[L,b,l]=it,a=VEL[L]&&VEL[L][b],ix=VIDX_ALL[L]&&VIDX_ALL[L][b]&&VIDX_ALL[L][b][l];if(!a||!ix){elNext();return}
-  const[off,dur]=ix;let done=false;const fin=()=>{if(done)return;done=true;try{a.pause()}catch(e){}setTimeout(elNext,90)};
-  try{a.pause();const st=Math.max(0,off-preRoll(b,l));const go=()=>{const t0=performance.now();const chk=()=>{if(done)return;if(a.currentTime>=off+dur+.06||performance.now()-t0>dur*1000+1500)fin();else requestAnimationFrame(chk)};requestAnimationFrame(chk)};
-    let sk=false;const play=()=>{if(sk)return;sk=true;a.removeEventListener('seeked',play);const pr=a.play();if(pr&&pr.then)pr.then(go).catch(fin);else go()};a.addEventListener('seeked',play);a.currentTime=st;setTimeout(play,250)}catch(e){fin()}}
+function elNext(){const it=elQ.shift();if(!it){elBusy=false;return}elBusy=true;if(wysEl&&it[3]==='tab')wysAuto();const[L,b,l]=it,a=vReal(L,b),tk=elTok,ix=VIDX_ALL[L]&&VIDX_ALL[L][b]&&VIDX_ALL[L][b][l];if(!a||!ix){elNext();return}
+  const[off,dur]=ix;let done=false;const fin=()=>{if(done)return;done=true;try{a.pause()}catch(e){}setTimeout(()=>{if(tk===elTok)elNext()},90)};
+  try{a.pause();const st=Math.max(0,off-preRoll(b,l));const go=()=>{const t0=performance.now();const chk=()=>{if(done)return;if(tk!==elTok){done=true;return}if(a.currentTime>=off+dur+.06||performance.now()-t0>dur*1000+1500)fin();else requestAnimationFrame(chk)};requestAnimationFrame(chk)};
+    let sk=false;const play=()=>{if(sk)return;sk=true;if(tk!==elTok){done=true;return}if(Math.abs(a.currentTime-st)>.6){fin();return}a.removeEventListener('seeked',play);const pr=a.play();if(pr&&pr.then)pr.then(go).catch(fin);else go()};a.addEventListener('seeked',play);const sz=()=>{if(sk||tk!==elTok)return;a.currentTime=st;setTimeout(play,250)};if(a.readyState>=1)sz();else{let m=0;const g=()=>{if(m)return;m=1;a.removeEventListener('loadedmetadata',g);a.readyState>=1?sz():fin()};a.addEventListener('loadedmetadata',g);setTimeout(g,2500)}}catch(e){fin()}}
 function prevLeg(){if(!cur)return null;return legsDb.filter(l=>l.tid===cur.tid&&l.ev&&l.ev.length&&l.order).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0))[0]||null}
-function vStop(){vSrc.forEach(x=>{try{x.stop()}catch(e){}});vSrc=[];vEnd=0;elQ=[];try{Object.values(VEL[voiceMode]||{}).forEach(a=>a&&a.pause&&a.pause())}catch(e){}}
+function vStop(){vSrc.forEach(x=>{try{x.stop()}catch(e){}});vSrc=[];vEnd=0;elHush()}
 function vHas(k){const[b,l]=k,I=vI();return I&&VBUF[voiceMode][b]&&I[b]&&I[b][l]}
 document.addEventListener('click',e=>{if(tabOn()&&!(e.target.closest&&(e.target.closest('#tabsay')||e.target.closest('#wbx')||e.target.closest('.kp'))))tabStop()},true);
 let vLast=null;const PRC={};
