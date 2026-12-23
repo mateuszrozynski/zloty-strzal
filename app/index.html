@@ -818,6 +818,7 @@ html body.zsk .lpc img[src^="data:image/webp;charset=zsk"]{aspect-ratio:400/430;
 </style>
 <style>html body #v-karty .pfb,html body #backb{position:sticky;left:auto;right:auto;bottom:auto;transform:none;top:calc(8px + env(safe-area-inset-top,0px));z-index:30;align-items:center;gap:10px;min-height:44px;padding:0 18px 0 15px;border:0;border-radius:22px;background:rgba(240,206,126,.9);box-shadow:0 0 0 1.5px rgba(20,26,52,.6),0 3px 8px rgba(0,0,0,.3);will-change:transform;color:#141a34;font:700 15px Montserrat,sans-serif}
 html body #backb{width:max-content;margin:0 0 10px max(14px,calc(50% - var(--bkw,450px) + 14px))}@media (min-width:900px){html body #backb:has(+#v-tabela:not([hidden])){--bkw:640px}}html body #backb.on{display:flex}html body #backb svg,html body #v-karty .pfb svg{width:8px;height:14px;fill:none;stroke:#141a34;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}body.hasback{padding-bottom:0!important}</style>
+<style>.kpit .kedg{display:none}.kpit .ked .kedg{display:grid}.kpit .ked .kkol{display:none}.kedg .kz{pointer-events:none}html body .kpit .khd .kcy{margin:0 -8px 0 0;flex:none}</style>
 </head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="kfx" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncA type="linear" slope="1.14" intercept="-.12"/></feComponentTransfer></filter></svg>
 <div class="zs-testbar">TRYB TESTOWY – zapisy tylko na tym urządzeniu</div>
@@ -1780,16 +1781,22 @@ document.addEventListener('focusin',e=>{const i=e.target,o=i.closest&&i.closest(
 function kpNewQ(el){zq($('#kq1'),KP_KOL+'<div><b>Goście</b>Grają z Wami, ale nie wchodzą do tabeli ligi.</div>');zq($('#kq2'),'<div><b>Single</b>Leg kończysz dowolnym polem.</div><div><b>Double</b>Ostatnia lotka musi trafić w podwójne albo w środek (Bull).</div>');
   $('#kedit').onclick=()=>{kEdit=!kEdit;$('#kskl').classList.toggle('ked',kEdit);const b=$('#kedit');b.textContent=kEdit?'Gotowe':'Edytuj';b.setAttribute('aria-pressed',kEdit)};
   $('#kadd').onclick=kpForm}
+/* „Edytuj” w trwającym turnieju: samo zdjęcie */
+let kLE='';
+const kpCam=p=>`<div class="pka"><label class="pkb" aria-label="Zdjęcie: ${esc(p.name)}"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg><input type="file" accept="image/*" data-ph="${esc(p.id)}" hidden></label></div>`,
+  kpEdB=t=>`<button class="kcy" id="kedit" aria-pressed="${kLE===t.id}">${kLE===t.id?'Gotowe':'Edytuj'}</button>`;
+function kpEdQ(t){const b=$('#kedit');if(!b)return;b.onclick=()=>{const on=kLE!==t.id;kLE=on?t.id:'';b.closest('.kt').classList.toggle('ked',on);b.textContent=on?'Gotowe':'Edytuj';b.setAttribute('aria-pressed',on)}}
+function kpPhQ(el){el.querySelectorAll('[data-ph]').forEach(inp=>inp.onchange=async()=>{const f=inp.files&&inp.files[0],id=inp.dataset.ph;inp.value='';if(!f)return;const r=await zsFoto(f),pl=players.find(p=>p.id===id);if(!r||!pl)return;pl.photo=r.url;if(db)db.doc('players/'+id).set({...Object.fromEntries(Object.entries(pl).filter(([k])=>k!=='id'))}).catch(()=>{legMsg='Nie udało się zapisać zdjęcia.';render()});render()});}
 /* turniej w trakcie */
 function kpLiveT(t,tl,pts){const n=tl.length,z=t.legsTarget||0,mam=cur&&cur.tid===t.id,koniec=z&&n>=z&&!mam,nr=mam?cur.legNo:n+1,maly=t.players.length<2;
   const gold=koniec?kpGold('tend',kpDay(t.date),'Zakończ<br>turniej',rulesTxt(t).replace(' · ','<br>')):kpGold('lstart',kpDay(t.date),`${mam?'Wznów':'Zacznij'}<br>leg ${nr}`,rulesTxt(t).replace(' · ','<br>'),maly);
   let srodek='';
-  if(qEdit){const pool=players.filter(p=>!HIDE.includes(p.name)&&!p.hidden),m=pool.filter(p=>p.league!==false||t.players.includes(p.name)),g=pool.filter(p=>p.league===false&&!t.players.includes(p.name)),T=p=>`<div class="kw">${kpTile(p,t.players.indexOf(p.name),`data-tg="${esc(p.name)}"`)}</div>`;
-    srodek=`<div class="kt k6"><div class="khd"><h2 id="kq1">Kolejność</h2>${kpLos('shuf',maly)}</div><div class="kgrid">${m.map(T).join('')}</div>${g.length?`<details class="kgf" id="gfold" ${gOpen?'open':''}><summary>Goście <small>${g.length}</small></summary><div class="kgrid">${g.map(T).join('')}</div></details>`:''}<div class="kbt"><button class="btn2 kplus" id="kaddt" aria-haspopup="dialog">＋ Dodaj zawodnika</button></div></div>`}
+  if(qEdit){const pool=players.filter(p=>!HIDE.includes(p.name)&&!p.hidden),m=pool.filter(p=>p.league!==false||t.players.includes(p.name)),g=pool.filter(p=>p.league===false&&!t.players.includes(p.name)),T=p=>`<div class="kw">${kpTile(p,t.players.indexOf(p.name),`data-tg="${esc(p.name)}"`)}${kpCam(p)}</div>`;
+    srodek=`<div class="kt k6 ${kLE===t.id?'ked':''}"><div class="khd"><h2 id="kq1">Kolejność</h2>${kpLos('shuf',maly)}</div><div class="kgrid">${m.map(T).join('')}</div>${g.length?`<details class="kgf" id="gfold" ${gOpen?'open':''}><summary>Goście <small>${g.length}</small></summary><div class="kgrid">${g.map(T).join('')}</div></details>`:''}<div class="kbt"><button class="btn2 kplus" id="kaddt" aria-haspopup="dialog">＋ Dodaj zawodnika</button>${kpEdB(t)}</div></div>`}
   else{const mx=Math.max(1,pts[0]?pts[0].pts:1),lig=pts.filter(r=>!players.some(p=>p.name===r.name&&p.league===false)),L=lig.length>1?lig:pts,w=Math.max(0,...L.map(r=>r.wins)),W=L.filter(r=>r.wins===w).map(r=>r.name);
     srodek=`<div class="kt k6"><h2>Turniej dnia</h2><div class="kbars">${pts.map(r=>`<div>${kpFace(r.name)}<span>${esc(r.name)}</span><s><i style="transform:scaleX(${(r.pts/mx).toFixed(3)})"></i></s><b>${r.pts}</b></div>`).join('')}</div></div>
     ${L[1]?`<div class="kt k3"><span class="kl">Przewaga lidera</span><div class="kpi">${L[0].pts-L[1].pts} pkt</div><span class="kl">${L[0].pts===L[1].pts?'remis: '+esc(L[0].name)+', '+esc(L[1].name):esc(L[0].name)}</span></div><div class="kt k3"><span class="kl">Najwięcej wygranych</span><div class="kpi">${w} ${plL(w)}</div><span class="kl">${W.length>2?W.length+' graczy po tyle samo':W.map(esc).join(', ')}</span></div>`:''}
-    <div class="kt k6"><h2 id="kq3">Kolejka rzucania</h2><div class="kkol">${t.players.map((p,i)=>`<button class="kq" data-kq="${esc(p)}" aria-expanded="false">${kpFace(p)}<span class="kn">${i+1}</span><span>${esc(p)}</span></button>`).join('')}</div></div>`}
+    <div class="kt k6 ${kLE===t.id?'ked':''}"><div class="khd"><h2 id="kq3">Kolejka rzucania</h2>${kpEdB(t)}</div><div class="kgrid kedg">${t.players.map((n,i)=>{const p=players.find(x=>x.name===n);return p?`<div class="kw">${kpTile(p,i,'tabindex="-1"')}${kpCam(p)}</div>`:''}).join('')}</div><div class="kkol">${t.players.map((p,i)=>`<button class="kq" data-kq="${esc(p)}" aria-expanded="false">${kpFace(p)}<span class="kn">${i+1}</span><span>${esc(p)}</span></button>`).join('')}</div></div>`}
   return `<div class="kpit"><div class="kt k3">${kpRing(n,z,plL(n===1&&!z?1:z||n))}</div>${gold}${srodek}
   <div class="kqt k6">${mam?`<span><button class="kcy" id="gxfix">Popraw wynik gracza</button><span id="kq4"></span></span>`:''}${koniec?'<button class="kcy" id="lstart">Dodatkowy leg</button>':'<button class="kcy" id="tend">Zakończ turniej</button>'}</div></div>`}
 function kpLiveQ(t){{const ka=$('#kaddt');if(ka)ka.onclick=()=>kpForm(null,t.id)}const a=$('#kq1'),b=$('#kq4'),c=$('#kq3');if(a)zq(a,KP_KOL);if(b)zq(b,'<p>Gdy wynik w apce różni się od tego przy tarczy.</p><p>Poprawka nie liczy się do statystyk.</p>');if(c)zq(c,'<p>Stuknij gracza, żeby zobaczyć jego sezon.</p>');
@@ -1814,7 +1821,7 @@ function renderGra(){
       const used=tours.some(t=>(t.players||[]).includes(pl.name));zsPyt(`Usunąć z listy: ${esc(pl.name)}?`,used?'Rozegrane turnieje i punkty zostają.':'Tego nie cofniesz.',()=>{setup.sel=setup.sel.filter(x=>x!==id);
       if(db){used?db.doc('players/'+id).set({...Object.fromEntries(Object.entries(pl).filter(([k])=>k!=='id')),hidden:true}):db.doc('players/'+id).delete()}
       players=players.filter(p=>p.id!==id);render()})});
-    el.querySelectorAll('[data-ph]').forEach(inp=>inp.onchange=async()=>{const f=inp.files&&inp.files[0],id=inp.dataset.ph;inp.value='';if(!f)return;const r=await zsFoto(f),pl=players.find(p=>p.id===id);if(!r||!pl)return;pl.photo=r.url;if(db)db.doc('players/'+id).set({...Object.fromEntries(Object.entries(pl).filter(([k])=>k!=='id'))}).catch(()=>{legMsg='Nie udało się zapisać zdjęcia.';render()});render()});
+    kpPhQ(el);
     $('#tstart').onclick=()=>{const id=uid();const names=sel.map(i=>players.find(p=>p.id===i).name);
       const D0=setup.date;save('tournaments/'+id,{date:D0,players:names,status:'active',legsTarget:setup.legs,start:setup.start,out:setup.out,createdAt:Date.now()});setup.sel=[];
       tours.unshift({id,date:D0,players:names,status:'active',legsTarget:setup.legs,start:setup.start,out:setup.out,createdAt:Date.now()});refGameOn();legHold=false;cur={tid:id,legNo:1,order:names.slice(),ev:[],date:tours[0].date,...rulesOf(tours[0])};mult=1;legMsg='';keep();render();try{kpGo(names[0])}catch(e){}};{const s0=$('#shuf0');s0.onclick=()=>{for(let i=sel.length-1;i>0;i--){const a=new Uint32Array(1);crypto.getRandomValues(a);const j=a[0]%(i+1);[sel[i],sel[j]]=[sel[j],sel[i]]}pickUI(el);shRoll(s0)}}
@@ -1825,7 +1832,7 @@ function renderGra(){
     for(const nm of players.map(p=>p.name)){const k=Lg.findIndex(r=>r.name===nm),r=Lg[k],e=X[nm],o=Rt[nm];
       if(!r&&!e&&!o)continue;qStats[nm]={ovr:o?r0(o.ovr):null,rank:r&&r.app?k+1:null,pts:r?r.tot:null,avg:e&&e.nl?f2(e.lp/e.nl):null,legW:r?r.legW:(o?o.W:null),form:e&&e.tr.length?e.tr.slice(-5).reverse().join(' · '):null}}}
   const notIn=players.filter(p=>!t.players.includes(p.name)&&!HIDE.includes(p.name)&&!p.hidden);
-  el.innerHTML=kpLiveT(t,tl,pts);kpLiveQ(t);
+  el.innerHTML=kpLiveT(t,tl,pts);kpLiveQ(t);kpEdQ(t);kpPhQ(el);
   bindQueue(t);bindTab();bindGo();{const fb=$('#gxfix');if(fb)fb.onclick=fixRem}
   {const rb=$('#lres');if(rb)rb.onclick=()=>{legHold=false;render();scrollTo({top:0})}}
   $('#lstart').onclick=()=>{if(cur&&cur.tid===t.id){if(!cur.ev.length){cur.order=t.players.slice();keep()}legHold=false;render();return}cur={tid:t.id,legNo:tl.length+1,order:t.players.slice(),ev:[],date:t.date,...rulesOf(t)};mult=1;legMsg='';keep();render()};
