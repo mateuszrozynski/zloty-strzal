@@ -24,11 +24,18 @@ window.ZS_FB = {
     var old = false; try { old = ['zs_admin', 'zs_live', 'zs_testdb'].some(function (k) { return ls.getItem(k) !== null }) } catch (e) {}
     if (old) { L = 'zloty-strzal'; try { ls.setItem('zs_league', L) } catch (e) {} }
   }
-  /* 23.12: kto używał apki ligi bez konta, zobaczy raz ekran powitalny z logowaniem (potem wraca do ligi kaflem). Nie dotyczy prowadzącego, trwającego lega ani linków z zaproszeniem. */
-  if (L === 'zloty-strzal' && !ql && window.ZS_FB) {
+  /* Mati 23.12: przy każdym odpaleniu apki najpierw ekran startowy (niezalogowany raz widzi na nim powitanie). Odświeżenie i przejścia między kaflami zostają w miejscu (zs_byl w sessionStorage).
+     Bez zmian: link z zaproszeniem, trwający leg, niedokończony mecz ze znajomymi, mecz zdalny używany w ostatnich 30 minutach i prowadzący w lidze. */
+  if (window.ZS_FB) {
     try {
-      var widzial = ['zs_witaj', 'zs_konto', 'zs_konto_nie'].some(function (k) { return ls.getItem(k) !== null });
-      if (!widzial && ls.getItem('zs_admin') !== '1' && !ls.getItem('zs_live')) { L = '_start'; ls.setItem('zs_league', L) }
+      var ss = window.sessionStorage, swieze = !ss.getItem('zs_byl'); ss.setItem('zs_byl', '1');
+      var konto = ['zs_witaj', 'zs_konto', 'zs_konto_nie'].some(function (k) { return ls.getItem(k) !== null });
+      var trwa = !!ls.getItem('zs_live') || (L === 'zloty-strzal' ? ls.getItem('zs_admin') === '1'
+        : L === '_local' ? /"status":"active"/.test(ls.getItem('zs_localdb') || '')
+        : Date.now() - (+ls.getItem('zs_ost') || 0) < 18e5);
+      if (L && L !== '_start' && !ql && !trwa && (swieze || (L === 'zloty-strzal' && !konto))) { L = '_start'; ls.setItem('zs_league', L) }
+      var ost = function () { try { ls.setItem('zs_ost', String(Date.now())) } catch (e) {} };
+      if (L && L !== '_start') { addEventListener('pagehide', ost); document.addEventListener('visibilitychange', ost); ost() }
     } catch (e) {}
   }
   if (!L) { try { ls.setItem('zs_league', '_start') } catch (e) {} } /* nowy użytkownik: od teraz bez automatycznego przejścia do ligi */
