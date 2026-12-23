@@ -5,7 +5,7 @@
 (function () {
   const KEY = 'zs_trening';
   let D = null; try { D = JSON.parse(localStorage.getItem(KEY) || 'null') } catch (e) {}
-  D = Object.assign({ cur: {}, hist: {}, tr: {}, x: { start: 501, out: 'double' } }, D || {});
+  D = Object.assign({ cur: {}, hist: {}, tr: {}, del: [], x: { start: 501, out: 'double' } }, D || {});
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(D)) } catch (e) { if (window.zsMsg) window.zsMsg('Brak miejsca w pamięci telefonu, wynik się nie zapisał.') } };
   let view = 'list', tab = 'graj', mult = 1, ask = false, root = null, nav = {};
   const app = () => window.zsApp || {};
@@ -40,8 +40,8 @@
   function rec(m) { /* skończona próba trafia do historii raz; cofnięcie ostatniej lotki ją wycofuje */
     const c = D.cur[m], s = sim(m), k = key(m, c), H = D.hist[k] = D.hist[k] || [];
     if (s.done && !c.id) { c.id = Date.now(); H.push(m === 'x01' ? { id: c.id, n: s.n, sr: +(s.pts / s.n * 3).toFixed(2) } : { id: c.id, n: s.n, per: s.per }); if (H.length > 2000) { const b = best(k), i = H.findIndex(x => x.n !== b); H.splice(i < 0 ? 0 : i, 1) } }
-    else if (!s.done && c.id) { D.hist[k] = H.filter(x => x.id !== c.id); delete c.id }
-    trofea(m, c, s); keep();
+    else if (!s.done && c.id) { D.del.push(c.id); D.hist[k] = H.filter(x => x.id !== c.id); delete c.id }
+    trofea(m, c, s); keep(); window.zsKonto.zmiana(s.done);
   }
   /* ---------- trofea treningowe (osobne od ligowych; rysunki te same, z apki) ----------
      [id, rysunek w apce, poziom, tryb, nazwa, warunek, sprawdzenie próby]; D.tr[id] = [{k: próba, at: data}] */
@@ -61,7 +61,7 @@
     for (const a of TRO) if (a.m === m) {
       const L = D.tr[a.id] = D.tr[a.id] || [], i = L.findIndex(x => x.k === c.k), z = c.ev.length > 0 && a.f(c, s);
       if (z && i < 0) { L.push({ k: c.k, at: Date.now() }); nowe = a; clearTimeout(noweT); noweT = setTimeout(() => { nowe = null; const e = document.querySelector('.trnt'); if (e) e.remove() }, 3500) }
-      else if (!z && i >= 0) { L.splice(i, 1); if (nowe === a) nowe = null }
+      else if (!z && i >= 0) { D.del.push(L[i].k + '|' + L[i].at); L.splice(i, 1); if (nowe === a) nowe = null }
     }
   }
   const start = m => { D.cur[m] = m === 'x01' ? { r: { ...D.x }, ev: [], k: Date.now() } : { ev: [], k: Date.now() }; mult = 1; ask = false; view = m; keep(); redraw(); root.scrollTop = 0 };
@@ -118,14 +118,14 @@
   }
   function hWyn() {
     const h = kWyn('od1', NAZ.od1, 'od1') + kWyn('dbl', NAZ.dbl, 'dbl') + [[501, 'double'], [501, 'single'], [301, 'double'], [301, 'single']].map(([a, o]) => kWyn(xkey({ start: a, out: o }), `Leg ${a} ${o}`)).join('');
-    return (h ? '<p class="mut trrec">Rekord to najmniej lotek. Wyniki są zapisane na tym telefonie.</p>' + h : '<div class="zst-card">Nie masz jeszcze wyników. Pojawią się po pierwszej skończonej próbie i zostaną na tym telefonie.</div>') + kMecze();
+    return (h ? '<p class="mut trrec">Rekord to najmniej lotek.</p>' + h : '<div class="zst-card">Nie masz jeszcze wyników. Pojawią się po pierwszej skończonej próbie.</div>') + window.zsKonto.pasek() + kMecze();
   }
   function hTro() {
     const mam = TRO.filter(a => (D.tr[a.id] || []).length), n = mam.length;
     return `<p class="mut trrec">Zdobyte ${n} z ${TRO.length}. Tylko z treningu, osobno od ligi.</p><div class="trtg">${mam.concat(TRO.filter(a => !mam.includes(a))).map(a => { const L = D.tr[a.id] || [], z = L.length; return `<div class="${z ? 't' + a.t : 'nie'}">${art(a, z ? 1 : 0)}<b>${a.nm}</b><small>${a.ds}</small>${z ? `<em>${kiedy(L[0].at)}${z > 1 ? ` · ×${z}` : ''}</em>` : ''}</div>` }).join('')}</div>`;
   }
   function hList() {
-    return `<div class="zst-in"><button class="zst-back" data-a="home">← Wróć</button><h2>Trening</h2><div class="trtab" role="tablist">${[['graj', 'Graj'], ['wyniki', 'Wyniki'], ['trofea', 'Trofea']].map(([k, t]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${t}</button>`).join('')}</div>` + (tab === 'wyniki' ? hWyn() : tab === 'trofea' ? hTro() : hGraj()) + '</div>';
+    return `<div class="zst-in"><button class="zst-back" data-a="home">← Wróć</button><div class="trh"><h2>Trening</h2>${window.zsProfil.maly()}</div><div class="trtab" role="tablist">${[['graj', 'Graj'], ['wyniki', 'Wyniki'], ['trofea', 'Trofea']].map(([k, t]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${t}</button>`).join('')}</div>` + (tab === 'wyniki' ? hWyn() : tab === 'trofea' ? hTro() : hGraj()) + '</div>';
   }
   function hGraj() {
     return `<div class="zst-sec trs">Sam</div>` +
@@ -188,7 +188,8 @@
   }
   function act(b) {
     const a = b.dataset.a, m = view, c = D.cur[m];
-    if (b.dataset.tr) { if (b.dataset.tr === 'fr') nav.friends(); else open(b.dataset.tr); root.scrollTop = 0; return }
+    if (b.dataset.tr) { if (b.dataset.tr === 'fr') { window.zsProfil.doMeczu(); nav.friends() } else open(b.dataset.tr); root.scrollTop = 0; return }
+    if (b.dataset.prof) { nav.prof(); return }
     if (b.dataset.tab) { tab = b.dataset.tab; redraw(); return }
     if (a !== 'new') ask = false;
     if (b.dataset.x) { const v = b.dataset.v; D.x[b.dataset.x] = b.dataset.x === 'start' ? +v : v; keep() }
@@ -211,8 +212,162 @@
   }
   /* prośba do telefonu, żeby nie czyścił tych danych */
   const trwale = () => { try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}) } catch (e) {} };
-  window.zsTrening = {
+  /* konto Google: suma prób i trofeów z telefonu i z konta, bez cofniętych */
+  const dane = () => ({ hist: D.hist, tr: D.tr, del: D.del });
+  function scal(o) {
+    const del = new Set(D.del.concat(o.del || [])); D.del = [...del].slice(-300);
+    const suma = (A, B, id, czas) => { const M = new Map(); (A || []).concat(B || []).forEach(x => { if (!del.has(id(x))) M.set(id(x), x) }); return [...M.values()].sort((a, b) => czas(a) - czas(b)) };
+    for (const k in o.hist || {}) D.hist[k] = suma(D.hist[k], o.hist[k], x => x.id, x => x.id);
+    for (const k in o.tr || {}) D.tr[k] = suma(D.tr[k], o.tr[k], x => x.k + '|' + x.at, x => x.at);
+    keep(); if (root && nav.on && nav.on() && view === 'list') redraw();
+  }
+  const pusty = () => { D.cur = {}; D.hist = {}; D.tr = {}; D.del = []; keep() };
+  window.zsTrening = { dane, scal, pusty,
     draw(r, n) { nav = n; if (root !== r) { root = r; r.addEventListener('click', e => { if (!nav.on()) return; const b = e.target.closest('button'); if (b && !b.disabled) act(b) }) } redraw() },
     reset(t) { trwale(); view = 'list'; tab = t || 'graj'; ask = false }, simX, simH
   };
+})();
+
+/* Profil właściciela telefonu: ksywa i zdjęcie, localStorage „zs_profil” {id, name, photo, at}. Nic nie trafia do ligi; na konto tylko po włączeniu zapisu (zsKonto niżej).
+   Do meczu ze znajomymi (zs_localdb) wchodzi jako zwykły zawodnik. Zdjęcie przygotowuje to samo okienko co w lidze (zsApp.foto). */
+(function () {
+  const KEY = 'zs_profil', esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const get = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null') } catch (e) { return null } };
+  const IK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20a7.5 7.5 0 0115 0"/></svg>';
+  const kolo = p => `<span class="prk">${p && p.photo ? `<img src="${esc(p.photo)}" alt="">` : p && p.name ? `<b>${esc(p.name[0].toUpperCase())}</b>` : IK}</span>`;
+  const norm = s => String(s || '').trim().toLowerCase();
+  let szkic = null;
+  window.zsProfil = {
+    get,
+    kafel() { const p = get(); return `<button class="prw" data-prof="1">${kolo(p)}<span><b>${p ? esc(p.name) : 'Dodaj swój profil'}</b><small>${p ? window.zsKonto.krotko() : 'Ksywa i zdjęcie, bez logowania'}</small></span><em>${p ? 'Edytuj' : 'Dodaj'}</em></button>` },
+    maly() { const p = get(); return `<button class="prm" data-prof="1" aria-label="${p ? 'Twój profil: ' + esc(p.name) : 'Dodaj swój profil'}">${kolo(p)}<span>${p ? esc(p.name) : 'Dodaj profil'}</span></button>` },
+    /* dopisuje mnie do listy zawodników na tym telefonie; rozegrane mecze zostają pod ksywą, pod którą były grane */
+    doMeczu() {
+      const p = get(); if (!p) return;
+      try {
+        const S = Object.assign({ players: {}, tournaments: {}, legs: {}, adjust: {} }, JSON.parse(localStorage.getItem('zs_localdb') || '{}')), L = Object.entries(S.players);
+        let e = L.find(([, x]) => norm(x.name) === norm(p.name));
+        if (!e) {
+          const stary = S.players[p.id], gral = stary && Object.values(S.tournaments).some(t => (t.players || []).includes(stary.name));
+          const id = stary && gral ? 'ja-' + Date.now().toString(36) : p.id; if (id !== p.id) { p.id = id; localStorage.setItem(KEY, JSON.stringify(p)) }
+          e = [id, S.players[id] = { ...(S.players[id] || { league: true, order: L.length + 1 }), name: p.name }];
+        } else if (e[0] !== p.id) { p.id = e[0]; localStorage.setItem(KEY, JSON.stringify(p)) }
+        const x = e[1]; delete x.hidden; if (p.photo) x.photo = p.photo; else delete x.photo;
+        localStorage.setItem('zs_localdb', JSON.stringify(S));
+      } catch (e) { console.warn(e) }
+    },
+    reset() { szkic = null },
+    /* ekran powitalny: raz, tylko dla kogoś, kto jeszcze nic tu nie robił; podgląd: ?witaj */
+    powitanie() {
+      try { return /[?&]witaj\b/.test(location.search) || !!window.ZS_FB && !['zs_witaj', KEY, 'zs_konto', 'zs_konto_nie', 'zs_trening', 'zs_localdb', 'zs_admin', 'zs_live', 'zs_testdb'].some(k => localStorage.getItem(k) !== null) } catch (e) { return false }
+    },
+    witaj(root, nav) {
+      const z = window.ZS || {}, laczy = window.zsKonto.laczy();
+      const dalej = laczy ? '<p class="wia" role="status">Wczytuję Twoje konto…</p>' : window.ZS_INAPP && !z.user ? `<div class="zst-card">${nav.inapp}</div>` : `<button class="zst-btn wig" data-w="google"${z.login ? '' : ' disabled'}>${z.login ? 'Zaloguj przez Google' : 'Łączenie…'}</button>`;
+      root.innerHTML = `<div class="zst-in wit"><div class="zst-brand">Złoty Strzał</div><h2>Graj w darta</h2>
+        <p class="wio">Zaloguj się raz i masz spokój. Zagrasz na odległość, a ksywa, zdjęcie, rekordy i trofea z Treningu wrócą po zmianie telefonu albo ponownej instalacji.</p>
+        ${dalej}<p class="mut wib">Hasło wpisujesz na stronie Google, apka go nie widzi. Dostaje tylko imię i nazwisko, e-mail i zdjęcie profilowe z konta. Nie ma dostępu do poczty, kontaktów ani galerii.</p>
+        <details class="wid"><summary>Co dokładnie się zapisuje?</summary><p>Ksywa, zdjęcie, które sam dodasz, oraz wyniki i trofea z Treningu. Inni gracze ich nie widzą, dostęp ma tylko Twoje konto i administrator bazy.</p><p>W meczu zdalnym przeciwnik widzi Twoje imię w meczu i rzuty. Zapis z Treningu wyłączysz w swoim profilu.</p></details>
+        ${laczy ? '' : '<button class="zst-btn sec" data-w="bez">Graj bez logowania</button><p class="mut wib">Wyniki zostaną wtedy tylko na tym telefonie. Zalogować możesz się później w swoim profilu.</p>'}</div>`;
+      const g = root.querySelector('[data-w=google]'), b = root.querySelector('[data-w=bez]');
+      if (g) g.onclick = () => window.zsKonto.wlacz(() => {}); if (b) b.onclick = nav.dalej; nav.bind(root);
+    },
+    czysty() { const p = get() || {}; return !szkic || (szkic.name.trim() === (p.name || '') && szkic.photo === (p.photo || null)) },
+    draw(root, nav) {
+      const p = get() || {}; szkic = szkic || { name: p.name || (nav.nowy && window.ZS && window.ZS.user && String(window.ZS.user.displayName || '').split(' ')[0].slice(0, 20)) || '', photo: p.photo || null };
+      root.classList.remove('trgra');
+      root.innerHTML = `<div class="zst-in"><button class="zst-back" data-p="back">← Wróć</button><h2>Twój profil</h2><div class="zst-card prf">
+        <label class="prz" aria-label="${szkic.photo ? 'Zmień zdjęcie' : 'Dodaj zdjęcie'}">${kolo(szkic.photo ? szkic : null)}<span>${szkic.photo ? 'Zmień zdjęcie' : 'Dodaj zdjęcie'}</span><input type="file" accept="image/*"></label>
+        ${szkic.photo ? '<button class="pru" data-p="bez">Usuń zdjęcie</button>' : ''}
+        <input id="prn" type="text" placeholder="Ksywa" aria-label="Ksywa" maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done">
+        <button class="zst-btn" data-p="ok">Zapisz</button></div>${window.zsKonto.karta()}</div>`;
+      const q = s => root.querySelector(s), n = q('#prn'), ok = q('[data-p=ok]'), re = () => this.draw(root, nav), stan = () => { szkic.name = n.value; ok.disabled = !n.value.trim() };
+      n.value = szkic.name; stan(); n.oninput = stan;
+      const zapisz = () => {
+        const name = n.value.trim().replace(/\s+/g, ' '); if (!name) return false;
+        const o = { id: p.id || 'ja-' + Date.now().toString(36), name, at: Date.now() }; if (szkic.photo) o.photo = szkic.photo;
+        try { localStorage.setItem(KEY, JSON.stringify(o)) } catch (e) { window.zsMsg('Brak miejsca w pamięci telefonu, profil się nie zapisał.'); return false }
+        window.zsKonto.zmiana(true); return true;
+      }, koniec = () => { if (zapisz()) { szkic = null; nav.back() } };
+      ok.onclick = koniec; n.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); koniec() } };
+      root.querySelectorAll('[data-kto]').forEach(b => b.onclick = () => { if (b.dataset.kto === 'nie') { window.zsKonto.wylacz(); re(); return } if (n.value.trim() && (szkic.name.trim() !== p.name || szkic.photo !== (p.photo || null)) && !zapisz()) return; window.zsKonto.wlacz(() => { szkic = null; if (n.isConnected || root.querySelector('#prn')) re() }) });
+      q('[data-p=back]').onclick = () => { szkic = null; nav.back() };
+      const u = q('[data-p=bez]'); if (u) u.onclick = () => { szkic.photo = null; re() };
+      q('.prz input').onchange = async e => {
+        const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+        const r = await window.zsApp.foto(f); if (!r || !szkic || !n.isConnected) return;
+        szkic.photo = r.url; re();
+      };
+    }
+  };
+})();
+
+/* „Zachowaj na koncie Google”: profil i wyniki solo w users/{uid} {trening: tekst JSON, profil: tekst JSON} (czyta i pisze tylko właściciel konta).
+   Zalogowany (np. przez mecz zdalny) ma zapis od razu, niezalogowany po stuknięciu przycisku. localStorage: „zs_konto” = uid, do którego należą dane
+   na tym telefonie; „zs_konto_nie” = uid, który wyłączył zapis. */
+(function () {
+  const KEY = 'zs_konto', ls = localStorage, Z = () => window.ZS || {}, uid = () => { try { return ls.getItem(KEY) } catch (e) { return null } };
+  let lacze = false, trwa = false, jeszcze = false, stan = '', czas = 0, tm = 0, czeka = null;
+  const user = () => Z().user, wlasciwy = () => !!(user() && uid() === user().uid);
+  const profil = () => window.zsProfil.get(), json = s => { try { return JSON.parse(s || 'null') } catch (e) { return null } };
+  const limit = p => Promise.race([p, new Promise((ok, no) => setTimeout(() => no(Error('czas')), 15000))]);
+  const status = t => { stan = t; const e = document.querySelector('#kst'); if (e) e.textContent = opis() };
+  const opis = () => !wlasciwy() ? '' : stan === 'zle' ? 'Brak połączenia. Dopiszę na konto, gdy wróci internet.' : stan === 'odmowa' ? 'Konto odrzuciło zapis. Wyniki są na razie tylko na tym telefonie.' : czas ? 'Zapisane na koncie ' + new Date(czas).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }) + '.' : 'Zapisuję…';
+  async function sync(pierwszy) {
+    if (!wlasciwy() || !Z().raw) return; if (trwa) { jeszcze = true; return }
+    trwa = true;
+    try {
+      do {
+        jeszcze = false; const { F, fs } = Z().raw, id = uid(), ref = F.doc(fs, 'users', id), s = await limit(F.getDocFromServer(ref)), x = s.exists() ? s.data() : {};
+        if (!wlasciwy() || uid() !== id) return;
+        const cp = json(x.profil), lp = profil(); window.zsTrening.scal(json(x.trening) || {});
+        if (cp && cp.name && (!lp || pierwszy || (cp.at || 0) > (lp.at || 0))) { ls.setItem('zs_profil', JSON.stringify(cp)); if (!lp || lp.at !== cp.at) document.dispatchEvent(new CustomEvent('zs-profil')) }
+        pierwszy = false; const o = { trening: JSON.stringify(window.zsTrening.dane()), profil: JSON.stringify(profil()) };
+        if (o.trening !== x.trening || o.profil !== x.profil) await limit(F.setDoc(ref, o, { merge: true }));
+        czas = Date.now(); status('ok');
+      } while (jeszcze);
+    } catch (e) { console.info('konto', e && (e.code || e.message)); status(e && e.code === 'permission-denied' ? 'odmowa' : 'zle') }
+    finally { trwa = false }
+  }
+  async function polacz(gotowe, sam) {
+    const u = user(), byl = uid(); if (!u) return;
+    try {
+      if (byl && byl !== u.uid) { /* inne konto niż dotąd: poprzednie dane idą na bok, żeby nie zmieszać dwóch osób */
+        ls.setItem('zs_kopia_' + byl, JSON.stringify({ trening: window.zsTrening.dane(), profil: profil() })); window.zsTrening.pusty(); ls.removeItem('zs_profil');
+      }
+      ls.setItem(KEY, u.uid); ls.removeItem('zs_konto_nie');
+    } catch (e) { window.zsMsg('Brak miejsca w pamięci telefonu, nie udało się włączyć zapisu.'); return }
+    czas = 0; stan = ''; lacze = true; gotowe(); document.dispatchEvent(new CustomEvent('zs-profil')); try { await sync(true) } finally { lacze = false } gotowe(); document.dispatchEvent(new CustomEvent('zs-konto'));
+    if (stan === 'ok') window.zsMsg(sam ? `Zapisane na koncie ${u.email || u.displayName || 'Google'}. Profil i wyniki z Treningu wrócą po ponownej instalacji.` : 'Gotowe. Profil i wyniki z Treningu są na Twoim koncie Google.');
+  }
+  const G = 'Ksywa, zdjęcie, rekordy i trofea z Treningu';
+  window.zsKonto = {
+    laczy: () => lacze,
+    zmiana(zaraz) { clearTimeout(tm); tm = setTimeout(sync, zaraz ? 300 : 4000) },
+    krotko: () => wlasciwy() ? 'Zapisany na koncie Google' : 'Tylko na tym telefonie',
+    karta() {
+      const u = user(), z = Z();
+      if (wlasciwy()) return `<div class="zst-card kto"><b>Zapis na koncie Google włączony</b><p class="mut">${esc(u.email || u.displayName || '')}</p><p class="mut">${G} zapisują się same. Po nowej instalacji albo na nowym telefonie wejdź tutaj i zaloguj się tym samym kontem, a wszystko wróci.</p><p class="mut" id="kst" role="status">${opis()}</p><button class="pru" data-kto="nie">Wyłącz zapis</button></div>`;
+      if (!window.ZS_FB) return '';
+      const wraca = uid(), inne = u && wraca, blok = !z.login || (!u && window.ZS_INAPP);
+      return `<div class="zst-card kto"><b>${wraca && !u ? 'Zaloguj się, żeby dalej zapisywać' : 'Nie strać wyników'}</b>
+        <p class="mut">Teraz wszystko jest tylko na tym telefonie. Jeśli skasujesz apkę albo zmienisz telefon, wyniki znikną.</p>
+        <p class="mut">Zachowaj je na swoim koncie Google. ${G} będą zapisywać się same i wrócą po ponownej instalacji. Zapisujesz raz, potem grasz jak zwykle.</p>
+        ${inne ? '<p class="mut">To inne konto niż poprzednio. Zobaczysz tu wyniki tego konta.</p>' : ''}
+        ${!u && window.ZS_INAPP ? '<p class="mut">Logowanie Google nie działa w tej przeglądarce. Otwórz apkę w Safari albo w Chrome.</p>' : ''}
+        <button class="zst-btn" data-kto="1"${blok ? ' disabled' : ''}>${z.login ? 'Zachowaj na koncie Google' : 'Łączenie…'}</button>
+        ${u ? `<p class="mut">Konto: ${esc(u.email || u.displayName || '')}</p>` : ''}
+        <p class="mut">Grałeś już wcześniej? Ten sam przycisk przywróci Twój profil. Nie musisz się logować, żeby grać. Apka nie widzi Twojego hasła, a mecze ze znajomymi zostają na telefonie.</p></div>`;
+    },
+    pasek: () => wlasciwy() ? '<p class="mut trrec">Rekordy zapisują się na Twoim koncie Google.</p>' : window.ZS_FB ? '<button class="zst-card kpa" data-prof="1"><span><b>Wyniki są tylko na tym telefonie</b><small>Zachowaj je na koncie Google, żeby nie zniknęły razem z apką.</small></span><em>Zachowaj</em></button>' : '',
+    wylacz() { try { ls.setItem('zs_konto_nie', uid()); ls.removeItem(KEY) } catch (e) {} window.zsMsg('Zapis wyłączony. To, co już jest na koncie, tam zostaje.') },
+    wlacz(gotowe) {
+      if (user()) { polacz(gotowe); return }
+      czeka = gotowe; Z().login().catch(e => { czeka = null; if (!/popup-closed|cancelled/.test(e && e.code || '')) window.zsMsg('Nie udało się zalogować: ' + (e.code || e.message)) });
+    }
+  };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  document.addEventListener('zs-auth', () => { if (!user()) return; if (czeka) { const g = czeka; czeka = null; polacz(g) } else if (!uid() && ls.getItem('zs_konto_nie') !== user().uid) polacz(() => document.dispatchEvent(new CustomEvent('zs-profil')), true); else if (!czas) sync() });
+  addEventListener('online', () => sync());
+  document.addEventListener('visibilitychange', () => { sync() });
 })();

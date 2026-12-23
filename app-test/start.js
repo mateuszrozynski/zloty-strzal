@@ -39,15 +39,20 @@
   /* ---------- ekran startowy ---------- */
   let view = 'home', zTr = null; try { zTr = sessionStorage.getItem('zs_tr'); sessionStorage.removeItem('zs_tr') } catch (e) {}
   if (zTr) view = 'trening';
+  let zProf = 'home', zNowy = false; if (!zTr && window.zsProfil.powitanie()) view = 'witaj';
+  const poWitaj = () => { try { ls.setItem('zs_witaj', '1') } catch (e) {} };
+  const prof = z => { zProf = z; view = 'profil'; window.zsProfil.reset(); draw(); root.scrollTop = 0 };
   let msg = '', made = null, mine = null, busy = false, del = null;
   const root = document.createElement('div'); root.id = 'zs-start';
   const Z = () => window.ZS || {};
   function draw() {
-    if (view === 'trening') { window.zsTrening.draw(root, { on: () => view === 'trening', home: () => { view = 'home'; draw() }, friends: () => go('_local') }); return }
+    if (view === 'witaj') { window.zsProfil.witaj(root, { inapp: inappHtml(), bind: inappBind, dalej: () => { poWitaj(); view = 'home'; draw(); root.scrollTop = 0 } }); return }
+    if (view === 'profil') { window.zsProfil.draw(root, { nowy: zNowy, back: () => { view = zProf; draw(); root.scrollTop = 0 } }); return }
+    if (view === 'trening') { window.zsTrening.draw(root, { on: () => view === 'trening', prof: () => prof('trening'), home: () => { view = 'home'; draw() }, friends: () => go('_local') }); return }
     const z = Z(), u = z.user;
     let h = '<div class="zst-in zst-anim">';
     if (view === 'home') {
-      h += '<div class="zst-brand">Złoty Strzał</div><h2>Graj w darta</h2>' +
+      h += '<div class="zst-brand">Złoty Strzał</div><h2>Graj w darta</h2>' + window.zsProfil.kafel() +
         tile('trening', IC.quick, 'Trening', 'Sam albo ze znajomymi. Nie liczy się do ligi.') +
         tile('remote', IC.remote, 'Mecz zdalny', 'Każdy przy swojej tarczy. Każdy wpisuje swoje rzuty, drugi widzi je na żywo.') +
         '<div class="zst-sec">Ligi</div>' +
@@ -103,6 +108,7 @@
       else if (k === 'remote') { view = 'remote'; msg = ''; draw(); loadMine() }
       else if (k.startsWith('open:')) go(k.slice(5));
     });
+    root.querySelectorAll('[data-prof]').forEach(b => b.onclick = () => prof('home'));
     inappBind(root);
     const bk = $('#zstback'); if (bk) bk.onclick = () => { view = 'home'; msg = ''; made = null; draw() };
     const lo = $('#zstlo'); if (lo) lo.onclick = e => { e.preventDefault(); z.logout && z.logout() };
@@ -176,6 +182,8 @@
     } catch (e) { msg = 'Nie udało się założyć meczu: ' + (e.code || e.message) }
     busy = false; draw();
   }
+  document.addEventListener('zs-konto', () => { if (view !== 'witaj') return; poWitaj(); if (window.zsProfil.get()) { view = 'home'; draw() } else { zNowy = true; prof('home') } root.scrollTop = 0 });
+  document.addEventListener('zs-profil', () => { if (view === 'profil') { if (!window.zsProfil.czysty() || document.activeElement.id === 'prn') return; window.zsProfil.reset() } if (view !== 'remote') draw() });
   document.addEventListener('zs-auth', () => { if (view === 'remote') { if (Z().user && mine === null) loadMine(); if (!Z().user) mine = null } draw() });
   const mount = () => { const bg = document.createElement('div'); bg.id = 'zst-tlo'; document.body.append(bg, root); document.body.style.overflow = 'hidden'; draw() };
   if (document.body) mount(); else addEventListener('DOMContentLoaded', mount);

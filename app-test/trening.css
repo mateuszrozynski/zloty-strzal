@@ -57,3 +57,20 @@ html.zs-local #kpadd .kps,html.zs-local #zsrole{display:none!important}
 html.zs-local nav,html.zs-local [data-endc=tow]{display:none!important}html.zs-local .kq{pointer-events:none}
 @media (max-height:600px){#zs-start .trp>b{font-size:14px}#zs-start .trr>b{font-size:34px}#zs-start .trr{gap:2px}}
 html.zs-local #v-gra{margin-top:12px}html.zs-local body.lockleg #v-gra{margin-top:0}html.zs-local .eng [data-endc=del]{grid-column:1/-1}
+
+/* profil właściciela telefonu */
+#zs-start .prk{flex:none;width:52px;height:52px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(180deg,#33467f,#1a2650);box-shadow:0 0 0 1.5px rgba(245,217,143,.7);color:#f5d98f}
+#zs-start .prk img{width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block}#zs-start .prk b{font:400 24px/1 Anton,Impact,sans-serif}#zs-start .prk svg{width:56%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+#zs-start .prw{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 18px;padding:4px 2px;border:0;background:none;color:#f4f2ec;font:inherit;text-align:left}#zs-start .prw>span:nth-child(2){flex:1;min-width:0}
+#zs-start .prw span>b{display:block;font:700 18px/1.25 Montserrat,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#zs-start .prw .prk b{font:400 24px/1 Anton,Impact,sans-serif}#zs-start .prw small{display:block;font-size:14px;color:#c3cbe2}#zs-start .prw em{flex:none;font:600 14px Montserrat,sans-serif;color:#f5d98f}
+#zs-start .trh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px}#zs-start .trh h2{margin:0}
+#zs-start .prm{display:flex;align-items:center;gap:10px;min-width:0;min-height:44px;padding:0;border:0;background:none;color:#f4f2ec;font:600 15px Montserrat,sans-serif}#zs-start .prm>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#zs-start .prm .prk{width:40px;height:40px}#zs-start .prm .prk b{font-size:19px}
+#zs-start .prf{display:flex;flex-direction:column;align-items:center}#zs-start .prz{display:flex;flex-direction:column;align-items:center;gap:12px;font:600 15px Montserrat,sans-serif;color:#f5d98f;cursor:pointer}#zs-start .prz input{position:absolute;width:1px;height:1px;min-height:0;padding:0;opacity:0}#zs-start .prz .prk{width:148px;height:148px}
+#zs-start .pru{min-height:44px;border:0;background:none;color:#c3cbe2;font:600 14px Montserrat,sans-serif}#zs-start .prf #prn{margin-top:14px;text-align:center}
+body>#zsfo{z-index:10002!important} /* okienko zdjęcia nad ekranem startowym */
+#zs-start .kto>b{font:700 17px/1.3 Montserrat,sans-serif}#zs-start .kto p{margin:8px 0 0}#zs-start .kto .zst-btn{margin:14px 0 4px}
+#zs-start .kpa{display:flex;align-items:center;gap:12px;width:100%;color:#f4f2ec;font:inherit;text-align:left}#zs-start .kpa span{flex:1}#zs-start .kpa b{display:block;font:700 16px/1.3 Montserrat,sans-serif}#zs-start .kpa small{display:block;margin-top:3px;font-size:14px;line-height:1.4;color:#c3cbe2}#zs-start .kpa em{flex:none;font:600 14px Montserrat,sans-serif;color:#f5d98f}
+/* ekran powitalny */
+#zs-start .wit{min-height:calc(100dvh - 60px - env(safe-area-inset-top) - env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:center}#zs-start .wit h2{font-size:34px;margin:4px 0 12px}
+#zs-start .wio{margin:0 0 22px;font-size:17px;line-height:1.5}#zs-start .wig{min-height:60px;margin-top:0;font-size:18px}#zs-start .wib{margin:12px 2px 0}#zs-start .wia{margin:10px 0;font:700 18px Montserrat,sans-serif;color:#f5d98f}
+#zs-start .wid{margin:4px 2px 22px;color:#c3cbe2;font-size:14px;line-height:1.45}#zs-start .wid summary{min-height:44px;display:flex;align-items:center;gap:8px;color:#f5d98f;font-weight:600;cursor:pointer;list-style:none}#zs-start .wid summary::-webkit-details-marker{display:none}#zs-start .wid summary::after{content:'›';font-size:20px;transform:rotate(90deg)}#zs-start .wid[open] summary::after{transform:rotate(-90deg)}#zs-start .wid p{margin:0 0 8px}
