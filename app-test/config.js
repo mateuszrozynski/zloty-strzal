@@ -33,3 +33,23 @@ window.ZS_FB = {
   window.ZS_OWNER = 'J1oa6ALJiSSvLtTSQxBtpASYSZ63';
   try { if (location.hostname === 'localhost' && ls.getItem('zs_emu')) window.ZS_EMU = true } catch (e) {}
 })();
+/* przejścia start ↔ liga ↔ mecz to przeładowanie strony (każda liga ma własną bazę), więc maskujemy je:
+   od pierwszej klatki leży to samo tło co w apce, a treść wyłania się, gdy strona jest gotowa;
+   przed wyjściem (zsLeave) tło zakrywa stary ekran, więc nie widać czarnego mignięcia. */
+(function () {
+  try {
+    document.documentElement.style.background = '#0e152c linear-gradient(172deg,#161d36 0%,#0e152c 38%,#1a2142 62%,#2c2a38 82%,#3a302c 100%) fixed';
+    var css = 'position:fixed;left:0;top:0;width:100vw;height:100lvh;z-index:2147483000;pointer-events:none;background:url(img/tlo2.webp) center/100% 100%,linear-gradient(172deg,#161d36 0%,#0e152c 38%,#1a2142 62%,#2c2a38 82%,#3a302c 100%);transition:opacity .26s ease';
+    var c = document.createElement('div'); c.id = 'zs-cur'; c.setAttribute('aria-hidden', 'true'); c.style.cssText = css;
+    document.documentElement.appendChild(c);
+    var done = false;
+    var off = function () { if (done) return; done = true; requestAnimationFrame(function () { requestAnimationFrame(function () { c.style.opacity = '0'; setTimeout(function () { c.remove() }, 320) }) }) };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', off); else off();
+    setTimeout(off, 2500);
+    window.zsLeave = function (f) {
+      var d = document.createElement('div'); d.style.cssText = css + ';opacity:0;transition:opacity .14s ease';
+      document.documentElement.appendChild(d); d.getBoundingClientRect(); d.style.opacity = '1';
+      setTimeout(f, 150);
+    };
+  } catch (e) { window.zsLeave = function (f) { f() } }
+})();

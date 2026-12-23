@@ -3,7 +3,7 @@
 (function () {
   const ls = window.localStorage;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-  const go = lid => { try { if (window.ZS_LOCAL && lid === '_start') sessionStorage.setItem('zs_tr', '1') } catch (e) {} /* z meczu ze znajomymi wracamy do Treningu */ try { ls.setItem('zs_league', lid) } catch (e) {} location.replace(location.pathname) };
+  const go = lid => { try { if (window.ZS_LOCAL && lid === '_start') sessionStorage.setItem('zs_tr', '1') } catch (e) {} /* z meczu ze znajomymi wracamy do Treningu */ try { ls.setItem('zs_league', lid) } catch (e) {} (window.zsLeave || (f => f()))(() => location.replace(location.pathname)) };
   const slug = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24) || 'mecz';
   const shortCode = (lid, code) => /^z-[a-z0-9]{4}$/.test(lid) && /^[a-z0-9]{4}$/.test(code || '') ? (lid.slice(2) + '-' + code).toUpperCase() : '';
   const rnd = n => { const a = 'abcdefghjkmnpqrstuvwxyz23456789'; let s = ''; const r = crypto.getRandomValues(new Uint32Array(n)); for (const x of r) s += a[x % a.length]; return s };
