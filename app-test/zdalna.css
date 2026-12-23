@@ -19,3 +19,12 @@ body.zr-lockend #v-gra #lsave,body.zr-lockend #v-gra #lxtra,body.zr-lockend #v-g
 @keyframes zrDots{0%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
 @keyframes zrIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
 body.zr-lockstart #v-gra #tstart,body.zr-lockstart #v-gra #lstart{pointer-events:none!important;opacity:.22!important;filter:grayscale(.5)}
+
+/* 23.12 szkło jak w lidze (zs-app-v25) */
+#zr-bar,#zr-wait:not(.zr-kb){background:linear-gradient(160deg,rgba(255,255,255,.135),rgba(255,255,255,.055));box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.075);border:0;border-radius:22px;padding:14px 16px;color:#f4f2ec;font:600 15px/1.4 Montserrat,sans-serif}
+#zr-bar{margin:8px 14px 0}#zr-bar button{min-height:46px;padding:0 18px;border-radius:18px;background:linear-gradient(160deg,#f3dc98,#c9a04a);color:#1a1405;font:700 15px Montserrat,sans-serif}#zr-bar button.zr-sec{background:rgba(255,255,255,.1);border:0;color:#f4f2ec}
+#zr-wait .zr-card{border:0;border-radius:26px;background:#28345c;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.09),0 14px 34px rgba(0,0,0,.45);padding:20px 30px}#zr-wait .zr-card small{color:#c3cbe2;font:600 13px Montserrat,sans-serif;letter-spacing:0;text-transform:none}#zr-wait .zr-card b{font:700 25px/1.2 Montserrat,sans-serif;color:#f5d98f}
+
+/* druga osoba po legu: przyciski zapisu chowamy, żeby nie zasłaniały wykresu; kolejności nie losuje się w trakcie lega */
+body.zr-lockend #v-gra :is(#lsave,#lxtra,#undo,#lend){display:none!important}
+body.zr-inleg #v-gra .shb{display:none!important}

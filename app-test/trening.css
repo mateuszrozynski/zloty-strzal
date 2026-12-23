@@ -1,0 +1,59 @@
+/* Trening: wybór trybu, ekrany trybów i wynik (szkło, granat + złoto). Wszystko w #zs-start. */
+#zs-start .trs{margin-top:0}
+#zs-start .trz{display:block;margin-top:5px;font:600 14px/1.3 Montserrat,sans-serif;color:#f5d98f}
+#zs-start button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#zs-start.trgra{overflow:hidden;overscroll-behavior:none;padding:calc(8px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom));user-select:none;-webkit-user-select:none}
+#zs-start .trg{height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:clamp(6px,1.2vh,11px)}
+#zs-start .trg>*{flex:none}
+#zs-start .trp{display:flex;align-items:center;gap:8px}#zs-start .trp>b{flex:1;min-width:0;font:700 16px/1.2 Montserrat,sans-serif}
+#zs-start .trb{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;height:44px;padding:0 12px;border:0;border-radius:15px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);color:#f4f2ec;font:600 14px Montserrat,sans-serif}
+#zs-start .trb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#zs-start .trb:disabled{opacity:.35}#zs-start .trn{min-width:98px}
+#zs-start .trc{text-align:center;line-height:1}#zs-start .trc small{display:block;font:600 14px/1.2 Montserrat,sans-serif;color:#c3cbe2}#zs-start .trc b{font:400 clamp(64px,12vh,112px)/1.08 Anton,Impact,sans-serif;color:#f5d98f}
+#zs-start .trtw{flex:1 1 0;min-height:0;display:grid;place-items:center}#zs-start .trt{width:100%;height:100%;min-height:0}
+.trt .p{fill:#1d2850;stroke:#0d142b;stroke-width:1}.trt .p.b{fill:#141d3e}.trt .r{fill:#3a4778;stroke:#0d142b;stroke-width:1}.trt .r.b{fill:#2d3966}.trt .p.on,.trt .r.on{fill:#ecc874}
+.trt text{font:600 12.5px Montserrat,sans-serif;fill:#97a3c8;text-anchor:middle}.trt text.on{fill:#f5d98f;font-weight:800;font-size:15px}
+#zs-start .trk{display:flex;gap:3px}#zs-start .trk i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.14)}#zs-start .trk .ok{background:#ecc874}#zs-start .trk .te{background:rgba(255,255,255,.55)}
+#zs-start .trst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#zs-start .trst>div{padding:8px 6px;border-radius:18px;background:var(--gl);box-shadow:var(--ri);text-align:center}#zs-start .trst small{display:block;font:600 13px/1.25 Montserrat,sans-serif;color:#c3cbe2}
+#zs-start .trst b{font:400 25px/1.25 Anton,Impact,sans-serif}#zs-start .trst u{text-decoration:none;font-size:16px;color:#c3cbe2}
+#zs-start .trl{display:flex;align-items:center;gap:9px}#zs-start .trl span{width:76px;font:600 15px Montserrat,sans-serif}#zs-start .trl i{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.28)}#zs-start .trl i.ok{background:#ecc874;box-shadow:none}#zs-start .trl i.no{background:rgba(255,255,255,.3);box-shadow:none}#zs-start .trl .trb{margin-left:auto}
+#zs-start .trd{display:grid;grid-template-columns:1fr 1fr;gap:10px}#zs-start .trd button{height:clamp(76px,12vh,104px);border:0;border-radius:24px;background:#28345c;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);color:#f4f2ec;font:700 20px Montserrat,sans-serif}#zs-start .trd .ok{background:linear-gradient(160deg,#f3dc98,#c9a04a);color:#1a1405}
+#zs-start .trd button:active,#zs-start .trkp button:active{filter:brightness(1.25)}
+/* leg 301/501 */
+#zs-start .trr{flex:1 1 0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(4px,1vh,10px)}
+#zs-start .trr>b{font:400 clamp(72px,17vh,150px)/1.05 Anton,Impact,sans-serif;color:#f5d98f}
+#zs-start .tr3{display:flex;gap:8px}#zs-start .tr3 span{width:74px;height:46px;display:grid;place-items:center;border-radius:14px;background:rgba(255,255,255,.09);font:700 19px Montserrat,sans-serif}#zs-start .tr3 .on{background:linear-gradient(160deg,#f3dc98,#c9a04a);color:#1a1405}#zs-start .tr3 .k2{background:#3d63b5;color:#fff}#zs-start .tr3 .k3{background:#6b4fa8;color:#fff}#zs-start .tr3 .k0{background:#4a5268;color:#fff}
+#zs-start .trco{display:flex;align-items:center;gap:7px;height:32px}#zs-start .trco small{color:#c3cbe2;font:600 14px Montserrat,sans-serif}#zs-start .trco i{font:700 16px Montserrat,sans-serif;padding:4px 10px;border-radius:10px;background:rgba(245,217,143,.15);color:#f5d98f}
+#zs-start .trla{height:20px;font:500 14px/20px Montserrat,sans-serif;color:#c3cbe2}#zs-start .trla b{color:#f5d98f}#zs-start .trla.bu b{color:#e0a0a6}
+#zs-start .trkp,#zs-start .trkp>div{display:grid;gap:6px}#zs-start .trkp .m{grid-template-columns:repeat(3,1fr)}#zs-start .trkp .n{grid-template-columns:repeat(5,1fr)}
+#zs-start .trkp button{height:clamp(38px,5.8vh,52px);border:0;border-radius:14px;background:rgba(35,48,92,.92);color:#f4f2ec;font:400 20px Anton,Impact,sans-serif}#zs-start .trkp .m button{font:700 15px Montserrat,sans-serif}#zs-start .trkp [data-m="2"]{box-shadow:inset 0 0 0 1px #4f77cc}#zs-start .trkp [data-m="3"]{box-shadow:inset 0 0 0 1px #8063c2}
+#zs-start .trkp [data-m][aria-pressed=true]{background:linear-gradient(180deg,#f5d98f,#cfa246);color:#1c1505}#zs-start .trkp [data-m="2"][aria-pressed=true]{background:#3d63b5;color:#fff}#zs-start .trkp [data-m="3"][aria-pressed=true]{background:#6b4fa8;color:#fff}#zs-start .trkp button:disabled{opacity:.4}
+/* ustawienia i wynik */
+#zs-start .trseg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}#zs-start .trseg button{height:58px;border:0;border-radius:18px;background:rgba(255,255,255,.08);color:#f4f2ec;font:700 17px Montserrat,sans-serif}#zs-start .trseg [aria-pressed=true]{background:linear-gradient(160deg,#f3dc98,#c9a04a);color:#1a1405}
+#zs-start .trrec{margin:4px 4px 6px}
+#zs-start .trw{text-align:center;margin:4px 0 14px}#zs-start .trw small{display:block;font:600 15px Montserrat,sans-serif;color:#c3cbe2}#zs-start .trw>b{font:400 116px/1.1 Anton,Impact,sans-serif;color:#f5d98f}#zs-start .trw>span{margin-left:10px;font:700 20px Montserrat,sans-serif}#zs-start .trw p{margin:2px 0 0;font:600 16px/1.35 Montserrat,sans-serif}
+#zs-start .trsi{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}#zs-start .trsi span{display:flex;align-items:baseline;justify-content:space-between;padding:7px 9px;border-radius:12px;background:rgba(255,255,255,.07)}#zs-start .trsi small{font:600 13px Montserrat,sans-serif;color:#c3cbe2}#zs-start .trsi b{font:400 20px/1.2 Anton,Impact,sans-serif}#zs-start .trsi .mx{background:rgba(245,217,143,.2)}#zs-start .trsi .mx b{color:#f5d98f}#zs-start .trsi span:last-child:nth-child(21){grid-column:span 2}
+#zs-start .tre .trst{margin-bottom:12px}
+/* mecz ze znajomymi: jedna lista zawodników */
+html.zs-local #kpadd .kps,html.zs-local #zsrole{display:none!important}
+#v-gra .kgrid>.mut{grid-column:1/-1}
+#zs-start .tre .trrec{text-align:center;margin:10px 0 4px}
+/* małe telefony */
+@media (max-height:720px){#zs-start .trr>b{font-size:clamp(48px,11vh,76px)}#zs-start .trla{display:none}#zs-start .trx .trst>div{padding:3px 6px;border-radius:12px}#zs-start .trx .trst b{font-size:19px}#zs-start .tr3 span{height:34px}#zs-start .trco{height:26px}}
+@media (max-height:600px){#zs-start .trr>b{font-size:42px}#zs-start .tr3 span{height:26px;font-size:15px}#zs-start .trkp button{height:32px}#zs-start .trkp,#zs-start .trkp>div{gap:4px}#zs-start .trr{gap:3px}#zs-start .trx .trst small{font-size:12px}}
+/* zakładki Treningu, wyniki, trofea */
+#zs-start .trtab{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:5px;margin:0 0 16px;border-radius:26px;background:var(--gl);box-shadow:var(--ri)}
+#zs-start .trtab button{height:46px;border:0;border-radius:21px;background:none;color:#d3d8e8;font:600 16px Montserrat,sans-serif}#zs-start .trtab [aria-selected=true]{background:linear-gradient(180deg,#f5d98f,#cfa246);color:#1c1505;font-weight:700}
+#zs-start .trkw>b{font:700 17px/1.2 Montserrat,sans-serif}#zs-start .trkw .trst{margin-top:10px}#zs-start .trkw .trst>div{background:rgba(255,255,255,.07);box-shadow:none}#zs-start .trkw p{margin:10px 2px 0;font-variant-numeric:tabular-nums}
+#zs-start .trtr{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;color:#c3cbe2}#zs-start .trtr b{color:#f5d98f}
+#zs-start .trme small{color:#c3cbe2;font-size:13px}#zs-start .trme p{display:flex;flex-wrap:wrap;gap:4px 18px;margin:4px 0 0;font-weight:600}#zs-start .trme b{font:400 20px/1.2 Anton,Impact,sans-serif;margin-left:3px}#zs-start .trme .w b{color:#f5d98f}
+#zs-start .trtg{display:grid;grid-template-columns:1fr 1fr;gap:12px}#zs-start .trtg>div{display:flex;flex-direction:column;align-items:center;text-align:center;padding:16px 12px 14px;border-radius:26px;background:var(--gl);box-shadow:var(--ri)}
+#zs-start .trtg .tfa{width:104px}#zs-start .trtg b{margin-top:10px;font:400 19px/1.15 Anton,Impact,sans-serif;letter-spacing:.02em;text-transform:uppercase}#zs-start .trtg small{margin-top:5px;font-size:13.5px;line-height:1.35;color:#c3cbe2}#zs-start .trtg em{margin-top:auto;padding-top:8px;font:600 13px Montserrat,sans-serif;color:#f5d98f}
+#zs-start .trtg .tl b{color:#a9c1ff}#zs-start .trtg .tg b{color:#ecc874}#zs-start .trtg .ts b{color:#d5dbea}
+#zs-start .trwz{display:flex;align-items:center;gap:14px;padding:10px 16px}#zs-start .trwz .tfa{width:64px;flex:none}
+.trnt{position:fixed;z-index:3;left:12px;right:12px;top:calc(6px + env(safe-area-inset-top));max-width:496px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:8px 14px;border-radius:22px;background:#28345c;box-shadow:inset 0 0 0 1px rgba(245,217,143,.5),0 12px 30px rgba(0,0,0,.5);pointer-events:none}.trnt .tfa{width:52px;flex:none}
+#zs-start :is(.trnt,.trwz) small{display:block;color:#c3cbe2;font:600 13px Montserrat,sans-serif}#zs-start :is(.trnt,.trwz) b{font:400 20px/1.2 Anton,Impact,sans-serif;color:#f5d98f;text-transform:uppercase}
+/* mecz ze znajomymi: bez zakładek ligi i bez zapisu „towarzyski” */
+html.zs-local nav,html.zs-local [data-endc=tow]{display:none!important}html.zs-local .kq{pointer-events:none}
+@media (max-height:600px){#zs-start .trp>b{font-size:14px}#zs-start .trr>b{font-size:34px}#zs-start .trr{gap:2px}}
+html.zs-local #v-gra{margin-top:12px}html.zs-local body.lockleg #v-gra{margin-top:0}html.zs-local .eng [data-endc=del]{grid-column:1/-1}
