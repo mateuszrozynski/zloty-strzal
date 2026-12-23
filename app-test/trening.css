@@ -73,7 +73,12 @@ body>#zsfo{z-index:10002!important} /* okienko zdjęcia nad ekranem startowym */
 /* ekran powitalny */
 #zs-start .wit{min-height:calc(100dvh - 60px - env(safe-area-inset-top) - env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:center}#zs-start .wit h2{font-size:34px;margin:4px 0 12px}
 #zs-start .wio{margin:0 0 22px;font-size:17px;line-height:1.5}#zs-start .wig{min-height:60px;margin-top:0;font-size:18px}#zs-start .wib{margin:12px 2px 0}#zs-start .wia{margin:10px 0;font:700 18px Montserrat,sans-serif;color:#f5d98f}
-#zs-start .wid{margin:4px 2px 22px;color:#c3cbe2;font-size:14px;line-height:1.45}#zs-start .wid summary{min-height:44px;display:flex;align-items:center;gap:8px;color:#f5d98f;font-weight:600;cursor:pointer;list-style:none}#zs-start .wid summary::-webkit-details-marker{display:none}#zs-start .wid summary::after{content:'›';font-size:20px;transform:rotate(90deg)}#zs-start .wid[open] summary::after{transform:rotate(-90deg)}#zs-start .wid p{margin:0 0 8px}
+#zs-start .wit .sec{margin-top:26px}#zs-start .wib b{color:#f4f2ec}
+#zs-start .pom{display:block;margin:10px auto 0;padding:0 16px;color:#f5d98f}
+/* „Jak to działa?” */
+#zs-start .pmc{padding:0 18px;margin-bottom:10px;border-radius:22px}#zs-start .pmc summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;font:700 16.5px/1.3 Montserrat,sans-serif;cursor:pointer;list-style:none}#zs-start .pmc summary::-webkit-details-marker{display:none}
+#zs-start .pmc summary::after{content:'';flex:none;width:9px;height:9px;margin-right:4px;border:solid #f5d98f;border-width:0 2px 2px 0;transform:rotate(45deg)}#zs-start .pmc[open] summary::after{transform:translateY(4px) rotate(225deg)}
+#zs-start .pmc>:last-child{margin-bottom:20px!important}#zs-start .pmc :is(p,ol){margin:0 0 12px;color:#d3d8e8;font-size:15px;line-height:1.5}#zs-start .pmc ol{padding-left:22px}#zs-start .pmc li{margin-bottom:5px}#zs-start .pmc p b{color:#f4f2ec}
 /* gracz ligi w profilu */
 #zs-start .lgh{display:flex;align-items:center;gap:16px;margin-bottom:14px}#zs-start .lgh .prk{width:92px;height:92px}#zs-start .lgh h2{margin:0}#zs-start .lgh small{color:#c3cbe2;font-size:14px}#zs-start .lgk .trst{margin-bottom:8px}#zs-start .lgk .trst>div{background:rgba(255,255,255,.07);box-shadow:none}
 #zs-start .lgo{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#zs-start .lgo button{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;padding:10px 2px;border:0;border-radius:18px;background:rgba(255,255,255,.07);color:#f4f2ec;font:600 13.5px/1.2 Montserrat,sans-serif}#zs-start .lgo button>b{font-weight:600}

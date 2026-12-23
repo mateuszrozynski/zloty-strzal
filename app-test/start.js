@@ -41,13 +41,14 @@
   if (zTr) view = 'trening';
   let zProf = 'home', zNowy = false; if (!zTr && window.zsProfil.powitanie()) view = 'witaj';
   const poWitaj = () => { try { ls.setItem('zs_witaj', '1') } catch (e) {} };
-  let pNav = null, lNav = null; const prof = z => { pNav = null; zProf = z; view = 'profil'; window.zsProfil.reset(); draw(); root.scrollTop = 0 };
+  let pNav = null, lNav = null, zPom = 'home'; const pomoc = z => { zPom = z; view = 'pomoc'; draw(); root.scrollTop = 0 }; const prof = z => { pNav = null; zProf = z; view = 'profil'; window.zsProfil.reset(); draw(); root.scrollTop = 0 };
   let msg = '', made = null, mine = null, busy = false, del = null;
   const root = document.createElement('div'); root.id = 'zs-start';
   const Z = () => window.ZS || {};
   function draw() {
+    if (view === 'pomoc') { if (!root.querySelector('.pmc')) window.zsPomoc.draw(root, { back: () => { view = zPom; draw(); root.scrollTop = 0 } }); return }
     if (view === 'liga') { window.zsLiga.polacz(root, lNav = lNav || { odswiez: () => { if (view === 'liga') draw() }, dalej: () => prof(zProf), gotowe: () => { view = 'home'; draw(); root.scrollTop = 0 } }); return }
-    if (view === 'witaj') { window.zsProfil.witaj(root, { inapp: inappHtml(), bind: inappBind, dalej: () => { poWitaj(); view = 'home'; draw(); root.scrollTop = 0 } }); return }
+    if (view === 'witaj') { window.zsProfil.witaj(root, { pomoc: () => pomoc('witaj'), inapp: inappHtml(), bind: inappBind, dalej: () => { poWitaj(); view = 'home'; draw(); root.scrollTop = 0 } }); return }
     if (view === 'profil') { window.zsProfil.draw(root, pNav = pNav || { nowy: zNowy, liga: l => l === 'zloty-strzal' ? go(l) : (view = 'liga', lNav = null, draw(), root.scrollTop = 0), back: () => { view = zProf; draw(); root.scrollTop = 0 } }); return }
     if (view === 'trening') { window.zsTrening.draw(root, { on: () => view === 'trening', prof: () => prof('trening'), home: () => { view = 'home'; draw() }, friends: () => go('_local') }); return }
     const z = Z(), u = z.user;
@@ -57,7 +58,7 @@
         tile('trening', IC.quick, 'Trening', 'Sam albo ze znajomymi. Nie liczy się do ligi.') +
         tile('remote', IC.remote, 'Mecz zdalny', 'Każdy przy swojej tarczy. Każdy wpisuje swoje rzuty, drugi widzi je na żywo.') +
         '<div class="zst-sec">Ligi</div>' +
-        tile('zs', IC.zs, 'Złoty Strzał', 'Nasza liga: tabela, turnieje, karty zawodników.');
+        tile('zs', IC.zs, 'Złoty Strzał', 'Nasza liga: tabela, turnieje, karty zawodników.') + window.zsPomoc.link();
       if (u) h += '<p class="mut">Zalogowany: ' + esc(u.displayName || u.email) + ' · <a href="#" id="zstlo" style="color:#e2c26a">Wyloguj</a></p>';
     } else if (view === 'remote') {
       h += '<button class="zst-back" id="zstback">← Wróć</button><h2>Mecz zdalny</h2>';
@@ -110,6 +111,7 @@
       else if (k.startsWith('open:')) go(k.slice(5));
     });
     root.querySelectorAll('[data-prof]').forEach(b => b.onclick = () => prof('home'));
+    root.querySelectorAll('[data-pom]').forEach(b => b.onclick = () => pomoc('home'));
     inappBind(root);
     const bk = $('#zstback'); if (bk) bk.onclick = () => { view = 'home'; msg = ''; made = null; draw() };
     const lo = $('#zstlo'); if (lo) lo.onclick = e => { e.preventDefault(); window.zsKonto.wyloguj() };

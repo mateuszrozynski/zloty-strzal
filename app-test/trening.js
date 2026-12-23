@@ -268,10 +268,9 @@
       root.innerHTML = `<div class="zst-in wit"><div class="zst-brand">Złoty Strzał</div><h2>Graj w darta</h2>
         <p class="wio">Zaloguj się raz i masz spokój. Zagrasz na odległość, a ksywa, zdjęcie, rekordy i trofea z Treningu wrócą po zmianie telefonu albo ponownej instalacji.</p>
         ${dalej}<p class="mut wib">Hasło wpisujesz na stronie Google, apka go nie widzi. Dostaje tylko imię i nazwisko, e-mail i zdjęcie profilowe z konta. Nie ma dostępu do poczty, kontaktów ani galerii.</p>
-        <details class="wid"><summary>Co dokładnie się zapisuje?</summary><p>Ksywa, zdjęcie, które sam dodasz, oraz wyniki i trofea z Treningu. Inni gracze ich nie widzą, dostęp ma tylko Twoje konto i administrator bazy.</p><p>W meczu zdalnym przeciwnik widzi Twoje imię w meczu i rzuty. Zapis z Treningu wyłączysz w swoim profilu.</p></details>
-        ${laczy ? '' : '<button class="zst-btn sec" data-w="bez">Graj bez logowania</button><p class="mut wib">Wyniki zostaną wtedy tylko na tym telefonie. Zalogować możesz się później w swoim profilu.</p>'}</div>`;
+        ${laczy ? '' : '<button class="zst-btn sec" data-w="bez">Graj bez logowania</button><p class="mut wib">Bez logowania rekordy i trofea z Treningu są <b>tylko na tym telefonie</b>. Znikną, gdy usuniesz apkę albo zmienisz telefon. Zalogować możesz się też później.</p>'}<button class="pru pom" data-pom="1">Jak to działa?</button></div>`;
       const g = root.querySelector('[data-w=google]'), b = root.querySelector('[data-w=bez]');
-      if (g) g.onclick = () => window.zsKonto.wlacz(Object.assign(() => {}, { cicho: 1 })); if (b) b.onclick = nav.dalej; nav.bind(root);
+      if (g) g.onclick = () => window.zsKonto.wlacz(Object.assign(() => {}, { cicho: 1 })); if (b) b.onclick = nav.dalej; root.querySelector('[data-pom]').onclick = nav.pomoc; nav.bind(root);
     },
     czysty() { const p = get() || {}; return !szkic || (szkic.name.trim() === (p.name || '') && szkic.photo === (p.photo || null)) },
     draw(root, nav) {
@@ -502,4 +501,25 @@
   window.zsLiga = { sprawdz, karta, zacheta, polacz, mozna: () => !!user() && !wlasc() && !(get() || {}).gracz };
   /* w lidze: „Moja karta i statystyki” otwiera od razu profil gracza, gdy dane się wczytają */
   if (window.ZS_START) { try { sessionStorage.removeItem('zs_moj') } catch (e) {} } else { let n = null; try { n = sessionStorage.getItem('zs_moj') } catch (e) {} /* kasowane dopiero po otwarciu: prowadzącemu apka przeładowuje się raz po rozpoznaniu */ if (n && window.ZS_LEAGUE === 'zloty-strzal') { let i = 0; const t = setInterval(() => { const a = window.zsApp; i++; if (a && a.players.length && a.legs.length && a.tours.length && (Z().isAdmin !== undefined || i > 40)) { clearInterval(t); setTimeout(() => { sessionStorage.removeItem('zs_moj'); a.karta(n) }, 60) } else if (i > 150) clearInterval(t) }, 100) } }
+})();
+
+/* „Jak to działa?”: krótka instrukcja w zwijanych punktach, z ekranu powitalnego i startowego */
+(function () {
+  const P = [
+    ['Co to za apka?', '<p>Licznik do darta. Wpisujesz rzuty, a apka liczy punkty, podpowiada zejścia i czyta wyniki na głos.</p><p>Możesz ćwiczyć sam, grać ze znajomymi przy jednej tarczy albo na odległość.</p>'],
+    ['Trening', '<p><b>Od 1 do 20</b>: trafiasz po kolei każdą liczbę.</p><p><b>Kończenie doublem</b>: podwójne od 1 do 20, na koniec bull.</p><p><b>301 / 501</b>: zwykły leg w pojedynkę.</p><p>Zbierasz rekordy i trofea. Im mniej lotek, tym lepiej.</p><p><b>Mecz na jednym telefonie</b>: dodajesz graczy i podajecie sobie telefon. Nic z Treningu nie liczy się do ligi.</p>'],
+    ['Mecz zdalny', '<p>Każdy gra przy swojej tarczy i wpisuje tylko swoje rzuty. Drugi widzi je na żywo.</p><ol><li>Organizator zakłada mecz i wysyła Ci kod albo link.</li><li>Logujesz się przez Google.</li><li>Wchodzisz w „Mecz zdalny”, wpisujesz kod i stukasz swoje imię.</li></ol><p>Gra rusza, gdy dołączą wszyscy.</p>'],
+    ['Złoty Strzał', '<p>Liga ośmiu znajomych. Tabelę, karty zawodników i trofea może oglądać każdy. Wyniki wpisuje tylko prowadzący.</p><p>Grasz w lidze? Zaloguj się, stuknij siebie na liście i wpisz kod ligi. W profilu zobaczysz swoje zdjęcie, OVR i miejsce.</p>'],
+    ['Jak dodać apkę do telefonu?', '<p><b>iPhone</b>: otwórz tę stronę w Safari, stuknij Udostępnij, a potem „Do ekranu głównego” i „Dodaj”.</p><p><b>Android</b>: otwórz ją w Chrome, stuknij ⋮ i „Dodaj do ekranu głównego”.</p><p>Link z Messengera otwórz najpierw w Safari albo w Chrome. Logowanie w Messengerze nie działa.</p>'],
+    ['Gdzie są moje wyniki?', '<p><b>Z logowaniem</b>: ksywa, zdjęcie, rekordy i trofea z Treningu są na Twoim koncie. Wrócą po ponownej instalacji i na nowym telefonie.</p><p><b>Bez logowania</b>: są tylko na tym telefonie i znikną razem z apką.</p><p>Mecze ze znajomymi na jednym telefonie zawsze zostają tylko na nim.</p>'],
+    ['Czy logowanie jest bezpieczne?', '<p>Hasło wpisujesz na stronie Google, apka go nie widzi. Dostaje imię i nazwisko, e-mail i zdjęcie profilowe z konta. Nie ma dostępu do poczty, kontaktów ani galerii.</p><p>Inni gracze nie widzą Twojego Treningu. Dostęp ma Twoje konto i administrator bazy. W meczu zdalnym przeciwnik widzi Twoje imię w meczu i rzuty.</p><p>Na cudzym telefonie wyloguj się po grze. Twoje dane znikną z niego, a zostaną na koncie.</p>']
+  ];
+  window.zsPomoc = {
+    link: () => '<button class="pru pom" data-pom="1">Jak to działa?</button>',
+    draw(root, nav) {
+      root.classList.remove('trgra');
+      root.innerHTML = `<div class="zst-in"><button class="zst-back">← Wróć</button><h2>Jak to działa?</h2>${P.map(([t, h]) => `<details class="zst-card pmc"><summary>${t}</summary>${h}</details>`).join('')}</div>`;
+      root.querySelector('.zst-back').onclick = nav.back;
+    }
+  };
 })();
