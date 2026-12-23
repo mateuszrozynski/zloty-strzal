@@ -40,7 +40,7 @@ html.zr-remote .zs-role{display:none!important}
 /* 23.12 szkło jak w lidze (zs-app-v25) */
 #zs-start{--gl:linear-gradient(160deg,rgba(255,255,255,.135),rgba(255,255,255,.055));--ri:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.075)}
 /* iPhone: tło NIE może być w środku #zs-start z ujemnym z-index, bo zasłania treść (23.12). Osobny element pod spodem, treść we własnej warstwie. */
-#zs-bg{position:fixed;inset:0;height:100lvh;z-index:9999;pointer-events:none;background:#0d142b url(img/tlo2.webp) center/100% 100%}#zs-start{background:none!important}#zs-start>:is(.zst-in,.trg){position:relative;z-index:1;-webkit-transform:translateZ(0);transform:translateZ(0)}
+#zst-tlo{position:fixed;inset:0;height:100lvh;z-index:9999;pointer-events:none;background:#0d142b url(img/tlo2.webp) center/100% 100%}#zs-start{background:none!important}#zs-start>:is(.zst-in,.trg){position:relative;z-index:1;-webkit-transform:translateZ(0);transform:translateZ(0)}
 #zs-start .zst-brand{font:400 17px/1.2 Anton,Impact,sans-serif;color:#f5d98f;opacity:1}#zs-start h2{font:700 27px/1.2 Montserrat,sans-serif;color:#f4f2ec}
 #zs-start .zst-tile,#zs-start .zst-card{background:var(--gl);box-shadow:var(--ri);border:0;border-radius:26px;padding:18px}#zs-start .zst-tile{min-height:92px}
 #zs-start .zst-ic{flex-basis:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.09);color:#f5d98f}#zs-start .zst-ic svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}

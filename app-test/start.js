@@ -177,6 +177,6 @@
     busy = false; draw();
   }
   document.addEventListener('zs-auth', () => { if (view === 'remote') { if (Z().user && mine === null) loadMine(); if (!Z().user) mine = null } draw() });
-  const mount = () => { const bg = document.createElement('div'); bg.id = 'zs-bg'; document.body.append(bg, root); document.body.style.overflow = 'hidden'; draw() };
+  const mount = () => { const bg = document.createElement('div'); bg.id = 'zst-tlo'; document.body.append(bg, root); document.body.style.overflow = 'hidden'; draw() };
   if (document.body) mount(); else addEventListener('DOMContentLoaded', mount);
 })();
