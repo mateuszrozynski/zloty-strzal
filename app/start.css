@@ -1,6 +1,6 @@
 /* Ekran startowy: Szybki mecz / Mecz zdalny / Ligi (granat + złoto) */
-#zs-start{position:fixed;inset:0;z-index:10000;overflow:auto;background:radial-gradient(120% 80% at 50% 0%,#1b2b57 0%,#0f1a33 60%,#0b1430 100%);color:#eef1f8;
-  padding:calc(18px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));font:16px/1.45 system-ui,-apple-system,sans-serif;-webkit-overflow-scrolling:touch}
+#zs-start{position:fixed;inset:0;z-index:10000;overflow:auto;background:#0d142b url(img/tlo2.webp) center/100% 100% no-repeat fixed;color:#f4f2ec;
+  padding:calc(18px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));font:500 16px/1.45 Montserrat,system-ui,sans-serif;-webkit-overflow-scrolling:touch}
 #zs-start .zst-in{max-width:520px;margin:0 auto}
 #zs-start .zst-brand{font-family:Oswald,system-ui,sans-serif;font-weight:700;letter-spacing:.08em;color:#e2c26a;font-size:14px;text-transform:uppercase;opacity:.9}
 #zs-start h2{margin:2px 0 18px;font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.01em}
@@ -36,3 +36,20 @@
 html.zr-remote .zs-role{display:none!important}
 
 #zs-start .zst-code{margin:10px 0 4px;font-size:15px}#zs-start .zst-code b{display:block;font-size:30px;letter-spacing:.12em;color:#e2c26a;font-variant-numeric:tabular-nums;user-select:all;-webkit-user-select:all;margin-top:4px}
+
+/* 23.12 szkło jak w lidze (zs-app-v25) */
+#zs-start{--gl:linear-gradient(160deg,rgba(255,255,255,.135),rgba(255,255,255,.055));--ri:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.075)}
+#zs-start::before{content:'';position:fixed;inset:0;height:100lvh;z-index:-1;background:#0d142b url(img/tlo2.webp) center/100% 100%}#zs-start{background:none!important}
+#zs-start .zst-brand{font:400 17px/1.2 Anton,Impact,sans-serif;color:#f5d98f;opacity:1}#zs-start h2{font:700 27px/1.2 Montserrat,sans-serif;color:#f4f2ec}
+#zs-start .zst-tile,#zs-start .zst-card{background:var(--gl);box-shadow:var(--ri);border:0;border-radius:26px;padding:18px}#zs-start .zst-tile{min-height:92px}
+#zs-start .zst-ic{flex-basis:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.09);color:#f5d98f}#zs-start .zst-ic svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#zs-start .zst-tile b{font-weight:700;font-size:18.5px}#zs-start .zst-tile small,#zs-start .mut{color:#c3cbe2;font-size:14px;line-height:1.4}
+#zs-start .zst-tile.zl{background:linear-gradient(160deg,#f3dc98,#c9a04a);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 10px 26px rgba(0,0,0,.3);color:#1a1405}#zs-start .zst-tile.zl small{color:#3d300f;font-weight:600}#zs-start .zst-tile.zl b{font:400 25px/1.2 Anton,Impact,sans-serif}#zs-start .zst-tile.zl .zst-ic{background:#1a1405}
+#zs-start .zst-sec{font:700 18px/1.3 Montserrat,sans-serif;color:#f4f2ec;text-transform:none;letter-spacing:0;margin:24px 0 10px}
+#zs-start .zst-btn{min-height:54px;border-radius:18px;background:linear-gradient(160deg,#f3dc98,#c9a04a);color:#1a1405;font:700 16px/1.2 Montserrat,sans-serif}#zs-start .zst-btn.sec{background:rgba(255,255,255,.1);border:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);color:#f4f2ec}#zs-start .zst-del,#zs-start .zst-btn.usun{background:linear-gradient(160deg,rgba(190,120,130,.42),rgba(190,120,130,.24));border:0;color:#fbe9eb}
+#zs-start .zst-lnk{margin:-2px 0 16px}#zs-start .zst-lnk .zst-btn{min-height:48px}
+#zs-start input:not([type=checkbox]),#zs-start select{min-height:54px;padding:0 16px;border:1px solid rgba(245,217,143,.45);border-radius:18px;background:rgba(10,16,38,.75);color:#fff;font:600 17px Montserrat,sans-serif;appearance:none}#zs-start input:focus-visible{outline:0;border-color:#f5d98f}#zs-start input[type=checkbox]{width:24px;height:24px;accent-color:#f5d98f}
+#zs-start .zst-back{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;margin:0 0 14px;border-radius:22px;background:var(--gl);box-shadow:var(--ri);color:#f4f2ec;font:600 15px Montserrat,sans-serif}
+#zs-start .zst-link{background:rgba(10,16,38,.75);border-radius:16px;padding:12px 14px}#zs-start .zst-code b{font:400 34px/1.2 Anton,Impact,sans-serif;letter-spacing:.08em;color:#f5d98f}
+#zs-start .bad{color:#f5d98f;font-weight:600}#zs-start .ok{color:#f5d98f;font-size:18px}
+.zs-msg{position:fixed;z-index:10001;left:12px;right:12px;top:max(10px,env(safe-area-inset-top));max-width:440px;margin:0 auto;padding:15px 18px;border-radius:20px;background:#28345c;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 12px 30px rgba(0,0,0,.5);color:#f4f2ec;font:600 15px/1.35 Montserrat,sans-serif;text-align:center}

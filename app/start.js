@@ -8,6 +8,10 @@
   const shortCode = (lid, code) => /^z-[a-z0-9]{4}$/.test(lid) && /^[a-z0-9]{4}$/.test(code || '') ? (lid.slice(2) + '-' + code).toUpperCase() : '';
   const rnd = n => { const a = 'abcdefghjkmnpqrstuvwxyz23456789'; let s = ''; const r = crypto.getRandomValues(new Uint32Array(n)); for (const x of r) s += a[x % a.length]; return s };
 
+  /* rysowane ikony i krótki komunikat u góry (zamiast okienka przeglądarki) */
+  const IC = { quick: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1"/>', remote: '<rect x="3" y="7" width="7" height="12" rx="2"/><rect x="14" y="7" width="7" height="12" rx="2"/><path d="M9 3.6a6.5 6.5 0 016 0"/>', zs: '<path d="M7 4h10v5a5 5 0 01-10 0zM7 5.5H4a3.5 3.5 0 003.6 4M17 5.5h3a3.5 3.5 0 01-3.6 4M12 14v5M8.5 20h7"/>' };
+  window.zsMsg = t => { const p = document.querySelector('.zs-msg'); if (p) p.remove(); const d = document.createElement('div'); d.className = 'zs-msg'; d.setAttribute('role', 'alert'); d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 6000) };
+
   /* ---------- nagłówek apki w lidze: ⌂ + nazwa ligi ---------- */
   function header() {
     const h = document.querySelector('header .wrap h1');
@@ -32,7 +36,7 @@
   if (!window.ZS_START) { if (document.readyState === 'loading') addEventListener('DOMContentLoaded', header); else header(); return }
 
   /* ---------- ekran startowy ---------- */
-  let view = 'home', msg = '', made = null, mine = null, busy = false;
+  let view = 'home', msg = '', made = null, mine = null, busy = false, del = null;
   const root = document.createElement('div'); root.id = 'zs-start';
   const Z = () => window.ZS || {};
   function draw() {
@@ -40,10 +44,10 @@
     let h = '<div class="zst-in zst-anim">';
     if (view === 'home') {
       h += '<div class="zst-brand">Złoty Strzał</div><h2>Graj w darta</h2>' +
-        tile('quick', '🎯', 'Szybki mecz', 'Na jednym telefonie, bez logowania. Wyniki zostają na tym urządzeniu.') +
-        tile('remote', '📡', 'Mecz zdalny', 'Każdy przy swojej tarczy. Każdy wpisuje swoje rzuty, drugi widzi je na żywo.') +
+        tile('quick', IC.quick, 'Szybki mecz', 'Na jednym telefonie, bez logowania. Wyniki zostają na tym urządzeniu.') +
+        tile('remote', IC.remote, 'Mecz zdalny', 'Każdy przy swojej tarczy. Każdy wpisuje swoje rzuty, drugi widzi je na żywo.') +
         '<div class="zst-sec">Ligi</div>' +
-        tile('zs', '🏆', 'Złoty Strzał', 'Nasza liga: tabela, turnieje, karty zawodników.');
+        tile('zs', IC.zs, 'Złoty Strzał', 'Nasza liga: tabela, turnieje, karty zawodników.');
       if (u) h += '<p class="mut">Zalogowany: ' + esc(u.displayName || u.email) + ' · <a href="#" id="zstlo" style="color:#e2c26a">Wyloguj</a></p>';
     } else if (view === 'remote') {
       h += '<button class="zst-back" id="zstback">← Wróć</button><h2>Mecz zdalny</h2>';
@@ -60,7 +64,7 @@
           '<div class="zst-sec">Twoje mecze</div>';
         if (mine === null) h += '<div class="zst-card mut">Wczytuję…</div>';
         else if (!mine.length) h += '<div class="zst-card mut">' + (owner ? 'Nie ma jeszcze meczów zdalnych. Załóż pierwszy poniżej.' : 'Nie masz jeszcze meczu. Wpisz kod od organizatora powyżej.') + '</div>';
-        else mine.forEach(m => { h += tile('open:' + m.id, '📡', m.name, (m.players || []).join(' vs ') || 'Mecz zdalny'); if (owner) h += '<div class="zst-row zst-lnk"><button class="zst-btn sec" data-lnk="' + esc(m.id) + '" data-nm="' + esc(m.name) + '">🔗 Link-zaproszenie</button><button class="zst-btn sec zst-del" data-del="' + esc(m.id) + '">🗑 Usuń</button></div>' });
+        else mine.forEach(m => { h += tile('open:' + m.id, IC.remote, m.name, (m.players || []).join(' vs ') || 'Mecz zdalny'); if (owner && del === m.id) h += '<div class="zst-card"><b>Usunąć ten mecz?</b><p class="mut">Zniknie u obu graczy razem z wynikami. Tego nie cofniesz.</p><div class="zst-row"><button class="zst-btn sec" data-delno="1">Zostaw</button><button class="zst-btn usun" data-delok="' + esc(m.id) + '">Usuń</button></div></div>'; else if (owner) h += '<div class="zst-row zst-lnk"><button class="zst-btn sec" data-lnk="' + esc(m.id) + '" data-nm="' + esc(m.name) + '">Link-zaproszenie</button><button class="zst-btn sec zst-del" data-del="' + esc(m.id) + '">Usuń</button></div>' });
         if (owner) {
           if (made) {
             h += '<div class="zst-card"><b class="ok">Mecz założony ✓</b><p class="mut">Każdy gracz loguje się u siebie swoim kontem, dołącza kodem albo linkiem i klika swoje imię. Dopóki gracz nie dołączy, nikt nie wpisuje rzutów za niego.</p>' +
@@ -85,7 +89,7 @@
   const inappLink = () => { let k = null; const lid = window.ZS_LEAGUE; try { k = lid && localStorage.getItem('zs_kod_' + lid) } catch (e) {} return location.origin + location.pathname + (lid ? '?liga=' + lid + (k ? '&kod=' + k : '') : '') };
   const inappHtml = () => 'Logowanie Google nie działa w przeglądarce Messengera/Instagrama. Stuknij <b>⋯</b> w rogu i wybierz <b>Otwórz w Safari</b> (albo w przeglądarce). Możesz też skopiować link i wkleić go w Safari.<button class="zst-btn sec" data-inapp="1">Kopiuj link</button>';
   const inappBind = el => el.querySelectorAll('[data-inapp]').forEach(b => b.onclick = () => { const l = inappLink(); (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(() => { b.textContent = 'Skopiowane ✓' }, () => { prompt('Skopiuj link:', l) }) });
-  const tile = (k, ic, t, s) => '<button class="zst-tile" data-k="' + esc(k) + '"><span class="zst-ic">' + ic + '</span><span><b>' + esc(t) + '</b><small>' + esc(s) + '</small></span></button>';
+  const tile = (k, ic, t, s) => '<button class="zst-tile' + (k === 'zs' ? ' zl' : '') + '" data-k="' + esc(k) + '"><span class="zst-ic"><svg viewBox="0 0 24 24" aria-hidden="true">' + ic + '</svg></span><span><b>' + esc(t) + '</b><small>' + esc(s) + '</small></span></button>';
   function bind() {
     const $ = s => root.querySelector(s), z = Z();
     root.querySelectorAll('.zst-tile').forEach(b => b.onclick = () => {
@@ -109,16 +113,17 @@
       try { const d = await F.getDoc(F.doc(fs, 'leagues', lid, 'secret', 'invite')); made = { lid, name: b.dataset.nm, code: shortCode(lid, d.data().code), link: location.origin + location.pathname + '?liga=' + lid + '&kod=' + d.data().code }; draw(); scrollTo({ top: document.body.scrollHeight }) }
       catch (e) { msg = 'Nie udało się pobrać linku: ' + (e.code || e.message); draw() }
     });
-    root.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
-      if (!b.dataset.c) { b.dataset.c = 1; b.textContent = 'Na pewno? Stuknij jeszcze raz'; return }
-      const { F, fs } = z.raw, lid = b.dataset.del; b.disabled = true; b.textContent = 'Usuwam…';
+    root.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { del = b.dataset.del; draw() });
+    root.querySelectorAll('[data-delno]').forEach(b => b.onclick = () => { del = null; draw() });
+    root.querySelectorAll('[data-delok]').forEach(b => b.onclick = async () => {
+      const { F, fs } = z.raw, lid = b.dataset.delok; b.disabled = true; b.textContent = 'Usuwam…';
       try {
         for (const c of ['players', 'tournaments', 'legs', 'adjust', 'joins', 'secret']) {
           const q = await F.getDocs(F.collection(fs, 'leagues', lid, c));
           for (const d of q.docs) await F.deleteDoc(d.ref);
         }
         await F.deleteDoc(F.doc(fs, 'leagues', lid));
-        mine = (mine || []).filter(m => m.id !== lid); if (made && made.lid === lid) made = null; draw();
+        mine = (mine || []).filter(m => m.id !== lid); if (made && made.lid === lid) made = null; del = null; draw();
       } catch (e) { msg = 'Nie udało się usunąć: ' + (e.code || e.message); draw() }
     });
     const op = $('#zstopen'); if (op) op.onclick = () => go(made.lid);

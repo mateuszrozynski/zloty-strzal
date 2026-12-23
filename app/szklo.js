@@ -1,7 +1,7 @@
 /* Złoty Strzał – wygląd „szkło”. Nakładka: apka rysuje widok po staremu, a ten plik zamienia tabele na kafle i dodaje ruch.
    Liczby pochodzą z apki (tabela, karty, dayOvr) – tu nic się nie liczy od nowa poza układem. Ekran lega nietknięty. */
 (()=>{
-const TEST=false; // miernik płynności tylko w wersji testowej
+const TEST=false; // miernik płynności (pasek na dole), zdjęty 23.12 na życzenie Matiego
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches,B=document.body;
 const pl=n=>String(n).replace('.',','),num=s=>parseFloat(String(s).replace('−','-').replace(',','.'));
@@ -39,17 +39,17 @@ function gauge(first){
  $('#zs-gn').textContent=d.n;$('#zs-gs').textContent=`${d.i+1}. miejsce dnia`+(d.df?` · ${d.df} względem OVR sezonu`:'');const ga=$('#zs-ga');if(ga.dataset.n!==d.n){ga.dataset.n=d.n;ga.innerHTML=av(d.n)}
  $('#zs-sw').innerHTML=MET.map((x,i)=>`<button data-m="${i}" aria-pressed="${x===m}" ${o[x[1]]==null?'disabled':''}><b>${o[x[1]]==null?'–':Math.round(o[x[1]])}</b>${x[0]}</button>`).join('');
  $('#zs-gl').textContent=m[2];
- $('#zs-gx').textContent={ovr:o.R==null?'brak zapisanych rzutów, liczy się sam wynik':'40% wynik, 40% rzuty, 20% zejście',W:`${o.beat} z ${o.opp} pokonanych`,R:o.R!=null?`średnia ${pl(o.avg.toFixed(1))} na kolejkę`:'',Z:o.R!=null?`${o.hit} z ${o.att} prób trafione`:''}[m[1]];
+ $('#zs-gx').textContent={ovr:o.R==null?'brak zapisanych rzutów, liczy się sam wynik':'\u00a0',W:`${o.beat} z ${o.opp} pokonanych`,R:o.R!=null?`średnia ${pl(o.avg.toFixed(1))} na kolejkę`:'',Z:o.R!=null?`${o.hit} z ${o.att} prób trafione`:''}[m[1]];
  if(first){gcur=40}const w=first?280:0;
  count($('#zs-gv'),Math.round(v),0,w,first?40:undefined);
  if(RM)setG(v);else{setG(gcur);gan={from:gcur,to:v,t:performance.now()+w};wake()}
  const sr=$('#zs-sr');if(!sr);else if(o.R!=null)count(sr,+o.avg.toFixed(1),1,w,first?0:undefined);else{run.delete(sr);sr.textContent='–'}
  $$('#zs-dl .li').forEach(b=>b.setAttribute('aria-pressed',b.dataset.n===who));
- const P=d.pl,mx=Math.max(...day.map(x=>Math.max(...x.pl))),n=P.length,X=i=>n>1?6+i*128/(n-1):70,Y=p=>8+(p-1)*46/Math.max(1,mx-1),q=P.map((p,i)=>p?[X(i),Y(p)]:null).filter(Boolean);
+ const P=d.pl,mx=Math.max(...day.map(x=>Math.max(...x.pl))),plc=U().plc;if(plc)plc(d,mx,first);else{const n=P.length,X=i=>n>1?6+i*128/(n-1):70,Y=p=>8+(p-1)*46/Math.max(1,mx-1),q=P.map((p,i)=>p?[X(i),Y(p)]:null).filter(Boolean);
  $('#zs-sp').innerHTML=`<polyline points="${q.join(' ')}" fill="none" stroke="#86a8f5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" pathLength="1" stroke-dasharray="1"/>`+P.map((p,i)=>p?`<circle cx="${X(i)}" cy="${Y(p)}" r="${p===1?5:3}" fill="${p===1?'#f5d98f':'#d5dbea'}"/>`:'').join('');
+ if(!RM)$('#zs-sp polyline').animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:900,delay:first?380:0,fill:'backwards',easing:'ease-out'});}
  let st=0,bs=0;for(const p of P){st=p===1?st+1:0;bs=Math.max(bs,st)}
- $('#zs-st').textContent=`wygrane: ${d.w}`+(bs>1?`, seria ${bs}`:'');
- if(!RM)$('#zs-sp polyline').animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:900,delay:first?380:0,fill:'backwards',easing:'ease-out'});
+ $('#zs-st').textContent=`wygrane legi: ${d.w}`+(bs>1?`, seria ${bs}`:'');
 }
 function buildDay(v){
  const sel=$('#tday',v),tb=$('table.dayt',v);if(!sel||!tb)return;const z=U(),t=z.tours.find(x=>x.id===sel.value),tl=z.legs.filter(l=>l.tid===t.id).sort((a,b)=>a.legNo-b.legNo);
@@ -89,14 +89,13 @@ function buildSeason(v){
 
 new Image().src='img/orzech_g.webp'; // wersja z dłuższym dołem koszulki, używana w dużych kadrach
 /* ---- Karty ---- */
-const AT=['Checkout','Dominacja','Poziom','Stabilność','Wykończenie','Regularność'];let kn=null,kO=null;const PRE={};
+let kn=null,kO=null;const PRE={};
 function buildCards(v){
  const F=$$('.flip',v);if(!F.length)return;const z=U();
  const K=F.map(f=>{const n=$('[data-more]',f).dataset.more,b=$$('.bt6>div',f).map(d=>[$('b',d).textContent,($('small',d)||{}).textContent||'']);return{f,n,im:z.imgOf(n),o:num($('.ovr',f).textContent),m:$('.rk',f).textContent,at:$$('.fut:not(.back) .at b',f).map(x=>num(x.textContent)),w:b[3],t:b[1],pod:b[2],avg:(($('.ds',f).textContent.match(/śr\. ([\d,]+)/)||[])[1])||'–'}});
  K.sort((a,b)=>(parseInt(a.m)||99)-(parseInt(b.m)||99));if(!K.some(k=>k.n===kn))kn=K[0].n;
  const box=el(`<div class="zs"><div class="g w pick" style="--k:${Math.min(8,K.length)}"><zs-pill></zs-pill>${K.map(k=>`<button data-n="${esc(k.n)}" aria-label="${esc(k.n)}">${av(k.n)}</button>`).join('')}</div>
- <div class="g w hero2"><img class="ph" alt=""><div class="ov"><div class="big" data-k="o"></div><small>OVR sezonu</small></div><div class="pl2"><div class="big" data-k="m"></div><small>w lidze</small></div><div class="an" data-k="n"></div></div>
- <div class="g w">${AT.map((a,i)=>`<div class="at2"><span>${a}</span><b data-a="${i}"></b>${bar(0,i)}</div>`).join('')}</div>
+ <div class="w fc"></div>
  <div class="blue"><small>Wygrane legi</small><div class="big" data-k="w"></div><small data-k="ws"></small></div>
  <div class="g"><small>Średnia 3 lotek</small><div class="big" data-k="a"></div><small data-k="as"></small></div>
  <div class="g"><small>Wygrane turnieje</small><div class="big" data-k="t"></div><small data-k="ts"></small></div>
@@ -104,22 +103,21 @@ function buildCards(v){
  <button class="act w" data-k="more">Więcej statystyk</button></div>`);
  K.forEach(k=>{if(k.im&&!PRE[k.im]){const i=PRE[k.im]=new Image();i.src=k.im;i.decode&&i.decode().catch(()=>{})}});
  const q=k=>$(`[data-k=${k}]`,box);
- function card(n,quiet){const k=K.find(x=>x.n===n),same=kn===n,ph=$('.ph',box);kn=n;$$('.pick button',box).forEach(b=>b.setAttribute('aria-pressed',b.dataset.n===n));
-  if(k.im)ph.src=k.im;ph.style.visibility=k.im?'':'hidden';q('n').textContent=n;q('m').textContent=k.m;const f=quiet?0:undefined,d=quiet?200:0;
-  count(q('o'),k.o,0,d,f);count(q('w'),num(k.w[0])||0,0,d,f);q('ws').textContent=k.w[1];q('a').textContent=k.avg;q('as').textContent=k.avg==='–'?'brak lotek w apce':'z legów w apce';
+ function card(n,quiet){const k=K.find(x=>x.n===n),same=kn===n;kn=n;$$('.pick button',box).forEach(b=>b.setAttribute('aria-pressed',b.dataset.n===n));const f=quiet?0:undefined,d=quiet?200:0;
+  count(q('w'),num(k.w[0])||0,0,d,f);q('ws').textContent=k.w[1];q('a').textContent=k.avg;q('as').textContent=k.avg==='–'?'brak lotek w apce':'z legów w apce';
   count(q('t'),num(k.t[1].replace(/\D+/,''))||0,0,d,f);q('ts').textContent=`z ${k.t[0]} rozegranych`;count(q('p'),num(k.pod[0])||0,0,d,f);q('ps').textContent=(k.pod[1].match(/\d+/g)||[]).map((x,i)=>`${i+1}. miejsce: ${x}`).slice(0,1).join('')+(k.pod[1]?` · 2.: ${k.pod[1].match(/\d+/g)[1]} · 3.: ${k.pod[1].match(/\d+/g)[2]}`:'');
-  k.at.forEach((x,i)=>{count($(`[data-a="${i}"]`,box),x,0,d,f);$$('.at2 .tr b',box)[i].style.setProperty('--p',x)});
   K.forEach(x=>{x.f.classList.toggle('zs-hid',x!==k);x.f.classList.remove('on')});
   const p=$('.pick zs-pill',box);if(quiet&&!p._o)p._o=kO;glide(p,$$('.pick button',box).find(b=>b.dataset.n===n));kO=p._o;
-  if(!quiet&&!same&&!RM){const E='cubic-bezier(.16,1,.3,1)';ph.animate([{opacity:0,transform:'translateY(18px) scale(.95)'},{opacity:1,transform:'none'}],{duration:520,easing:E});q('n').animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:480,delay:70,fill:'backwards',easing:E})}}
+  if(!quiet&&!same&&!RM){const E='cubic-bezier(.16,1,.3,1)';k.f.animate([{opacity:0,transform:'translateY(18px) scale(.95)'},{opacity:1,transform:'none'}],{duration:520,easing:E})}}
  $('.pick',box).onclick=e=>{const b=e.target.closest('button');if(b)card(b.dataset.n)};
  q('more').onclick=()=>U().openPanel(U().DET[kn]||'');
- $('.cards',v).before(box);const h=$('h2',v);if(h)h.classList.add('zs-hid');
+ // prawdziwa karta FUT jest główną częścią zakładki (Mati 22.12); stuknięcie obraca ją jak dawniej
+ const cs=$('.cards',v);cs.before(box);$('.fc',box).append(cs);const h=$('h2',v);if(h)h.classList.add('zs-hid');
  card(kn,true);return()=>card(kn,true)}
 
 /* ---- Statystyki: liderzy ---- */
 function buildStats(v){
- const sc=$('.scroll',v);if(!sc)return;const A=$$('tbody tr',sc).map(r=>[...r.cells].map(c=>c.textContent.trim())).filter(r=>!guest(r[0]));if(!A.length)return;
+ const sc=$('.scroll',v);if(!sc||$('.wk',v))return;const A=$$('tbody tr',sc).map(r=>[...r.cells].map(c=>c.textContent.trim())).filter(r=>!guest(r[0]));if(!A.length)return;
  const best=(f,ok=()=>true)=>A.filter(ok).reduce((b,r)=>!b||f(r)>f(b)?r:b,null),a=best(r=>num(r[1])||0),n9=best(r=>num(r[2])||0),ck=best(r=>num(r[10])||0),ef=best(r=>num(r[14])||0,r=>+r[12]>=10);
  const tl=(c,t,r,val,d,s)=>r?`<div class="${c} led"><small>${t}</small><div class="big">${C(num(val),d)}${s||''}</div><div class="hd2">${av(r[0])}<h2>${esc(r[0])}</h2></div></div>`:'';
  sc.before(el(`<div class="zs">${tl('gold','Najlepsza średnia',a,a[1],2)}${tl('g','First 9',n9,n9[2],2)}${tl('g','Najwyższe zejście',ck,ck[10],0)}${ef?tl('blue','Skuteczność zejścia',ef,ef[14],0,'%'):''}</div>`))}
@@ -137,6 +135,7 @@ let pool=null;
 window.zsPre=view=>{pool=null;if(!B.classList.contains('zsk'))return;const v=$('#v-'+view);if(!v)return;pool=new Map();for(const i of $$('img:not(.ph)',v)){const s=i.getAttribute('src');if(s&&i.complete&&i.naturalWidth)(pool.get(s)||pool.set(s,[]).get(s)).push(i)}};
 function reuse(v){const p=pool;pool=null;if(!p)return;for(const n of $$('img:not(.ph)',v)){const a=p.get(n.getAttribute('src'));if(!a||!a.length||a.includes(n))continue;const o=a.pop();for(const x of[...o.attributes])if(!n.hasAttribute(x.name))o.removeAttribute(x.name);for(const x of[...n.attributes])if(o.getAttribute(x.name)!==x.value)o.setAttribute(x.name,x.value);n.replaceWith(o)}}
 window.zsSzklo=view=>{
+ $$('main.zs-out,main.zs-blur,.wrap.zs-out').forEach(m=>m.classList.remove('zs-out','zs-blur')); // także przed powrotem do lega, inaczej ekran gry zostaje niewidoczny
  const leg=B.classList.contains('lockleg');B.classList.toggle('zsk',!leg);B.classList.toggle('zs-gra',view==='gra');B.classList.toggle('zs-wyn',B.classList.contains('inleg')&&!leg);if(leg){last=null;return}
  const v=$('#v-'+view),z=U();if(!v)return;v.classList.remove('zs-out','zs-blur');
  const key=view+(view==='tabela'?z.tabMode:'')+(B.classList.contains('inleg')?'wynik':''),fresh=key!==last;let go;
@@ -155,7 +154,7 @@ addEventListener('resize',()=>{if(B.classList.contains('zsk')){np._o=null;navPil
 if(TEST){
  const f=el('<div id="zs-fps"><span role="status">Wersja testowa</span><button>Sprawdź płynność</button></div>');B.append(f);const tx=f.firstChild,bt=f.lastChild;
  bt.onclick=async()=>{if(meter)return;const D=[];let l=0;meter=true;const go=t=>{if(l&&!document.hidden)D.push(t-l);l=t;if(meter)requestAnimationFrame(go)};requestAnimationFrame(go);
-  tx.textContent='Sprawdzam, nie dotykaj ekranu…';const w=ms=>new Promise(r=>setTimeout(r,ms)),nv=x=>$(`nav [data-v=${x}]`).click(),tm=x=>{const b=$(`#v-tabela [data-tm=${x}]`);b&&b.click()};
+  tx.textContent='Sprawdzam, nie dotykaj ekranu…';const w=ms=>new Promise(r=>setTimeout(r,ms)),nv=x=>{const b=$(`nav [data-v=${x}]`);b&&b.click()},tm=x=>{const b=$(`#v-tabela [data-tm=${x}]`);b&&b.click()};
   for(const s of[()=>nv('staty'),()=>nv('tabela'),()=>tm(U().tabMode==='dzien'?'sezon':'dzien'),()=>tm(U().tabMode==='dzien'?'sezon':'dzien'),()=>nv('karty'),()=>nv('historia'),()=>nv('tabela')]){s();await w(1500)}
   meter=null;const s=[...D].sort((a,b)=>a-b),n=s[s.length>>1],j=D.filter(x=>x>n*1.8).length,avg=Math.round(D.length*1000/D.reduce((a,b)=>a+b,0));
   tx.innerHTML=`<b>${avg} kl./s</b>, przycięte ${j} z ${D.length}${n>28?'<br>Limit 30: wyłącz oszczędzanie baterii':''}`;bt.textContent='Jeszcze raz'}}

@@ -29,6 +29,8 @@
   }
 
   /* przejęcie stanu lega z bazy (wołane z onSnapshot turniejów) */
+  /* „Popraw wynik gracza”: tylko własny wynik */
+  R.obcy = nm => { const o = ownerOf(nm); return R.on && o !== me() };
   R.adopt = adopt;
   function adopt() {
     const a = A(); if (!R.on || !a) return;
@@ -67,7 +69,7 @@
     if (!R.on) return;
     const a = A(), cur = a && a.cur, view = a && a.view, sim = a && a.sim;
     bar();
-    const b = document.body; b.classList.remove('zr-lock', 'zr-lockend', 'zr-lockstart');
+    const b = document.body; b.classList.remove('zr-lock', 'zr-lockend', 'zr-lockstart', 'zr-inleg');
     const old = document.getElementById('zr-wait'); if (old) old.remove();
     if (view !== 'gra') return;
     /* meczu nie da się zacząć, dopóki wszyscy gracze nie dołączą przez link */
@@ -81,6 +83,7 @@
       if (wu && wu !== u) { b.classList.add('zr-lockend'); wait('Leg wygrał ' + w + '. Zapisze go jego telefon…') }
       return;
     }
+    if (cur.ev.length) b.classList.add('zr-inleg'); /* rozpoczętego lega nie kończy się drugiej osobie */
     if (s.who == null) return;
     const nm = cur.order[s.who], ou = ownerOf(nm);
     if (!ou) { b.classList.add('zr-lock'); if (!miss.length) wait(nm + ' jeszcze nie dołączył. Wyślij mu link-zaproszenie.') }
@@ -121,11 +124,11 @@
     el.dataset.h = h; el.innerHTML = h;
     const wb = el.querySelector('#zrwatch'); if (wb) wb.onclick = () => { try { sessionStorage.setItem('zr_watch_' + window.ZS_LEAGUE, '1') } catch (e) {} bar() };
     inappBind(el);
-    const lb = el.querySelector('#zrlog'); if (lb) lb.onclick = () => z.login().catch(e => alert('Logowanie: ' + (e.code || e.message)));
+    const lb = el.querySelector('#zrlog'); if (lb) lb.onclick = () => z.login().catch(e => (window.zsMsg || alert)('Logowanie: ' + (e.code || e.message)));
     el.querySelectorAll('[data-zrme]').forEach(b => b.onclick = async () => {
       const p = A().players.find(x => x.id === b.dataset.zrme); if (!p || claimBusy) return;
       claimBusy = true; bar();
-      try { await A().db.doc('players/' + p.id).update({ uid: u.uid }) } catch (e) { alert('Nie udało się: ' + (e.code || e.message)) }
+      try { await A().db.doc('players/' + p.id).update({ uid: u.uid }) } catch (e) { (window.zsMsg || alert)('Nie udało się: ' + (e.code || e.message)) }
       claimBusy = false;
     });
   }
