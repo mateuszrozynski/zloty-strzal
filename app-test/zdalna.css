@@ -28,3 +28,15 @@ body.zr-lockstart #v-gra #tstart,body.zr-lockstart #v-gra #lstart{pointer-events
 /* druga osoba po legu: przyciski zapisu chowamy, żeby nie zasłaniały wykresu; kolejności nie losuje się w trakcie lega */
 body.zr-lockend #v-gra :is(#lsave,#lxtra,#undo,#lend){display:none!important}
 body.zr-inleg #v-gra .shb{display:none!important}
+
+#zr-wait.zr-start{display:flex;gap:12px;align-items:flex-start}
+#zr-wait.zr-start .zr-dot{margin-top:7px;flex:none}
+#zr-wait.zr-start b{display:block;font-weight:600}
+#zr-wait.zr-start small{display:block;margin-top:6px;opacity:.7;font-size:13px}
+#zr-wait .zr-code{display:block;font:700 28px/1.15 Montserrat,sans-serif;letter-spacing:.12em;color:#e2c26a;margin:2px 0 10px;user-select:all;-webkit-user-select:all}
+#zr-wait .zr-row{display:flex;gap:8px;flex-wrap:wrap}
+#zr-wait .zr-btn{min-height:40px;padding:0 16px;border:0;border-radius:20px;background:#e2c26a;color:#10182b;font:700 14px Montserrat,sans-serif;cursor:pointer}
+#zr-wait .zr-btn.sec{background:transparent;color:#e2c26a;box-shadow:inset 0 0 0 1px rgba(226,194,106,.55)}
+#v-gra .kz.zr-miss{position:relative}
+#v-gra .kz.zr-miss>*:not(.zr-st){opacity:.38;filter:grayscale(.7)}
+#v-gra .kz .zr-st{position:absolute;left:6px;right:6px;top:8px;padding:4px 6px;border-radius:10px;background:rgba(10,18,40,.82);color:#e2c26a;font:600 11px/1.2 Montserrat,sans-serif;text-align:center;pointer-events:none}

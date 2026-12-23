@@ -74,7 +74,8 @@
     if (view !== 'gra') return;
     /* meczu nie da się zacząć, dopóki wszyscy gracze nie dołączą przez link */
     const miss = ((a && a.players) || []).filter(p => !p.hidden && !p.uid).map(p => p.name);
-    if (miss.length) { b.classList.add('zr-lockstart'); wait('Czekamy, aż dołączy: ' + miss.join(', ') + '. Wyślij link-zaproszenie (ekran startowy → Mecz zdalny).') ; if (!cur) return }
+    markMiss(miss);
+    if (miss.length) { b.classList.add('zr-lockstart'); waitStart(miss); if (!cur) return }
     if (!cur) return;
     let s; try { s = sim(cur.order, cur.ev, cur) } catch (e) { return }
     const u = me();
@@ -88,6 +89,49 @@
     const nm = cur.order[s.who], ou = ownerOf(nm);
     if (!ou) { b.classList.add('zr-lock'); if (!miss.length) wait(nm + ' jeszcze nie dołączył. Wyślij mu link-zaproszenie.') }
     else if (ou !== u) { b.classList.add('zr-lock'); wait('Rzuca ' + nm + '…', nm) }
+  }
+  /* kafle w Składzie: kto jeszcze nie dołączył */
+  function markMiss(miss) {
+    const g = document.getElementById('v-gra'); if (!g) return;
+    const pl = (A() && A().players) || [];
+    g.querySelectorAll('#pick .kz[data-id]').forEach(t => {
+      const p = pl.find(x => x.id === t.dataset.id), m = !!(p && miss.indexOf(p.name) >= 0);
+      t.classList.toggle('zr-miss', m);
+      let s = t.querySelector('.zr-st');
+      if (m && !s) { s = document.createElement('span'); s.className = 'zr-st'; s.textContent = 'Czeka na dołączenie'; t.appendChild(s) }
+      if (!m && s) s.remove();
+    });
+  }
+  /* karta „Czekamy, aż dołączy…”: organizator ma od razu kod i „Wyślij link” */
+  const inv = { lid: null, code: null, busy: false };
+  const shortCode = (lid, code) => /^z-[a-z0-9]{4}$/.test(lid) && /^[a-z0-9]{4}$/.test(code || '') ? (lid.slice(2) + '-' + code).toUpperCase() : '';
+  function isOrg() { const Z = window.ZS, L = Z && Z.league, u = me(); return !!(u && (u === window.ZS_OWNER || (L && (L.owner === u || (L.admins || []).indexOf(u) >= 0)))) }
+  function loadInv() {
+    const Z = window.ZS, lid = window.ZS_LEAGUE; if (inv.busy || inv.lid === lid || !Z || !Z.raw) return;
+    inv.busy = true; const { F, fs } = Z.raw;
+    F.getDoc(F.doc(fs, 'leagues', lid, 'secret', 'invite')).then(d => { inv.lid = lid; inv.code = d.exists() ? d.data().code : null }, () => { inv.lid = lid; inv.code = null }).finally(() => { inv.busy = false; after() });
+  }
+  function waitStart(miss) {
+    const g = document.getElementById('v-gra'); if (!g) return;
+    const d = document.createElement('div'); d.id = 'zr-wait'; d.className = 'zr-start';
+    const lid = window.ZS_LEAGUE, org = isOrg();
+    let h = '<span class="zr-dot"></span><div><b>Czekamy, aż dołączy: ' + esc(miss.join(', ')) + '</b>';
+    if (org) {
+      if (inv.lid !== lid) { loadInv(); h += '<small>Wczytuję kod…</small>' }
+      else if (inv.code) {
+        const sc = shortCode(lid, inv.code), link = location.origin + location.pathname + '?liga=' + lid + '&kod=' + inv.code;
+        h += (sc ? '<small>Kod meczu</small><span class="zr-code">' + esc(sc) + '</span>' : '<small>Wyślij mu link-zaproszenie.</small>') +
+          '<span class="zr-row"><button class="zr-btn" id="zrsend">Wyślij link</button><button class="zr-btn sec" id="zrcopy">Kopiuj</button></span>';
+        setTimeout(() => {
+          const txt = 'Zagrajmy w darta na odległość: ' + ((window.ZS.league && window.ZS.league.name) || '') + (sc ? '. Kod meczu: ' + sc + ' (apka → Mecz zdalny → Dołącz do meczu)' : '');
+          const s = document.getElementById('zrsend'), c = document.getElementById('zrcopy');
+          const cp = () => (navigator.clipboard ? navigator.clipboard.writeText(txt + '\n' + link) : Promise.reject()).then(() => { if (c) c.textContent = 'Skopiowane ✓' }, () => { if (c) c.textContent = 'Nie udało się' });
+          if (s) s.onclick = () => { if (navigator.share) navigator.share({ title: 'Mecz zdalny', text: txt, url: link }).catch(() => {}); else cp() };
+          if (c) c.onclick = cp;
+        });
+      } else h += '<small>Kod znajdziesz w Mecz zdalny → 🔗 Link-zaproszenie.</small>';
+    } else h += '<small>Gra ruszy, gdy wszyscy dołączą. Kod ma organizator.</small>';
+    d.innerHTML = h + '</div>'; g.prepend(d);
   }
   function wait(t, who) {
     const g = document.getElementById('v-gra'); if (!g) return;

@@ -21,6 +21,7 @@
       h.parentNode.insertBefore(a, h);
     }
     const L = window.ZS && window.ZS.league;
+    const hb = document.getElementById('zshome'); if (hb && L && L.remote && !hb.classList.contains('zs-back')) { hb.textContent = '← Wróć'; hb.classList.add('zs-back'); hb.setAttribute('aria-label', 'Wróć do listy meczów') }
     if (L && L.name && window.ZS_LEAGUE !== 'zloty-strzal') {
       const sp = h && (h.querySelector('span') || h); if (sp) sp.textContent = String(L.name).toUpperCase();
       document.title = L.name;
