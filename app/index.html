@@ -816,6 +816,8 @@ html body.zsk .lpc img[src^="data:image/webp;charset=zsk"]{aspect-ratio:400/430;
 @container (max-height:315px){html body.zsl.lockleg #v-gra #hero>img[src^="data:image/webp;charset=zsk"]{--u:min(calc(63cqw/400),calc(97cqh/434));--e:284;--cx:29cqw}}
 #kpadd .kpf.wyc{background-size:128%;background-position:50% 12%;background-color:#2d3c74}
 </style>
+<style>html body #v-karty .pfb,html body #backb{position:sticky;left:auto;right:auto;bottom:auto;transform:none;top:calc(8px + env(safe-area-inset-top,0px));z-index:30;align-items:center;gap:10px;min-height:44px;padding:0 18px 0 15px;border:0;border-radius:22px;background:rgba(240,206,126,.9);box-shadow:0 0 0 1.5px rgba(20,26,52,.6),0 3px 8px rgba(0,0,0,.3);will-change:transform;color:#141a34;font:700 15px Montserrat,sans-serif}
+html body #backb{width:max-content;margin:0 0 10px max(14px,calc(50% - var(--bkw,450px) + 14px))}@media (min-width:900px){html body #backb:has(+#v-tabela:not([hidden])){--bkw:640px}}html body #backb.on{display:flex}html body #backb svg,html body #v-karty .pfb svg{width:8px;height:14px;fill:none;stroke:#141a34;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}body.hasback{padding-bottom:0!important}</style>
 </head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="kfx" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncA type="linear" slope="1.14" intercept="-.12"/></feComponentTransfer></filter></svg>
 <div class="zs-testbar">TRYB TESTOWY – zapisy tylko na tym urządzeniu</div>
@@ -1426,7 +1428,7 @@ function fmShow(el){let p=document.getElementById('fmpop');if(!p){p=document.cre
   p.style.left=x+'px';p.style.top=y+'px';void p.offsetWidth;p.classList.add('on');
   document.querySelectorAll('.fm.spin').forEach(e=>e!==el&&e.classList.remove('spin'));el.classList.add('spin')}
 let backSt=null;
-function backBtn(){let b=document.getElementById('backb');if(!b){b=document.createElement('button');b.id='backb';b.textContent='← Wróć';b.onclick=goBack;document.body.appendChild(b)}b.classList.toggle('on',!!backSt);document.body.classList.toggle('hasback',!!backSt)}
+function backBtn(){let b=document.getElementById('backb');if(!b){b=document.createElement('button');b.id='backb';b.innerHTML='<svg viewBox="0 0 8 14" aria-hidden="true"><path d="M7 1L1 7l6 6"/></svg>Wróć';b.onclick=goBack;document.getElementById('v-tabela').before(b)}b.classList.toggle('on',!!backSt);document.body.classList.toggle('hasback',!!backSt)}
 function goBack(){if(!backSt)return;const st=backSt;backSt=null;view=st.view;tabMode=st.tabMode;tabDay=st.tabDay;
   document.querySelectorAll('nav button').forEach(x=>x.dataset.v===view?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));render();backBtn();setTimeout(()=>{scrollTo({top:st.y});if(st.tf){tfOpen(st.tf,st.tn);$('#tfd').scrollTop=st.ty||0}},30)}
 try{addEventListener('popstate',()=>{if(backSt)goBack();else if(view==='karty'&&pfO)pfClose()})}catch(e){}
@@ -2596,7 +2598,7 @@ function wkLotki(){wkRS=stats();const D=wkLegs(),mem=players.filter(p=>p.league!
 function wkLUp(){if(!wkLD||!$('#wklv'))return;const k=wkLD.find(x=>x.n===wkWho),s=k.s,m=wkL,M=WK_M[m],g=m===2?10:0;document.querySelectorAll('[data-wp]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.wp===wkWho));
   document.querySelectorAll('[data-wl]').forEach(b=>{const i=+b.dataset.wl;b.setAttribute('aria-pressed',i===m);if(b.closest('.wkt'))b.firstChild.textContent=s?wkF(s.v[i],i):'–'});wkRank(true);$('#wkln').textContent=k.n;$('#wklt').textContent=M[1];$('#wke0').textContent=M[2]+(m===2?'%':'');$('#wke1').textContent=M[3]+(m===2?'%':'');
   const v=s?s.v[m]:null;$('.wkg.wide').classList.toggle('off',v==null);$('#wklv').textContent=wkF(v,m);wkSet('wkg',v==null?0:(v-M[2])/(M[3]-M[2]),0);
-  const ok=x=>x.s&&x.s.v[m]!=null&&(m<2||x.s.att>=g),R=wkLD.filter(ok).sort((a,b)=>b.s.v[m]-a.s.v[m]),i=R.indexOf(k);$('#wklr').textContent=!s?'brak zapisanych rzutów':i>=0?`${i+1}. z ${R.length} w lidze`:'poza rankingiem, mała próba';
+  const ok=x=>x.s&&x.s.v[m]!=null&&(m<2||x.s.att>=g),R=wkLD.filter(ok).sort((a,b)=>b.s.v[m]-a.s.v[m]),i=R.indexOf(k);$('#wklr').textContent=!s?'brak zapisanych rzutów':i>=0?`${i+1}. z ${R.length} ${R.length===wkLD.length?'w lidze':m<2?'graczy z zapisanymi rzutami':'graczy z min. 10 rzutami na zejście'}`:'poza rankingiem, mała próba';
   $('#wklo').textContent=!s?'':m===2?`${s.hit} z ${s.att} rzutów na zejście`:`${s.n} ${plL(s.n)} z zapisem rzutów`;
   const L=$('#wkll'),H=$('#wkls');H.textContent=!s?'Rzuty':m===2?'Ile rzutów na zejście w legu':m===1?'First 9 w kolejnych legach':'Średnia w kolejnych legach';
   if(!s){const od=wkLD.flatMap(x=>x.q.map(q=>q.date)).sort()[0];L.innerHTML=`<p class="wkn">${esc(k.n)} nie ma jeszcze lega z zapisem rzutów. Zapisujemy je od ${fmtD(od)}.</p>`;return}
@@ -2696,7 +2698,7 @@ function pfCards(v){const r=v.querySelector('.pick'),box=v.querySelector('.zs'),
   v.classList.toggle('pf1',!!pfO);
   if(!pfO){box.insertAdjacentHTML('beforebegin',`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pfx" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncA type="linear" slope="1.14" intercept="-.12"/></feComponentTransfer></filter></svg><div class="pfg">${N.map((n,i)=>{const f=F.find(x=>x.querySelector('[data-more]').dataset.more===n),c=['gold','silver','navy'].find(k=>f.querySelector('.fut.'+k))||'bronze';return `<button class="pfm ${c}" data-pf="${esc(n)}" aria-label="${esc(n)}, OVR ${f.querySelector('.ovr').textContent}"><span class="pfi">${kpFig(n,.225,67,38)}</span><b>${f.querySelector('.ovr').textContent}</b><i>${f.querySelector('.rk').textContent}</i><em>${esc(n)}</em><span class="pfn">${[...f.querySelectorAll('.fut:not(.back) .at div')].map(d=>{const b=d.querySelector('b').textContent;return `<span><b>${b}</b>${d.textContent.replace(b,'').trim().slice(0,3)}</span>`}).join('')}</span></button>`}).join('')}</div><button class="pfa" id="zkark">Arkusz</button>`);
     v.querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>pfOpen(b.dataset.pf,b));$('#zkark').onclick=openArk;return}
-  box.insertAdjacentHTML('beforebegin','<button class="pfb" id="pfb"><svg viewBox="0 0 8 14" aria-hidden="true"><path d="M7 1L1 7l6 6"/></svg>Wszystkie karty</button>');if(backSt&&backSt.pf){$('#pfb').lastChild.data='Wróć do Tabeli';$('#pfb').onclick=goBack}else $('#pfb').onclick=pfClose;
+  box.insertAdjacentHTML('beforebegin','<button class="pfb" id="pfb"><svg viewBox="0 0 8 14" aria-hidden="true"><path d="M7 1L1 7l6 6"/></svg>Wróć</button>');$('#pfb').setAttribute('aria-label',backSt&&backSt.pf?'Powrót do Tabeli':'Powrót do wszystkich kart');if(backSt&&backSt.pf){$('#pfb').onclick=goBack}else $('#pfb').onclick=pfClose;
   const b=[...r.querySelectorAll('button')].find(x=>x.dataset.n===pfO);if(b.getAttribute('aria-pressed')!=='true')b.click();v.querySelectorAll('.flip').forEach(f=>f.getAnimations().forEach(a=>a.cancel()));
   wsO=true;wsCards(v);$('#wst').insertAdjacentHTML('beforebegin','<div class="w" id="pfl"></div>');pfLot();r.addEventListener('click',e=>{if(e.target.closest('button')){pfO=wsNm();pfLot()}})}
 /* ---- Tabela → Rekordy ---- */
