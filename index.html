@@ -295,6 +295,9 @@ body.lockleg #gx-xmas{height:20px;opacity:.9}
 .gx-odp b{font-size:18px;color:#fff}.gx-odp small{opacity:.7;font-size:11px}
 .gx-odn{margin-top:6px}
 </style>
+<style>#v-tabela .scroll{overflow-x:auto!important;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}#v-tabela .scroll::-webkit-scrollbar{display:none}
+.swk{height:32px;margin:0;display:flex;align-items:center;gap:10px;touch-action:none;cursor:pointer}.swk[hidden]{display:none}.swk i{position:relative;flex:1;height:8px;border-radius:4px;background:#26345c}.swk i::after{content:'';position:absolute;inset:0 auto 0 var(--l,0%);width:var(--w,50%);border-radius:4px;background:var(--gold)}
+@media (min-width:641px){#v-tabela .scroll.sw th.nmh,#v-tabela .scroll.sw td.nmc{position:sticky;left:0;z-index:3;background:var(--bg)}#v-tabela .scroll.sw.ruch td.nmc{box-shadow:10px 0 12px -10px #000}}@media (max-width:389px){#v-tabela .meta .fm{width:20px!important;height:20px!important;font-size:12.5px!important;border-radius:5px}#v-tabela .meta .fmw{gap:2px!important}#v-tabela table .who .av{width:36px;height:36px}#v-tabela table .who{gap:6px}#v-tabela td.pk{padding-left:2px;padding-right:2px}}</style>
 </head>
 <body>
 <style>
@@ -1898,5 +1901,13 @@ render();
 
 try{xmasInit()}catch(e){}
 </script>
+<script>/* pasek przesuwania nad szeroką tabelą */
+(()=>{const V=document.getElementById('v-tabela'),P={};if(!V)return;
+function pasek(s,i){const k=(s.querySelector('table')||{}).className+'|'+(document.querySelector('#tday')||{}).value+'|'+i;const b=document.createElement('div');b.className='swk';b.setAttribute('aria-hidden','true');b.innerHTML='<i></i>';s.before(b);const t=b.firstChild;
+ const up=()=>{const m=s.scrollWidth-s.clientWidth,o=m>2;b.hidden=!o;s.classList.toggle('sw',o);s.classList.toggle('ruch',s.scrollLeft>4);if(!o)return;t.style.setProperty('--w',s.clientWidth/s.scrollWidth*100+'%');t.style.setProperty('--l',s.scrollLeft/s.scrollWidth*100+'%')};
+ s.addEventListener('scroll',()=>{P[k]=s.scrollLeft;up()},{passive:true});const go=e=>{const r=t.getBoundingClientRect();s.scrollLeft=((e.clientX-r.left)/r.width)*s.scrollWidth-s.clientWidth/2};
+ b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);go(e);b.onpointermove=go};b.onpointerup=b.onpointercancel=()=>{b.onpointermove=null};
+ if(P[k])s.scrollLeft=P[k];up();new ResizeObserver(up).observe(s)}
+const all=()=>V.querySelectorAll('.scroll').forEach((s,i)=>{if(!s.dataset.swk){s.dataset.swk=1;pasek(s,i)}});new MutationObserver(all).observe(V,{childList:true,subtree:true});all()})();</script>
 </body>
 </html>
