@@ -54,7 +54,7 @@
     ['t12', 'l12', 'g', 'x01', 'Dwanaście lotek', 'Skończ leg 301 w najwyżej 12 lotkach.', (c, s) => s.done && c.r.start === 301 && s.n <= 12],
     ['td80', 'dom', 'g', 'dbl', 'Król doubli', 'Przejdź „Kończenie doublem” w najwyżej 80 lotkach.', (c, s) => s.done && s.n <= 80],
     ['td4', 's4', 'g', 'dbl', 'W gazie', 'Traf 4 double z rzędu.', c => seria(c.ev) >= 4],
-    ['tb', 'wb', 's', 'dbl', 'Bullem do domu', 'Traf kończącego bulla pierwszą lotką.', (c, s) => s.done && s.per[20] === 1]
+    ['tb', 'wb', 's', 'dbl', 'Kropka nad i', 'Traf kończącego bulla pierwszą lotką.', (c, s) => s.done && s.per[20] === 1]
   ].map(([id, a, t, m, nm, ds, f]) => ({ id, a, t, m, nm, ds, f }));
   let nowe = null, noweT = 0;
   function trofea(m, c, s) { /* cofnięcie lotki, która dała trofeum, zabiera je */
