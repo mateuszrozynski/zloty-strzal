@@ -316,12 +316,12 @@ body.lockleg #gx-xmas{height:20px;opacity:.9}
 })();</script>
 <script type="module" src="fb.js?v=16"></script>
 <script src="ruch.js?v=33" defer></script>
-<link rel="stylesheet" href="start.css?v=34">
+<link rel="stylesheet" href="start.css?v=35">
 <link rel="stylesheet" href="trening.css?v=2">
 <script src="trening.js?v=2" defer></script>
-<script src="start.js?v=34" defer></script>
-<link rel="stylesheet" href="zdalna.css?v=28">
-<script src="zdalna.js?v=28" defer></script>
+<script src="start.js?v=35" defer></script>
+<link rel="stylesheet" href="zdalna.css?v=30">
+<script src="zdalna.js?v=30" defer></script>
 <style>
 html.zs-ro nav button[data-v="gra"],html.zs-ro #v-gra,html.zs-ro #gres{display:none!important}
 body:not(.lockleg){padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
@@ -2888,7 +2888,7 @@ function plcDraw(d,mx,first){const o=document.querySelector('#zs-sp');if(!o)retu
   if(!matchMedia('(prefers-reduced-motion:reduce)').matches)b.querySelector('polyline').animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:900,delay:first?380:0,fill:'backwards',easing:'ease-out'})}
 window.zsUI={plc:plcDraw,get view(){return view},get tabMode(){return tabMode},get tabDay(){return tabDay},get tours(){return tours},get legs(){return legs},get players(){return players},openT,DET,tourPts,dayOvr,ratings,seasonData,league,stats,imgOf,avatar,fmtD,r0,plL,esc,openPanel,get det(){return DET}};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{backSt=null;backBtn();view=b.dataset.v;pfO=null;if(view==='tabela'){tabMode='sezon';tabDay=null}document.querySelectorAll('nav button').forEach(x=>x.toggleAttribute('aria-current',x===b));document.querySelectorAll('nav button').forEach(x=>x===b?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));render()});
-document.querySelector('nav button[data-v="'+view+'"]')?.setAttribute('aria-current','page');window.zsApp={trofeum:(a,on)=>{tfDefs();return tfArt(a,on)},coHint:(...a)=>coHint(...a),thud:m=>thud(m),win:()=>vPlay([['x','win2','now']]),get voice(){return voiceMode},set voice(v){voiceMode=v;try{localStorage.setItem('zs_voice',v)}catch(e){}if(v==='off')vStop();else this.audioOn()},get cur(){return cur},set cur(v){cur=v},get tours(){return tours},get players(){return players},get view(){return view},get db(){return db},set mult(v){mult=v},set legHold(v){legHold=v},set legMsg(v){legMsg=v},sim:(...a)=>sim(...a),announce:(...a)=>announce(...a),render:()=>render(),audioOn:()=>{try{if(voiceMode==='off')return;acOn();vUnlock();vElems();vLoad()}catch(e){}}};
+document.querySelector('nav button[data-v="'+view+'"]')?.setAttribute('aria-current','page');window.zsApp={trofeum:(a,on)=>{tfDefs();return tfArt(a,on)},coHint:(...a)=>coHint(...a),thud:m=>thud(m),win:()=>vPlay([['x','win2','now']]),get voice(){return voiceMode},set voice(v){voiceMode=v;try{localStorage.setItem('zs_voice',v)}catch(e){}if(v==='off')vStop();else this.audioOn()},get cur(){return cur},set cur(v){cur=v},get tours(){return tours},get players(){return players},get legs(){return legs},get TF(){try{return TF}catch(e){return null}},get TFB(){try{return TFB}catch(e){return null}},get view(){return view},get db(){return db},set mult(v){mult=v},set legHold(v){legHold=v},set legMsg(v){legMsg=v},sim:(...a)=>sim(...a),announce:(...a)=>announce(...a),render:()=>render(),audioOn:()=>{try{if(voiceMode==='off')return;acOn();vUnlock();vElems();vLoad()}catch(e){}}};
 render();
 (async()=>{try{db=await window.claude?.use?.('db')}catch(e){db=null}
   if(db)bindDb();else $('#sync').textContent='tryb offline – wyniki się nie zapiszą'})();

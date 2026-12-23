@@ -68,7 +68,7 @@
           '<div class="zst-sec">Twoje mecze</div>';
         if (mine === null) h += '<div class="zst-card mut">Wczytuję…</div>';
         else if (!mine.length) h += '<div class="zst-card mut">' + (owner ? 'Nie ma jeszcze meczów zdalnych. Załóż pierwszy poniżej.' : 'Nie masz jeszcze meczu. Wpisz kod od organizatora powyżej.') + '</div>';
-        else mine.forEach(m => { h += tile('open:' + m.id, IC.remote, m.name, (m.players || []).join(' vs ') || 'Mecz zdalny'); if (owner && del === m.id) h += '<div class="zst-card"><b>Usunąć ten mecz?</b><p class="mut">Zniknie u obu graczy razem z wynikami. Tego nie cofniesz.</p><div class="zst-row"><button class="zst-btn sec" data-delno="1">Zostaw</button><button class="zst-btn usun" data-delok="' + esc(m.id) + '">Usuń</button></div></div>'; else if (owner) h += '<div class="zst-row zst-lnk"><button class="zst-btn sec" data-lnk="' + esc(m.id) + '" data-nm="' + esc(m.name) + '">Link-zaproszenie</button><button class="zst-btn sec zst-del" data-del="' + esc(m.id) + '">Usuń</button></div>' });
+        else mine.forEach(m => { h += tile('open:' + m.id, IC.remote, m.name, (m.players || []).join(' vs ') || 'Mecz zdalny').replace('</span></button>', '</span><em class="zst-go' + (m.act ? ' on' : '') + '">' + (m.act ? 'Kontynuuj' : 'Zagraj') + '</em></button>'); if (owner && del === m.id) h += '<div class="zst-card"><b>Usunąć ten mecz?</b><p class="mut">Zniknie u obu graczy razem z wynikami. Tego nie cofniesz.</p><div class="zst-row"><button class="zst-btn sec" data-delno="1">Zostaw</button><button class="zst-btn usun" data-delok="' + esc(m.id) + '">Usuń</button></div></div>'; else if (owner) h += '<div class="zst-row zst-lnk zst-mini"><button class="zst-btn sec" data-lnk="' + esc(m.id) + '" data-nm="' + esc(m.name) + '">Link-zaproszenie</button><button class="zst-btn sec zst-del" data-del="' + esc(m.id) + '">Usuń</button></div>' });
         if (owner) {
           if (made) {
             h += '<div class="zst-card"><b class="ok">Mecz założony ✓</b><p class="mut">Każdy gracz loguje się u siebie swoim kontem, dołącza kodem albo linkiem i klika swoje imię. Dopóki gracz nie dołączy, nikt nie wpisuje rzutów za niego.</p>' +
@@ -78,7 +78,7 @@
             h += '<div class="zst-sec">Nowy mecz zdalny</div><div class="zst-card"><form id="zstnew">' +
               '<input id="zstn" placeholder="Nazwa, np. Paweł vs Toczek" maxlength="40" required>' +
               '<input id="zstp1" placeholder="Gracz 1" maxlength="20" required><input id="zstp2" placeholder="Gracz 2" maxlength="20" required>' +
-              '<label class="mut zst-chk"><input type="checkbox" id="zstme" checked> Gracz 1 to ja (rzucam z tego konta)</label>' +
+              '<div class="zst-q"><b>Grasz w tym meczu?</b><label class="zst-chk"><input type="radio" name="zstme" value="1"> Tak, jestem Graczem 1</label><label class="zst-chk"><input type="radio" name="zstme" value="0"> Nie, tylko zakładam mecz</label></div>' +
               '<p class="mut">Format (301/501, single/double out, liczbę legów) wybieracie przy starcie gry, jak w Złotym Strzale.</p>' +
               '<button class="zst-btn"' + (busy ? ' disabled' : '') + '>' + (busy ? 'Zakładam…' : 'Załóż mecz i daj link') + '</button></form></div>';
           }
@@ -109,7 +109,7 @@
     const g = $('#zstg'); if (g) g.onclick = () => z.login().catch(e => { msg = 'Nie udało się zalogować: ' + (e.code || e.message); draw() });
     const f = $('#zstf'); if (f) f.onsubmit = e => { e.preventDefault(); z.loginEmail($('#zste').value.trim(), $('#zstp').value).catch(e => { msg = 'Nie udało się zalogować: ' + (e.code || e.message); draw() }) };
     const jf = $('#zstj'); if (jf) jf.onsubmit = e => { e.preventDefault(); join($('#zstjc').value) };
-    const nf = $('#zstnew'); if (nf) nf.onsubmit = e => { e.preventDefault(); create($('#zstn').value.trim(), [$('#zstp1').value.trim(), $('#zstp2').value.trim()], $('#zstme').checked) };
+    const nf = $('#zstnew'); if (nf) nf.onsubmit = e => { e.preventDefault(); { const r = root.querySelector('input[name=zstme]:checked'); if (!r) { const q = root.querySelector('.zst-q'); if (q) { q.classList.add('bad'); q.scrollIntoView({ block: 'center', behavior: 'smooth' }) } if (window.zsMsg) window.zsMsg('Zaznacz, czy grasz w tym meczu.'); return } create($('#zstn').value.trim(), [$('#zstp1').value.trim(), $('#zstp2').value.trim()], r.value === '1') } };
     const sh = $('#zstshare'); if (sh) sh.onclick = () => { if (navigator.share) navigator.share({ title: made.name, text: 'Zagrajmy w darta na odległość: ' + made.name + (made.code ? '. Kod meczu: ' + made.code + ' (apka → Mecz zdalny → Dołącz do meczu)' : ''), url: made.link }).catch(() => {}); else copy() };
     const cp = $('#zstcopy'); if (cp) cp.onclick = copy;
     root.querySelectorAll('[data-lnk]').forEach(b => b.onclick = async () => {
@@ -139,7 +139,7 @@
     try { const u = await F.getDoc(F.doc(fs, 'users', uid)); if (u.exists()) (u.data().leagues || []).forEach(x => ids.add(x)) } catch (e) {}
     if (uid === window.ZS_OWNER) { try { (await F.getDocs(F.query(F.collection(fs, 'leagues'), F.where('remote', '==', true)))).forEach(d => ids.add(d.id)) } catch (e) {} }
     const out = [];
-    for (const id of ids) { try { const d = await F.getDoc(F.doc(fs, 'leagues', id)); if (d.exists()) { const x = d.data(); out.push({ id, name: x.name || id, players: x.players || [], at: x.createdAt || 0 }) } } catch (e) {} }
+    for (const id of ids) { try { const d = await F.getDoc(F.doc(fs, 'leagues', id)); if (d.exists()) { const x = d.data(); let act = false; try { act = !(await F.getDocs(F.query(F.collection(fs, 'leagues', id, 'tournaments'), F.where('status', '==', 'active')))).empty } catch (e) {} out.push({ id, name: x.name || id, players: x.players || [], at: x.createdAt || 0, act }) } } catch (e) {} }
     mine = out.sort((a, b) => b.at - a.at); draw();
   }
   async function join(txt) {
