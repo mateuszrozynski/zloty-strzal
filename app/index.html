@@ -768,6 +768,18 @@ html body .zs .po .m1{padding:14px 5px 24px}html body .zs .po .m2{padding:12px 5
 @media(max-width:379px){#v-tabela .tbk{grid-template-columns:29px 29px 26px}.tbk>span{grid-template-columns:7px 1fr;gap:2.5px}.tbk i{width:7px!important;height:7px}.tbk b{font-size:13.5px}}
 </style>
 <style>html body .kpit .ks-out button{gap:12px;justify-items:start}.ks-out .kzp{display:grid;gap:6px;text-align:left}.ks-out .kzp small{font:500 12.5px/1.25 Montserrat,sans-serif;color:#b9c0d8;letter-spacing:0}.ks-out [aria-pressed=true] .kzp small{color:#3d300f;font-weight:600}</style>
+<style>.wkt.twt button{grid-column:span 3!important}html body .twl button{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) 8px;gap:10px;align-items:center;width:100%;min-height:52px;margin:0;padding:6px 0;border:0;border-radius:0;background:none;box-shadow:none;color:#d5daea;font:600 15px/1.2 Montserrat,sans-serif;text-align:left}
+.twl button+button{border-top:1px solid rgba(255,255,255,.09)!important}.twl button small{font:500 13px/1.3 Montserrat,sans-serif;color:#aab2cc;text-align:center}.twl button span:nth-of-type(2){text-align:right}.twl .twv{color:#f5d98f}.twl span:nth-of-type(2).twv{color:#9dbaff}</style>
+<style>/* wycięte zdjęcia zawodników: ten sam kadr co ósemka */
+img[src^="data:image/webp;charset=zsk"]{--s:1;--y:125;--x:200}
+html body.zsl.lockleg #v-gra #hero>img[src^="data:image/webp;charset=zsk"]{--u:min(calc(67cqw/400),calc((100cqh - 56px)/452));--e:308;--cx:27cqw}
+html body.zsl.lockleg #v-gra #hero>img[src^="data:image/webp;charset=zsk"]{position:absolute !important;width:calc(400*var(--s)*var(--u)) !important;max-width:none !important;height:auto !important;max-height:none !important;min-height:0 !important;right:auto !important;bottom:auto !important;margin:0 !important;top:calc(100% - (var(--e) + var(--y)*var(--s))*var(--u)) !important;left:calc(var(--cx) - var(--x)*var(--s)*var(--u)) !important;-webkit-mask-image:linear-gradient(#000 calc((var(--e) - 85 + var(--y)*var(--s))*var(--u)),transparent calc((var(--e) + var(--y)*var(--s))*var(--u))) !important;mask-image:linear-gradient(#000 calc((var(--e) - 85 + var(--y)*var(--s))*var(--u)),transparent calc((var(--e) + var(--y)*var(--s))*var(--u))) !important}
+.zs .hero2 .ph[src^="data:image/webp;charset=zsk"]{--u:.58px;--e:308;--cx:50%}
+.zs .hero2 .ph[src^="data:image/webp;charset=zsk"]{position:absolute;width:calc(400*var(--s)*var(--u));max-width:none;height:auto;max-height:none;min-height:0;right:auto;bottom:auto;margin:0;top:calc(100% - (var(--e) + var(--y)*var(--s))*var(--u));left:calc(var(--cx) - var(--x)*var(--s)*var(--u));-webkit-mask-image:linear-gradient(#000 calc((var(--e) - 85 + var(--y)*var(--s))*var(--u)),transparent calc((var(--e) + var(--y)*var(--s))*var(--u)));mask-image:linear-gradient(#000 calc((var(--e) - 85 + var(--y)*var(--s))*var(--u)),transparent calc((var(--e) + var(--y)*var(--s))*var(--u)))}
+html body.zsk .lpc img[src^="data:image/webp;charset=zsk"]{aspect-ratio:400/430;object-fit:cover;object-position:50% 0}
+@container (max-height:315px){html body.zsl.lockleg #v-gra #hero>img[src^="data:image/webp;charset=zsk"]{--u:min(calc(63cqw/400),calc(97cqh/434));--e:284;--cx:29cqw}}
+#kpadd .kpf.wyc{background-size:128%;background-position:50% 12%;background-color:#2d3c74}
+</style>
 </head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="kfx" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncA type="linear" slope="1.14" intercept="-.12"/></feComponentTransfer></filter></svg>
 <div class="zs-testbar">TRYB TESTOWY – zapisy tylko na tym urządzeniu</div>
@@ -1669,7 +1681,7 @@ document.addEventListener('click',()=>{if(shEnd)shEnd()},true);
 /* ---- ekran Gra: Kokpit ---- */
 const KP_START='Game on!';
 const KP_P={orzech:[.98,193,144],mati:[.98,203,111],pionek:[1.03,188,131],tomek:[.92,221,113],przemek:[1,200,114],siwy:[.95,193,130],pablo:[1.04,216,128],mlody:[1.06,195,116],soprano:[1,200,136]}; // kadr: skala, środek oczu x/y przy szerokości 400
-function kpFig(nm,u,cx,eye,un='cqw'){const im=imgOf(nm),m=im&&im.match(/^img\/([a-z]+)_p\.webp/),k=m&&KP_P[m[1]];if(!im)return `<b class="kin">${esc(String(nm).slice(0,1))}</b>`;
+function kpFig(nm,u,cx,eye,un='cqw'){const im=imgOf(nm),m=im&&im.match(/^img\/([a-z]+)_p\.webp/),k=m?KP_P[m[1]]:im&&im.startsWith(ZSK)?[1,200,125]:null;if(!im)return `<b class="kin">${esc(String(nm).slice(0,1))}</b>`;
   if(!k)return `<img class="kpc" src="${im}" alt="">`;const [s,x,y]=k,c=v=>v.toFixed(2)+un;return `<img class="kpf" src="${im}" alt="" style="width:${c(400*s*u)}!important;left:${c(cx-x*s*u)};top:${c(eye-y*s*u)}">`}
 const kpFace=nm=>`<span class="kfc">${kpFig(nm,.325,50,55)}</span>`;
 const kpGr=n=>n===1?'gracz':(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?'gracze':'graczy';
@@ -1701,13 +1713,18 @@ const kpNewT=sel=>{const vis=players.filter(p=>!HIDE.includes(p.name)&&!p.hidden
   <div class="kt k6"><span class="kl" id="kq2">Zakończenie</span>${seg('out','out',['single','double'])}</div></div>`};
 const kpDzis=()=>{const x=document.getElementById('kpd'),t=x&&kpDay(setup.date);if(x&&x.textContent!==t)x.textContent=t};document.addEventListener('visibilitychange',kpDzis);setInterval(kpDzis,30000);
 let kEdit=false;
+/* zdjęcie zawodnika: podgląd i wycinanie tła (wyt/foto.js) pobierane dopiero tutaj; bez niego zostaje zwykłe zmniejszone zdjęcie */
+const ZSK='data:image/webp;charset=zsk';
+function zsFotoZw(f){return new Promise(ok=>{const u=URL.createObjectURL(f),im=new Image();im.onerror=()=>{URL.revokeObjectURL(u);ok(null)};im.onload=()=>{const sc=Math.min(1,320/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);let x=c.toDataURL('image/webp',.82);if(!x.startsWith('data:image/webp'))x=c.toDataURL('image/jpeg',.82);ok({url:x,cut:false})};im.src=u})}
+let zsFotoL=null;
+async function zsFoto(f){try{if(!window.zsFotoOkno){zsFotoL=zsFotoL||new Promise((ok,no)=>{const s=document.createElement('script');s.src='wyt/foto.js?v=1';s.onload=ok;s.onerror=()=>{s.remove();no(Error('foto.js'))};document.head.appendChild(s);setTimeout(()=>no(Error('czas')),15000)});await zsFotoL}return await window.zsFotoOkno(f)}catch(e){zsFotoL=null;return zsFotoZw(f)}}
 function kpForm(e0,tid){let gosc=true;const o=$('#kpadd');if(o)o.remove();const d=document.createElement('div');d.id='kpadd';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Dodaj zawodnika');let foto=null;
   d.innerHTML=`<div class="kpx"><div class="kph"><h3>Nowy zawodnik</h3><button id="kpno" aria-label="Zamknij"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
   <div class="kpt"><label class="kpf" aria-label="Dodaj zdjęcie"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg><span>Zdjęcie</span><input type="file" accept="image/*" hidden></label><input id="kpnm" type="text" placeholder="Ksywa" aria-label="Ksywa" maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></div>
   <div class="kps"><button data-g="1">Gość</button><button data-g="0">Członek ligi</button></div><p class="kpe" role="alert" hidden></p><div class="kpr"><button class="btn" id="kpok" disabled>Dodaj</button></div></div>`;
   document.body.appendChild(d);const nm=d.querySelector('#kpnm'),er=d.querySelector('.kpe'),S=d.querySelectorAll('.kps button'),set=()=>{S.forEach(b=>b.setAttribute('aria-pressed',(b.dataset.g==='1')===gosc));d.querySelector('.kps').classList.toggle('cz',!gosc)},close=()=>{nm.blur();d.remove()},err=m=>{er.textContent=m;er.hidden=false;nm.focus({preventScroll:true})};set();
-  S.forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>{gosc=b.dataset.g==='1';set()}});d.querySelector('#kpno').onclick=close;d.onclick=e=>{if(e.target===d)close()};d.onkeydown=e=>{if(e.key==='Escape')close()};nm.oninput=()=>{er.hidden=true;d.querySelector('#kpok').disabled=!nm.value.trim()};nm.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}};
-  d.querySelector('[type=file]').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onerror=()=>err('Nie udało się wczytać zdjęcia.');im.onload=()=>{const sc=Math.min(1,320/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);foto=c.toDataURL('image/webp',.82);if(!foto.startsWith('data:image/webp'))foto=c.toDataURL('image/jpeg',.82);const F=d.querySelector('.kpf');F.classList.add('on');F.style.backgroundImage=`url(${foto})`};im.src=fr.result};fr.readAsDataURL(f)};
+  S.forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>{gosc=b.dataset.g==='1';set()}});d.querySelector('#kpno').onclick=close;d.onclick=e=>{if(e.target===d)close()};d.onkeydown=e=>{if(e.key==='Escape'&&!$('#zsfo'))close()};nm.oninput=()=>{er.hidden=true;d.querySelector('#kpok').disabled=!nm.value.trim()};nm.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}};
+  d.querySelector('[type=file]').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;const r=await zsFoto(f);if(!d.isConnected||!r)return;foto=r.url;const F=d.querySelector('.kpf');F.classList.add('on');F.classList.toggle('wyc',r.cut);F.style.backgroundImage=`url("${foto}")`};
   const add=()=>{const n=nm.value.trim().replace(/\s+/g,' ');if(!n)return err('Wpisz ksywę.');if(players.some(p=>!p.hidden&&p.name.toLowerCase()===n.toLowerCase()))return err(`${n} już jest na liście.`);
     const id=n.toLowerCase().replace(/[^a-z0-9ąćęłńóśźż]+/g,'-')+'-'+uid().slice(-3),o={name:n,league:!gosc,order:players.length+1};if(foto)o.photo=foto;if(gosc)gOpen=true;const tt=tid&&tours.find(x=>x.id===tid);if(tt){tt.players=tt.players.concat(n);save('tournaments/'+tt.id,strip(tt));if(cur&&cur.tid===tt.id&&cur.ev.length)zsInfo(`${n} wchodzi od lega ${cur.legNo+1}.`)}else setup.sel.push(id);players.push({id,...o});save('players/'+id,o);close();render();const k=document.querySelector(tt?`#v-gra .kz[data-tg="${CSS.escape(n)}"]`:`#v-gra .kz[data-id="${CSS.escape(id)}"]`);if(k)k.scrollIntoView({block:'nearest',behavior:'smooth'})};
   d.querySelector('#kpok').onclick=add;nm.focus({preventScroll:true})}
@@ -1733,7 +1750,7 @@ function kpLiveQ(t){{const ka=$('#kaddt');if(ka)ka.onclick=()=>kpForm(null,t.id)
   document.querySelectorAll('#v-gra .kq').forEach(k=>{const p=k.dataset.kq,s=qStats[p];zqT.set(k,(s?`<p>${[s.rank?s.rank+'. miejsce w tabeli':'',s.pts!=null?s.pts+' pkt w tabeli':'','OVR '+(s.ovr??'–')].filter(Boolean).join(' · ')}</p>${s.legW!=null?`<p>Wygrane legi: ${s.legW}</p>`:''}${s.form?`<p>Ostatnie turnieje: ${s.form}</p>`:''}`:'<p>Brak danych w sezonie.</p>'))})}
 /* wejście w leg 1 po „Game on!”: ekran lega jest już gotowy pod spodem, nakładka tylko go odsłania */
 function kpGo(nm){const old=document.getElementById('zk-go');if(old)old.remove();const h=innerHeight,o=document.createElement('div');o.id='zk-go';const im=imgOf(nm);
-  o.innerHTML=`<div class="kgl"></div><div class="klr">Leg 1</div><div class="kph">${im&&!/^img\//.test(im)||!im?`<span class="kfc">${kpFig(nm)}</span>`:kpFig(nm,Math.min(1.1,h*.00125),innerWidth/2,h*.34,'px')}</div><div class="kpb"></div><div class="kwo"><b>${esc(nm)}</b><small>zaczyna</small></div>`;
+  o.innerHTML=`<div class="kgl"></div><div class="klr">Leg 1</div><div class="kph">${!im||!/^img\//.test(im)&&!im.startsWith(ZSK)?`<span class="kfc">${kpFig(nm)}</span>`:kpFig(nm,Math.min(1.1,h*.00125),innerWidth/2,h*.34,'px')}</div><div class="kpb"></div><div class="kwo"><b>${esc(nm)}</b><small>zaczyna</small></div>`;
   let k=0;const end=()=>{if(k)return;k=1;o.classList.add('out');setTimeout(()=>o.remove(),190)};['click','touchstart','touchend','pointerdown'].forEach(e=>o.addEventListener(e,x=>{x.stopPropagation();if(e==='click'){x.preventDefault();end()}}));
   document.body.append(o);setTimeout(end,1350)}
 function renderGra(){
@@ -1750,10 +1767,7 @@ function renderGra(){
       const used=tours.some(t=>(t.players||[]).includes(pl.name));zsPyt(`Usunąć z listy: ${esc(pl.name)}?`,used?'Rozegrane turnieje i punkty zostają.':'Tego nie cofniesz.',()=>{setup.sel=setup.sel.filter(x=>x!==id);
       if(db){used?db.doc('players/'+id).set({...Object.fromEntries(Object.entries(pl).filter(([k])=>k!=='id')),hidden:true}):db.doc('players/'+id).delete()}
       players=players.filter(p=>p.id!==id);render()})});
-    el.querySelectorAll('[data-ph]').forEach(inp=>inp.onchange=()=>{const f=inp.files&&inp.files[0],id=inp.dataset.ph,pl=players.find(p=>p.id===id);if(!f||!pl)return;
-      const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const M=320,sc=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-        let u=c.toDataURL('image/webp',.82);if(!u.startsWith('data:image/webp'))u=c.toDataURL('image/jpeg',.82);
-        pl.photo=u;if(db)db.doc('players/'+id).set({...Object.fromEntries(Object.entries(pl).filter(([k])=>k!=='id'))}).catch(()=>{legMsg='Nie udało się zapisać zdjęcia.';render()});render()};im.src=fr.result};fr.readAsDataURL(f)});
+    el.querySelectorAll('[data-ph]').forEach(inp=>inp.onchange=async()=>{const f=inp.files&&inp.files[0],id=inp.dataset.ph;inp.value='';if(!f)return;const r=await zsFoto(f),pl=players.find(p=>p.id===id);if(!r||!pl)return;pl.photo=r.url;if(db)db.doc('players/'+id).set({...Object.fromEntries(Object.entries(pl).filter(([k])=>k!=='id'))}).catch(()=>{legMsg='Nie udało się zapisać zdjęcia.';render()});render()});
     $('#tstart').onclick=()=>{const id=uid();const names=sel.map(i=>players.find(p=>p.id===i).name);
       const D0=setup.date;save('tournaments/'+id,{date:D0,players:names,status:'active',legsTarget:setup.legs,start:setup.start,out:setup.out,createdAt:Date.now()});setup.sel=[];
       tours.unshift({id,date:D0,players:names,status:'active',legsTarget:setup.legs,start:setup.start,out:setup.out,createdAt:Date.now()});refGameOn();legHold=false;cur={tid:id,legNo:1,order:names.slice(),ev:[],date:tours[0].date,...rulesOf(tours[0])};mult=1;legMsg='';keep();render();try{kpGo(names[0])}catch(e){}};{const s0=$('#shuf0');s0.onclick=()=>{for(let i=sel.length-1;i>0;i--){const a=new Uint32Array(1);crypto.getRandomValues(a);const j=a[0]%(i+1);[sel[i],sel[j]]=[sel[j],sel[i]]}pickUI(el);shRoll(s0)}}
@@ -2022,7 +2036,7 @@ function league(tsIn){
 function seasonSel(){const ys=years();return ys.length>1?`<label>Sezon <select id="season">${ys.map(y=>`<option ${y===seasonData().y?'selected':''}>${y}</option>`).join('')}</select></label>`:''}
 function bindSeason(){const s=$('#season');if(s)s.onchange=e=>{season=e.target.value;render()}}
 let tabMode='sezon', tabDay=null;
-const avatar=(nm,i)=>{const im=imgOf(nm),fm=im&&String(im).match(/^img\/([a-z]+)_p\.webp/);if(fm&&KP_P[fm[1]])return `<span class="av g${i<3?i+1:0} avtw">${kpFig(nm,.325,50,55)}</span>`;return `<span class="av g${i<3?i+1:0}">${im?`<img class="${tallOf(im)}" src="${im}" alt="" loading="lazy">`:esc(String(nm).slice(0,1))}</span>`};
+const avatar=(nm,i)=>{const im=imgOf(nm),fm=im&&String(im).match(/^img\/([a-z]+)_p\.webp/);if(fm&&KP_P[fm[1]]||im&&im.startsWith(ZSK))return `<span class="av g${i<3?i+1:0} avtw">${kpFig(nm,.325,50,55)}</span>`;return `<span class="av g${i<3?i+1:0}">${im?`<img class="${tallOf(im)}" src="${im}" alt="" loading="lazy">`:esc(String(nm).slice(0,1))}</span>`};
 const whoCell=(nm,i,meta='')=>`<td class="nmc"><div class="who">${avatar(nm,i)}<div><div>${esc(nm)}</div>${meta?`<div class="meta">${meta}</div>`:''}</div></div></td>`;
 const openT=new Set();let DC=3;
 let legHold=false;
@@ -2665,23 +2679,45 @@ function vxBind(){document.querySelectorAll('.vxg [data-vn]').forEach(b=>b.oncli
     render();const t=s!=null&&!pfRM()&&document.querySelector(`#v-h2h .wkd .wkf.${'ab'[s]}`);if(!t)return;
     const q=t.getBoundingClientRect(),x=r.left+r.width/2-q.left-q.width/2,y=r.top+r.height/2-q.top-q.height/2;
     t.style.position='relative';t.style.zIndex=5;t.animate([{transform:`translate(${x}px,${y}px) scale(1.15)`},{transform:'none'}],{duration:460,easing:'cubic-bezier(.16,1,.3,1)'}).onfinish=()=>{t.style.position=t.style.zIndex=''}})}
-function renderH2H(){
+/* ---- H2H: towarzyskie ---- */
+let hF=false,hFm=0;
+const twT=()=>tours.filter(t=>t.friendly&&t.status!=='active'&&legs.some(l=>l.tid===t.id)).sort((x,y)=>(x.date+String(x.createdAt||0).padStart(15,'0'))<(y.date+String(y.createdAt||0).padStart(15,'0'))?-1:1);
+const twSw=F=>F.length?`<div class="mults twsw" style="margin:14px 0"><button data-hf="0" aria-pressed="${!hF}">Liga</button><button data-hf="1" aria-pressed="${hF}">Towarzyskie</button></div>`:'';
+const wsN=(n,a,b,c)=>n===1?a:n%10>1&&n%10<5&&(n%100<10||n%100>20)?b:c;
+function twBind(){document.querySelectorAll('#v-h2h [data-hf]').forEach(b=>b.onclick=()=>{hF=b.dataset.hf==='1';wkSeen={};render()})}
+function twData(F,a,b){const o={mA:0,mB:0,lA:0,lB:0,re:0,duo:true,meet:[]};
+  for(const t of F){const tl=legs.filter(l=>l.tid===t.id),r=tourPts(t,tl).filter(x=>tl.some(l=>l.place.includes(x.name))),i=r.findIndex(x=>x.name===a),j=r.findIndex(x=>x.name===b);if(i<0||j<0)continue;
+    let x=0,y=0;for(const l of tl){const p=l.place.indexOf(a),q=l.place.indexOf(b);if(p<0||q<0)continue;p<q?x++:y++}
+    const w=r[i].pts===r[j].pts&&r[i].wins===r[j].wins?0:i<j?1:-1;o.lA+=x;o.lB+=y;w>0?o.mA++:w<0?o.mB++:o.re++;if(r.length>2)o.duo=false;o.meet.push({id:t.id,d:t.date,w,x,y,i:w?i+1:Math.min(i,j)+1,j:w?j+1:Math.min(i,j)+1,n:r.length})}
+  return o}
+function twRender(el,F){const lp=players.filter(p=>p.league!==false&&!p.hidden).map(p=>p.name),gr=[...new Set(F.flatMap(t=>legs.filter(l=>l.tid===t.id).flatMap(l=>l.place)))],
+  N=[...league().map(r=>r.name).filter(n=>lp.includes(n)),...lp].filter((n,i,A)=>A.indexOf(n)===i).concat(gr.filter(n=>!lp.includes(n)).sort((a,b)=>a.localeCompare(b,'pl')));
+  if(!N.includes(hA))hA=null;if(!N.includes(hB)||hB===hA)hB=null;const top=`<h2>Head to head</h2>${twSw(F)}${vxGrid(N)}`,end=()=>{vxBind();twBind()};wkHD=null;
+  if(!hA||!hB){el.innerHTML=top+vxWait();end();return}
+  const o=twData(F,hA,hB),a=hA,b=hB;if(!o.meet.length){el.innerHTML=top+`<div class="zs wk"><div class="g w"><p class="wkn">${esc(a)} i ${esc(b)} nie grali jeszcze razem towarzysko.</p></div></div>`;end();return}
+  const K=[[o.duo?'Wygrane mecze':'Wyżej w meczu',o.mA,o.mB,`${o.meet.length===1&&o.re?'1 mecz, remis':o.meet.length+' '+wsN(o.meet.length,'mecz','mecze','meczów')}${o.re&&o.meet.length>1?`, w tym ${o.re} ${wsN(o.re,'remis','remisy','remisów')}`:''}`],[o.duo?'Wygrane legi':'Wyżej w legu',o.lA,o.lB,`${o.lA+o.lB} ${plL(o.lA+o.lB)}`]];
+  el.innerHTML=top+`<div class="zs wk"><div class="g w"><div class="wkd"><div><span class="wkf a">${avatar(a,9)}</span>${esc(a)}</div><div class="wkg">${wkArc('wkh',['#cfa246','#f5d98f'],'#5b80e6')}<div class="wkc"><b id="wkhn"></b></div></div><div><span class="wkf b">${avatar(b,9)}</span>${esc(b)}</div></div>
+   <p class="wko" id="wkho"></p><div class="wkt twt">${K.map((k,i)=>`<button data-wt="${i}"><b>${k[1]}:${k[2]}</b>${k[0]}</button>`).join('')}</div></div>
+   <div class="g w twl"><h2>${o.meet.length>5?'Ostatnie 5 meczów':'Mecze'}</h2>${o.meet.slice(-5).reverse().map(m=>{const z=m.n>2,A=z?m.i+'. miejsce':m.x+' '+plL(m.x),B=z?m.j+'. miejsce':m.y+' '+plL(m.y);return `<button data-tw="${esc(m.id)}" aria-label="${fmtD(m.d)}: ${esc(a)} ${A}, ${esc(b)} ${B}. Otwórz"><span class="${m.w>0?'twv':''}">${A}</span><small>${fmtD(m.d)}${m.w?'':'<br>remis'}</small><span class="${m.w<0?'twv':''}">${B}</span><svg class="wkrc" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6"/></svg></button>`}).join('')}</div></div>`;
+  const up=()=>{const [,x,y,s]=K[hFm];$('#wkhn').innerHTML=`<span class="${x>y?'a':''}">${x}</span><i>:</i><span class="${y>x?'b':''}">${y}</span>`;$('#wkho').textContent=s;el.querySelectorAll('[data-wt]').forEach(e=>e.setAttribute('aria-pressed',+e.dataset.wt===hFm));wkSet('wkh',x+y?x/(x+y):.5,.5)};up();
+  el.querySelectorAll('[data-wt]').forEach(e=>e.onclick=()=>{hFm=+e.dataset.wt;up()});el.querySelectorAll('[data-tw]').forEach(e=>e.onclick=()=>fmGo(e.dataset.tw));end()}
+function renderH2H(){const TF=twT();if(!TF.length)hF=false;if(hF){twRender($('#v-h2h'),TF);return}
   const el=$('#v-h2h'),{y}=seasonData(),L=league().filter(r=>r.app>0),names=L.map(r=>r.name);
-  if(names.length<2){el.innerHTML='<h2>Head to head</h2><p>Za mało danych w sezonie.</p>';return}
+  if(names.length<2){el.innerHTML='<h2>Head to head</h2>'+twSw(TF)+'<p>Za mało danych w sezonie.</p>';twBind();return}
   if(!names.includes(hA))hA=null;if(!names.includes(hB)||hB===hA)hB=null;
-  if(!hA||!hB){el.innerHTML=`<h2>Head to head ${esc(y)}</h2><div class="filt">${seasonSel()}</div>${vxGrid(names)}${vxWait()}`;vxBind();bindSeason();return}
+  if(!hA||!hB){el.innerHTML=`<h2>Head to head ${esc(y)}</h2><div class="filt">${seasonSel()}</div>${twSw(TF)}${vxGrid(names)}${vxWait()}`;vxBind();twBind();bindSeason();return}
   const o=h2hData(hA,hB),hS=wkH2(hA,hB);{const e=hS[hS.length-1]||{a:0,b:0};o.sA=e.a;o.sB=e.b}
   const row=(lab,a,b,sub='',bar=true)=>{const s=a+b;return `<div class="hrow"><div class="hl">${lab}</div><div class="hnum"><span class="${a>b?'w':''}">${a}</span><small>${sub}</small><span class="${b>a?'w':''}">${b}</span></div>${bar&&s?`<div class="hbar"><i style="width:${a/s*100}%"></i><i style="width:${b/s*100}%"></i></div>`:''}</div>`};
   const big=(x,nm)=>x?`${esc(nm)}: +${x.df} pkt (${fmtD(x.d).slice(0,5)}, ${x.pA}:${x.pB})`:`${esc(nm)}: –`;
 
-  el.innerHTML=`<h2>Head to head ${esc(y)}</h2><div class="filt">${seasonSel()}</div>
+  el.innerHTML=`<h2>Head to head ${esc(y)}</h2><div class="filt">${seasonSel()}</div>${twSw(TF)}
   ${vxGrid(names)}${o.nt||o.lA+o.lB?`${wkDuel(o,hA,hB)}
   <div class="hrow"><div class="hl">Ostatnie spotkania</div><small class="wkp1">miejsce i pkt do tabeli</small><div class="hlast">${o.meet.slice(-5).reverse().map(m=>`<div><span class="${m.iA<m.iB?'win':''}">${m.iA}. · ${m.pA} pkt</span><span>${fmtD(m.d).slice(0,5)}</span><span class="${m.iB<m.iA?'win':''}">${m.pB} pkt · ${m.iB}.</span></div>`).join('')}</div></div>
   ${o.bigA||o.bigB?`<div class="zs wk"><div class="w pfwh"><h2>Najwyższa wygrana w turnieju</h2><small>różnica pkt do tabeli</small></div>${pfBig(o.bigA,hA,'a')}${pfBig(o.bigB,hB,'b')}</div>`:''}`
   :`<div class="zs wk"><div class="g w"><p class="wkn">Ci gracze nie grali razem w tym sezonie.</p></div></div>`}
 `;
   wkHD={o,a:hA,b:hB,S:hS};
-  vxBind();
+  vxBind();twBind();
 
   bindSeason()}
 /* ---------- Arkusz wyników (15.12) ---------- */

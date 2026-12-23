@@ -1,0 +1,6 @@
+Wycinanie tła działa w całości na telefonie. Użyte składniki (wszystkie wolno używać i rozpowszechniać bezpłatnie):
+- MODNet, https://github.com/ZHKKKe/MODNet, Apache License 2.0. modnet16.b64.txt = ten sam model, wagi zapisane w 16 bitach (mniejszy plik).
+- YuNet, https://github.com/ShiqiYu/libfacedetection.train, BSD 3-Clause, Copyright (c) Shiqi Yu. yunet.b64.txt = bez zmian, zapisany jako tekst.
+- ONNX Runtime Web 1.18.0, https://github.com/microsoft/onnxruntime, MIT, Copyright (c) Microsoft Corporation.
+- jSquash WebP 1.5.0 (libwebp), https://github.com/jamsinclair/jSquash, Apache License 2.0; libwebp BSD 3-Clause, Copyright (c) Google. webp_enc.js przerobiony na zwykły skrypt.
+Pełne teksty: https://www.apache.org/licenses/LICENSE-2.0, https://opensource.org/license/bsd-3-clause, https://opensource.org/license/mit
