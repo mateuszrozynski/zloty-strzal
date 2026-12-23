@@ -317,9 +317,9 @@ body.lockleg #gx-xmas{height:20px;opacity:.9}
 <script type="module" src="fb.js?v=16"></script>
 <script src="ruch.js?v=33" defer></script>
 <link rel="stylesheet" href="start.css?v=38">
-<link rel="stylesheet" href="trening.css?v=3">
-<script src="trening.js?v=3" defer></script>
-<script src="start.js?v=40" defer></script>
+<link rel="stylesheet" href="trening.css?v=4">
+<script src="trening.js?v=4" defer></script>
+<script src="start.js?v=41" defer></script>
 <link rel="stylesheet" href="zdalna.css?v=31">
 <script src="zdalna.js?v=31" defer></script>
 <style>
@@ -2935,7 +2935,7 @@ function plcDraw(d,mx,first){const o=document.querySelector('#zs-sp');if(!o)retu
   if(!matchMedia('(prefers-reduced-motion:reduce)').matches)b.querySelector('polyline').animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:900,delay:first?380:0,fill:'backwards',easing:'ease-out'})}
 window.zsUI={plc:plcDraw,get view(){return view},get tabMode(){return tabMode},get tabDay(){return tabDay},get tours(){return tours},get legs(){return legs},get players(){return players},openT,DET,tourPts,dayOvr,ratings,seasonData,league,stats,imgOf,avatar,fmtD,r0,plL,esc,openPanel,get det(){return DET}};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{backSt=null;backBtn();view=b.dataset.v;pfO=null;if(view==='tabela'){tabMode='sezon';tabDay=null}document.querySelectorAll('nav button').forEach(x=>x.toggleAttribute('aria-current',x===b));document.querySelectorAll('nav button').forEach(x=>x===b?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));render()});
-document.querySelector('nav button[data-v="'+view+'"]')?.setAttribute('aria-current','page');window.zsApp={foto:f=>zsFoto(f),trofeum:(a,on)=>{tfDefs();return tfArt(a,on)},coHint:(...a)=>coHint(...a),thud:m=>thud(m),win:()=>vPlay([['x','win2','now']]),get voice(){return voiceMode},set voice(v){voiceMode=v;try{localStorage.setItem('zs_voice',v)}catch(e){}if(v==='off')vStop();else this.audioOn()},get cur(){return cur},set cur(v){cur=v},get tours(){return tours},get players(){return players},get legs(){return legs},get TF(){try{return TF}catch(e){return null}},get TFB(){try{return TFB}catch(e){return null}},get view(){return view},get db(){return db},set mult(v){mult=v},set legHold(v){legHold=v},set legMsg(v){legMsg=v},sim:(...a)=>sim(...a),announce:(...a)=>announce(...a),render:()=>render(),audioOn:()=>{try{if(voiceMode==='off')return;acOn();vUnlock();vElems();vLoad()}catch(e){}}};
+document.querySelector('nav button[data-v="'+view+'"]')?.setAttribute('aria-current','page');window.zsApp={foto:f=>zsFoto(f),liga:(P,T,A,L)=>{players=P.sort((a,b)=>(a.order??99)-(b.order??99));tours=T.sort((a,b)=>(a.date+(a.createdAt||0))<(b.date+(b.createdAt||0))?1:-1);adj=A;legsDb=L;mergeLegs();const {y,ts}=seasonData(),K=league(),R=ratings();return players.filter(p=>!p.hidden).map(p=>{const i=K.findIndex(x=>x.name===p.name),k=K[i],o=R.find(x=>x.name===p.name);return {id:p.id,name:p.name,liga:p.league!==false,photo:imgOf(p.name),sezon:y,ovr:o?r0(o.ovr):null,miejsce:i+1,pkt:k?k.tot:0,p:k?[k.p1,k.p2,k.p3]:[0,0,0],tur:k?k.app:0,legi:k?k.legW:0}})},karta:n=>tbProf(n),trofeum:(a,on)=>{tfDefs();return tfArt(a,on)},coHint:(...a)=>coHint(...a),thud:m=>thud(m),win:()=>vPlay([['x','win2','now']]),get voice(){return voiceMode},set voice(v){voiceMode=v;try{localStorage.setItem('zs_voice',v)}catch(e){}if(v==='off')vStop();else this.audioOn()},get cur(){return cur},set cur(v){cur=v},get tours(){return tours},get players(){return players},get legs(){return legs},get TF(){try{return TF}catch(e){return null}},get TFB(){try{return TFB}catch(e){return null}},get view(){return view},get db(){return db},set mult(v){mult=v},set legHold(v){legHold=v},set legMsg(v){legMsg=v},sim:(...a)=>sim(...a),announce:(...a)=>announce(...a),render:()=>render(),audioOn:()=>{try{if(voiceMode==='off')return;acOn();vUnlock();vElems();vLoad()}catch(e){}}};
 render();
 (async()=>{try{db=await window.claude?.use?.('db')}catch(e){db=null}
   if(db)bindDb();else $('#sync').textContent='tryb offline – wyniki się nie zapiszą'})();

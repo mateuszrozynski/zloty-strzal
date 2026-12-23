@@ -221,7 +221,7 @@
     for (const k in o.tr || {}) D.tr[k] = suma(D.tr[k], o.tr[k], x => x.k + '|' + x.at, x => x.at);
     keep(); if (root && nav.on && nav.on() && view === 'list') redraw();
   }
-  const pusty = () => { D.cur = {}; D.hist = {}; D.tr = {}; D.del = []; keep() };
+  const pusty = () => { view = 'list'; ask = false; D.cur = {}; D.hist = {}; D.tr = {}; D.del = []; keep() };
   window.zsTrening = { dane, scal, pusty,
     draw(r, n) { nav = n; if (root !== r) { root = r; r.addEventListener('click', e => { if (!nav.on()) return; const b = e.target.closest('button'); if (b && !b.disabled) act(b) }) } redraw() },
     reset(t) { trwale(); view = 'list'; tab = t || 'graj'; ask = false }, simX, simH
@@ -239,7 +239,8 @@
   let szkic = null;
   window.zsProfil = {
     get,
-    kafel() { const p = get(); return `<button class="prw" data-prof="1">${kolo(p)}<span><b>${p ? esc(p.name) : 'Dodaj swój profil'}</b><small>${p ? window.zsKonto.krotko() : 'Ksywa i zdjęcie, bez logowania'}</small></span><em>${p ? 'Edytuj' : 'Dodaj'}</em></button>` },
+    kolo,
+    kafel() { const p = get(); return `<button class="prw" data-prof="1">${kolo(p)}<span><b>${p ? esc(p.name) : 'Dodaj swój profil'}</b><small>${p ? (p.gracz ? 'Gracz ligi Złoty Strzał' : window.zsKonto.krotko()) : 'Ksywa i zdjęcie, bez logowania'}</small></span><em>${p ? p.gracz ? 'Zobacz' : 'Edytuj' : 'Dodaj'}</em></button>` },
     maly() { const p = get(); return `<button class="prm" data-prof="1" aria-label="${p ? 'Twój profil: ' + esc(p.name) : 'Dodaj swój profil'}">${kolo(p)}<span>${p ? esc(p.name) : 'Dodaj profil'}</span></button>` },
     /* dopisuje mnie do listy zawodników na tym telefonie; rozegrane mecze zostają pod ksywą, pod którą były grane */
     doMeczu() {
@@ -270,17 +271,18 @@
         <details class="wid"><summary>Co dokładnie się zapisuje?</summary><p>Ksywa, zdjęcie, które sam dodasz, oraz wyniki i trofea z Treningu. Inni gracze ich nie widzą, dostęp ma tylko Twoje konto i administrator bazy.</p><p>W meczu zdalnym przeciwnik widzi Twoje imię w meczu i rzuty. Zapis z Treningu wyłączysz w swoim profilu.</p></details>
         ${laczy ? '' : '<button class="zst-btn sec" data-w="bez">Graj bez logowania</button><p class="mut wib">Wyniki zostaną wtedy tylko na tym telefonie. Zalogować możesz się później w swoim profilu.</p>'}</div>`;
       const g = root.querySelector('[data-w=google]'), b = root.querySelector('[data-w=bez]');
-      if (g) g.onclick = () => window.zsKonto.wlacz(() => {}); if (b) b.onclick = nav.dalej; nav.bind(root);
+      if (g) g.onclick = () => window.zsKonto.wlacz(Object.assign(() => {}, { cicho: 1 })); if (b) b.onclick = nav.dalej; nav.bind(root);
     },
     czysty() { const p = get() || {}; return !szkic || (szkic.name.trim() === (p.name || '') && szkic.photo === (p.photo || null)) },
     draw(root, nav) {
+      if ((get() || {}).gracz) { window.zsLiga.karta(root, nav); return }
       const p = get() || {}; szkic = szkic || { name: p.name || (nav.nowy && window.ZS && window.ZS.user && String(window.ZS.user.displayName || '').split(' ')[0].slice(0, 20)) || '', photo: p.photo || null };
       root.classList.remove('trgra');
       root.innerHTML = `<div class="zst-in"><button class="zst-back" data-p="back">← Wróć</button><h2>Twój profil</h2><div class="zst-card prf">
         <label class="prz" aria-label="${szkic.photo ? 'Zmień zdjęcie' : 'Dodaj zdjęcie'}">${kolo(szkic.photo ? szkic : null)}<span>${szkic.photo ? 'Zmień zdjęcie' : 'Dodaj zdjęcie'}</span><input type="file" accept="image/*"></label>
         ${szkic.photo ? '<button class="pru" data-p="bez">Usuń zdjęcie</button>' : ''}
         <input id="prn" type="text" placeholder="Ksywa" aria-label="Ksywa" maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done">
-        <button class="zst-btn" data-p="ok">Zapisz</button></div>${window.zsKonto.karta()}</div>`;
+        <button class="zst-btn" data-p="ok">Zapisz</button></div>${window.zsLiga.zacheta()}${window.zsKonto.karta()}</div>`;
       const q = s => root.querySelector(s), n = q('#prn'), ok = q('[data-p=ok]'), re = () => this.draw(root, nav), stan = () => { szkic.name = n.value; ok.disabled = !n.value.trim() };
       n.value = szkic.name; stan(); n.oninput = stan;
       const zapisz = () => {
@@ -290,7 +292,8 @@
         window.zsKonto.zmiana(true); return true;
       }, koniec = () => { if (zapisz()) { szkic = null; nav.back() } };
       ok.onclick = koniec; n.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); koniec() } };
-      root.querySelectorAll('[data-kto]').forEach(b => b.onclick = () => { if (b.dataset.kto === 'nie') { window.zsKonto.wylacz(); re(); return } if (n.value.trim() && (szkic.name.trim() !== p.name || szkic.photo !== (p.photo || null)) && !zapisz()) return; window.zsKonto.wlacz(() => { szkic = null; if (n.isConnected || root.querySelector('#prn')) re() }) });
+      root.querySelectorAll('[data-kto]').forEach(b => b.onclick = () => { if (b.dataset.kto === 'nie') { window.zsKonto.wylacz(); re(); return } if (n.value.trim() && (szkic.name.trim() !== p.name || szkic.photo !== (p.photo || null)) && !zapisz()) return; window.zsKonto.wlacz(() => { if ((get() || {}).gracz) { re(); return } szkic = null; if (n.isConnected || root.querySelector('#prn')) re() }) });
+      const lg = q('[data-lg]'); if (lg) lg.onclick = nav.liga;
       q('[data-p=back]').onclick = () => { szkic = null; nav.back() };
       const u = q('[data-p=bez]'); if (u) u.onclick = () => { szkic.photo = null; re() };
       q('.prz input').onchange = async e => {
@@ -307,42 +310,66 @@
    na tym telefonie; „zs_konto_nie” = uid, który wyłączył zapis. */
 (function () {
   const KEY = 'zs_konto', ls = localStorage, Z = () => window.ZS || {}, uid = () => { try { return ls.getItem(KEY) } catch (e) { return null } };
-  let lacze = false, trwa = false, jeszcze = false, stan = '', czas = 0, tm = 0, czeka = null;
+  let lacze = false, bieg = null, pier = false, jeszcze = false, stan = '', czas = 0, tm = 0, czeka = null;
   const user = () => Z().user, wlasciwy = () => !!(user() && uid() === user().uid);
   const profil = () => window.zsProfil.get(), json = s => { try { return JSON.parse(s || 'null') } catch (e) { return null } };
   const limit = p => Promise.race([p, new Promise((ok, no) => setTimeout(() => no(Error('czas')), 15000))]);
   const status = t => { stan = t; const e = document.querySelector('#kst'); if (e) e.textContent = opis() };
   const opis = () => !wlasciwy() ? '' : stan === 'zle' ? 'Brak połączenia. Dopiszę na konto, gdy wróci internet.' : stan === 'odmowa' ? 'Konto odrzuciło zapis. Wyniki są na razie tylko na tym telefonie.' : czas ? 'Zapisane na koncie ' + new Date(czas).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }) + '.' : 'Zapisuję…';
-  async function sync(pierwszy) {
-    if (!wlasciwy() || !Z().raw) return; if (trwa) { jeszcze = true; return }
-    trwa = true;
+  const sync = pierwszy => { pier = pier || pierwszy === true; if (bieg) { jeszcze = true; return bieg } return bieg = wyslij().finally(() => { bieg = null }) };
+  async function wyslij() {
+    if (!wlasciwy() || !Z().raw) return;
     try {
       do {
-        jeszcze = false; const { F, fs } = Z().raw, id = uid(), ref = F.doc(fs, 'users', id), s = await limit(F.getDocFromServer(ref)), x = s.exists() ? s.data() : {};
+        jeszcze = false; const pierwszy = pier; pier = false; const { F, fs } = Z().raw, id = uid(), ref = F.doc(fs, 'users', id), s = await limit(F.getDocFromServer(ref)), x = s.exists() ? s.data() : {};
         if (!wlasciwy() || uid() !== id) return;
         const cp = json(x.profil), lp = profil(); window.zsTrening.scal(json(x.trening) || {});
         if (cp && cp.name && (!lp || pierwszy || (cp.at || 0) > (lp.at || 0))) { ls.setItem('zs_profil', JSON.stringify(cp)); if (!lp || lp.at !== cp.at) document.dispatchEvent(new CustomEvent('zs-profil')) }
-        pierwszy = false; const o = { trening: JSON.stringify(window.zsTrening.dane()), profil: JSON.stringify(profil()) };
+        const o = { trening: JSON.stringify(window.zsTrening.dane()), profil: JSON.stringify(profil()) };
         if (o.trening !== x.trening || o.profil !== x.profil) await limit(F.setDoc(ref, o, { merge: true }));
         czas = Date.now(); status('ok');
       } while (jeszcze);
     } catch (e) { console.info('konto', e && (e.code || e.message)); status(e && e.code === 'permission-denied' ? 'odmowa' : 'zle') }
-    finally { trwa = false }
   }
+  /* czyje są dane na tym telefonie (także z wyłączonym zapisem) */
+  const czyje = () => { try { return ls.getItem(KEY) || ls.getItem('zs_konto_nie') } catch (e) { return null } };
+  const naBok = k => ls.setItem('zs_kopia_' + k, JSON.stringify({ trening: window.zsTrening.dane(), profil: profil() }));
+  const wyczysc = () => { window.zsTrening.pusty(); ls.removeItem('zs_profil'); ls.removeItem(KEY); window.zsProfil.reset(); czas = 0; stan = '' };
+  const zBoku = id => { const k = json(ls.getItem('zs_kopia_' + id)); if (!k) return; window.zsTrening.scal(k.trening || {}); const p = profil(); if (k.profil && (!p || (k.profil.at || 0) > (p.at || 0))) ls.setItem('zs_profil', JSON.stringify(k.profil)) };
+  const cos = () => { const d = window.zsTrening.dane(); return !!profil() || Object.values(d.hist).some(h => h.length) || Object.values(d.tr).some(h => h.length) };
+  const pytaj = (t, p, tak, nie) => new Promise(ok => {
+    const d = document.createElement('div'); d.className = 'pyt'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
+    d.innerHTML = `<div><b>${t}</b><p>${p}</p><button data-o="1">${tak}</button><button data-o="">${nie}</button></div>`; document.body.appendChild(d);
+    d.querySelectorAll('button').forEach(b => b.onclick = () => { d.remove(); ok(!!b.dataset.o) }); d.querySelector('button').focus({ preventScroll: true });
+  });
   async function polacz(gotowe, sam) {
-    const u = user(), byl = uid(); if (!u) return;
+    const u = user(), byl = czyje(); if (!u || lacze) return; lacze = true; const inny = byl && byl !== u.uid;
     try {
-      if (byl && byl !== u.uid) { /* inne konto niż dotąd: poprzednie dane idą na bok, żeby nie zmieszać dwóch osób */
-        ls.setItem('zs_kopia_' + byl, JSON.stringify({ trening: window.zsTrening.dane(), profil: profil() })); window.zsTrening.pusty(); ls.removeItem('zs_profil');
-      }
-      ls.setItem(KEY, u.uid); ls.removeItem('zs_konto_nie');
-    } catch (e) { window.zsMsg('Brak miejsca w pamięci telefonu, nie udało się włączyć zapisu.'); return }
-    czas = 0; stan = ''; lacze = true; gotowe(); document.dispatchEvent(new CustomEvent('zs-profil')); try { await sync(true) } finally { lacze = false } gotowe(); document.dispatchEvent(new CustomEvent('zs-konto'));
-    if (stan === 'ok') window.zsMsg(sam ? `Zapisane na koncie ${u.email || u.displayName || 'Google'}. Profil i wyniki z Treningu wrócą po ponownej instalacji.` : 'Gotowe. Profil i wyniki z Treningu są na Twoim koncie Google.');
+      if (inny) { naBok(byl); wyczysc() }
+      else if (!byl && ls.getItem('zs_po') && cos() && !await pytaj('Czyje są wyniki na tym telefonie?', `Ktoś grał tu bez logowania. Dodać te wyniki do konta ${esc(u.email || u.displayName || 'Google')}?`, 'Moje, dodaj', 'Nie moje, pomiń')) { naBok('gosc'); wyczysc() }
+      zBoku(u.uid); ls.setItem(KEY, u.uid); ls.removeItem('zs_konto_nie'); ls.removeItem('zs_po');
+    } catch (e) { lacze = false; window.zsMsg('Brak miejsca w pamięci telefonu, nie udało się włączyć zapisu.'); return }
+    czas = 0; stan = ''; gotowe(); document.dispatchEvent(new CustomEvent('zs-profil'));
+    try { await sync(true); if (stan === 'ok') ls.removeItem('zs_kopia_' + u.uid); await window.zsLiga.sprawdz() } catch (e) { console.info('konto', e) } finally { lacze = false }
+    gotowe(); document.dispatchEvent(new CustomEvent('zs-konto'));
+    if (stan === 'ok' && !gotowe.cicho) window.zsMsg(sam ? `Zapisane na koncie ${u.email || u.displayName || 'Google'}. Profil i wyniki z Treningu wrócą po ponownej instalacji.` : 'Gotowe. Profil i wyniki z Treningu są na Twoim koncie Google.');
+  }
+  /* wylogowany: dane konta schodzą z telefonu. Gdy nie wszystko trafiło na konto, czekają odłożone na to samo konto. */
+  let czyste = false;
+  function poWylogowaniu() {
+    const id = czyje(); if (!id) return;
+    try { if (!czyste) naBok(id); const nie = ls.getItem('zs_konto_nie'); wyczysc(); if (nie) ls.removeItem('zs_konto_nie'); if (nie) ls.setItem('zs_nie_' + id, '1'); ls.setItem('zs_po', '1') } catch (e) { window.zsMsg('Brak miejsca w pamięci telefonu, wyniki poprzedniej osoby nadal tu są.') }
+    czyste = false; document.dispatchEvent(new CustomEvent('zs-profil'));
   }
   const G = 'Ksywa, zdjęcie, rekordy i trofea z Treningu';
   window.zsKonto = {
     laczy: () => lacze,
+    async wyloguj() {
+      const wl = wlasciwy(); if (wl) { window.zsMsg('Zapisuję i wylogowuję…'); await sync() }
+      czyste = wl && stan === 'ok';
+      if (wl && !czyste && !await pytaj('Nie wszystko jest na koncie', 'Nie mam teraz połączenia z kontem. Jeśli się wylogujesz, niezapisane wyniki poczekają na tym telefonie i dopiszą się po zalogowaniu tym samym kontem.', 'Wyloguj', 'Zostań')) return;
+      try { await Z().logout(); window.zsMsg(czyste ? 'Wylogowano. Twoje wyniki są na koncie Google.' : 'Wylogowano. Wyniki wrócą po zalogowaniu tym samym kontem na tym telefonie.') } catch (e) { czyste = false; window.zsMsg('Nie udało się wylogować: ' + (e.code || e.message)) }
+    },
     zmiana(zaraz) { clearTimeout(tm); tm = setTimeout(sync, zaraz ? 300 : 4000) },
     krotko: () => wlasciwy() ? 'Zapisany na koncie Google' : 'Tylko na tym telefonie',
     karta() {
@@ -367,7 +394,112 @@
     }
   };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  document.addEventListener('zs-auth', () => { if (!user()) return; if (czeka) { const g = czeka; czeka = null; polacz(g) } else if (!uid() && ls.getItem('zs_konto_nie') !== user().uid) polacz(() => document.dispatchEvent(new CustomEvent('zs-profil')), true); else if (!czas) sync() });
+  document.addEventListener('zs-auth', () => {
+    const u = user(); if (!u) { poWylogowaniu(); return }
+    if (czeka) { const g = czeka; czeka = null; polacz(g); return }
+    if (lacze) return;
+    if (!czyje() && ls.getItem('zs_nie_' + u.uid)) { zBoku(u.uid); ls.setItem('zs_konto_nie', u.uid); ls.removeItem('zs_nie_' + u.uid); ls.removeItem('zs_kopia_' + u.uid); document.dispatchEvent(new CustomEvent('zs-profil')); return } /* zapis miał wyłączony */
+    if (czyje() !== u.uid) { polacz(() => document.dispatchEvent(new CustomEvent('zs-profil')), true); return }
+    if (!czas && wlasciwy()) { sync(); window.zsLiga.sprawdz() }
+  });
   addEventListener('online', () => sync());
   document.addEventListener('visibilitychange', () => { sync() });
+})();
+
+/* Gracz ligi Złoty Strzał: konto Google ↔ gracz z ósemki. leagues/zloty-strzal/kto/{uid} {gracz, kod, at} i konta/{gracz} {uid, at}, zakładane razem kodem ligi
+   (reguły: reguly_bazy.txt). Daje tylko rozpoznanie, bez prawa prowadzenia. Liczby z ligi liczy ta sama apka (zsApp.liga) z danych pobranych teraz; nic nie jest kopiowane. */
+(function () {
+  const L = 'leagues/zloty-strzal/', Z = () => window.ZS || {}, esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const user = () => Z().user, wlasc = () => !!(user() && user().uid === window.ZS_OWNER), KEY = 'zs_profil';
+  const get = () => window.zsProfil.get(), put = p => localStorage.setItem(KEY, JSON.stringify(p));
+  const ref = (p) => Z().raw.F.doc(Z().raw.fs, ...(L + p).split('/')), col = async c => (await Z().raw.F.getDocs(Z().raw.F.collection(Z().raw.fs, 'leagues', 'zloty-strzal', c))).docs;
+  let dane = null, wToku = null, wybor = '', kod = '', blad = '', zajete = null, admin = null;
+  /* dane ligi prosto z bazy, przeliczone funkcjami apki; świeże przy każdym wejściu w profil */
+  const wczytaj = () => wToku = wToku || (async () => {
+    const [p, t, a, l] = await Promise.all(['players', 'tournaments', 'adjust', 'legs'].map(col)), d = q => q.map(x => ({ id: x.id, ...Z().raw.dec(x.data()) }));
+    if (!p.length) throw Error('pusta liga'); return dane = window.zsApp.liga(d(p), d(t), d(a), d(l));
+  })().finally(() => { wToku = null });
+  const odswiez = () => document.dispatchEvent(new CustomEvent('zs-profil'));
+  function wpisz(id) { /* ksywa i zdjęcie zawsze z ligi */
+    const g = dane && dane.find(x => x.id === id), p = get() || {}; if (!g) return;
+    if (p.gracz === id && p.name === g.name && (p.photo || null) === (g.photo || null)) return;
+    const o = { id: p.id || 'ja-' + Date.now().toString(36), name: g.name, gracz: id, at: Date.now() }; if (g.photo) o.photo = g.photo; put(o); window.zsKonto.zmiana(true);
+  }
+  async function sprawdz() { /* po zalogowaniu: kim jest to konto w lidze */
+    const u = user(), z = Z(); if (!u || !z.raw || !window.ZS_START) return;
+    try {
+      let id = null;
+      if (wlasc()) id = 'mati'; else { const s = await z.raw.F.getDocFromServer(ref('kto/' + u.uid)); id = s.exists() ? s.data().gracz : null }
+      if (user() !== u) return;
+      if (id) { await wczytaj(); if (user() === u) wpisz(id) } else { const p = get(); if (p && p.gracz) { delete p.gracz; p.at = Date.now(); put(p); window.zsKonto.zmiana(true) } }
+      odswiez();
+    } catch (e) { console.info('liga', e && (e.code || e.message)) }
+  }
+  const kaf = (t, v) => `<div><small>${t}</small><b>${v}</b></div>`;
+  const wroc = nav => { wybor = kod = blad = ''; nav.back() };
+  function karta(root, nav) {
+    const p = get(), g = dane && dane.find(x => x.id === p.gracz); if (!nav.swieze) { nav.swieze = 1; wczytaj().then(odswiez, () => { blad = 'x'; odswiez() }); if (wlasc() && !admin) konta() }
+    root.classList.remove('trgra');
+    root.innerHTML = `<div class="zst-in"><button class="zst-back" data-p="back">← Wróć</button><div class="zst-card lgk"><div class="lgh">${window.zsProfil.kolo(p)}<span><h2>${esc(p.name)}</h2><small>Gracz ligi Złoty Strzał</small></span></div>
+      ${g && g.ovr != null ? `<div class="trst">${kaf('OVR', g.ovr)}${kaf('Miejsce', g.miejsce + '.')}${kaf('Punkty', g.pkt)}</div><div class="trst">${kaf('1. miejsca', g.p[0])}${kaf('2. miejsca', g.p[1])}${kaf('3. miejsca', g.p[2])}</div><p class="mut">Sezon ${esc(g.sezon)}, turnieje: ${g.tur}, wygrane legi: ${g.legi}.</p>` : `<p class="mut">${g ? 'W tym sezonie nie ma jeszcze wyników.' : blad ? 'Nie udało się wczytać ligi. Sprawdź internet.' : 'Wczytuję ligę…'}</p>`}
+      <button class="zst-btn" data-lk="moj">Moja karta i statystyki</button></div>
+      ${window.zsKonto.karta()}${wlasc() ? kartaAdmin() : '<button class="pru" data-lk="nie">To nie ja, odłącz gracza</button>'}</div>`;
+    const re = () => karta(root, nav);
+    root.querySelector('[data-p=back]').onclick = () => wroc(nav);
+    root.querySelectorAll('[data-kto]').forEach(b => b.onclick = () => { if (b.dataset.kto === 'nie') { window.zsKonto.wylacz(); re() } else window.zsKonto.wlacz(odswiez) });
+    root.querySelector('[data-lk=moj]').onclick = () => { try { sessionStorage.setItem('zs_moj', p.name) } catch (e) {} nav.liga('zloty-strzal') };
+    const n = root.querySelector('[data-lk=nie]'); if (n) n.onclick = async () => {
+      if (n.textContent !== 'Na pewno odłączyć?') { n.textContent = 'Na pewno odłączyć?'; return }
+      try { const { F, fs } = Z().raw, b = F.writeBatch(fs); b.delete(ref('kto/' + user().uid)); b.delete(ref('konta/' + p.gracz)); await b.commit(); delete p.gracz; p.at = Date.now(); put(p); window.zsKonto.zmiana(true); odswiez() } catch (e) { window.zsMsg('Nie udało się odłączyć: ' + (e.code || e.message)) }
+    };
+    bindAdmin(root, re);
+  }
+  /* wybór siebie z ósemki + kod ligi */
+  const zacheta = () => user() && !wlasc() && window.ZS_FB ? '<button class="zst-card kpa" data-lg="1"><span><b>Grasz w lidze Złoty Strzał?</b><small>Połącz konto, a zobaczysz tu swoje zdjęcie, OVR i miejsce.</small></span><em>Połącz</em></button>' : '';
+  function polacz(root, nav) {
+    if (!nav.swieze) { nav.swieze = 1; Promise.all([dane || wczytaj(), col('konta').then(d => { zajete = {}; d.forEach(x => { zajete[x.id] = x.data().uid }) }, () => { zajete = {} })]).then(nav.odswiez, () => { blad = 'Nie udało się wczytać ligi. Sprawdź internet.'; nav.odswiez() }) }
+    const zaj = id => id === 'mati' || !!(zajete && zajete[id] && zajete[id] !== user().uid);
+    root.classList.remove('trgra');
+    root.innerHTML = `<div class="zst-in"><button class="zst-back" data-l="wroc">← Wróć</button><h2>Grasz w lidze Złoty Strzał?</h2>
+      <p class="mut trrec">Stuknij siebie i wpisz kod ligi od Matiego. Robisz to raz.</p>
+      ${dane && zajete ? `<div class="lgo">${dane.filter(x => x.liga).map(x => `<button data-g="${esc(x.id)}" aria-pressed="${wybor === x.id}"${zaj(x.id) ? ' disabled' : ''}>${window.zsProfil.kolo(x)}<b>${esc(x.name)}</b>${zaj(x.id) ? '<small>zajęty</small>' : ''}</button>`).join('')}</div>` : `<div class="zst-card mut">${blad || 'Wczytuję graczy…'}</div>`}
+      <input id="lgk" type="text" placeholder="Kod ligi" aria-label="Kod ligi" maxlength="12" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done">
+      <p class="bad" role="alert">${dane ? esc(blad) : ''}</p><button class="zst-btn" data-l="ok">To ja</button><button class="zst-btn sec" data-l="nie">Nie gram w tej lidze</button></div>`;
+    const q = s => root.querySelector(s), i = q('#lgk'), ok = q('[data-l=ok]'), st = () => { ok.disabled = !wybor || !kod.trim() }; i.value = kod; st();
+    i.oninput = () => { kod = i.value; st() }; i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); if (!ok.disabled) ok.click() } };
+    root.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { wybor = b.dataset.g; root.querySelectorAll('[data-g]').forEach(x => x.setAttribute('aria-pressed', x === b)); st() });
+    q('[data-l=wroc]').onclick = q('[data-l=nie]').onclick = () => { wybor = kod = blad = ''; nav.dalej() };
+    ok.onclick = async () => {
+      ok.disabled = true; ok.textContent = 'Sprawdzam…'; const u = user(), id = wybor;
+      try {
+        const { F, fs } = Z().raw, b = F.writeBatch(fs), at = Date.now(); b.set(ref('kto/' + u.uid), { gracz: id, kod: kod.toLowerCase().replace(/[^a-z0-9]/g, ''), at }); b.set(ref('konta/' + id), { uid: u.uid, at });
+        await Promise.race([b.commit(), new Promise((x, no) => setTimeout(() => no(Error('czas')), 15000))]);
+        wpisz(id); wybor = kod = blad = ''; window.zsMsg(`Cześć, ${get().name}! Konto połączone z ligą.`); nav.gotowe();
+      } catch (e) {
+        let z = false; if (e.code === 'permission-denied') try { const s = await Z().raw.F.getDocFromServer(ref('konta/' + id)); z = s.exists() } catch (x) {}
+        blad = z ? 'Ten gracz jest już połączony z innym kontem. Napisz do Matiego.' : e.code === 'permission-denied' ? 'Zły kod ligi. Zapytaj Matiego.' : 'Brak połączenia. Spróbuj jeszcze raz.'; nav.odswiez();
+      }
+    };
+  }
+  /* właściciel ligi: kod i połączone konta */
+  async function konta() { try { const F = Z().raw.F, s = await F.getDoc(ref('secret/liga')), k = await col('konta'); admin = { kod: s.exists() ? s.data().code : '', k: k.map(x => ({ id: x.id, uid: x.data().uid })) }; odswiez() } catch (e) { console.info('konta', e && (e.code || e.message)) } }
+  const ladny = c => c.slice(0, 3).toUpperCase() + ' ' + c.slice(3).toUpperCase();
+  function kartaAdmin() {
+    if (!admin) return ''; const nz = id => ((dane || []).find(x => x.id === id) || { name: id }).name, P = admin.k.filter(x => x.id !== 'mati');
+    return `<div class="zst-card kto"><b>Kod ligi dla chłopaków</b>${admin.kod ? `<div class="zst-code"><b>${ladny(admin.kod)}</b></div><p class="mut">Każdy loguje się przez Google, stuka siebie na liście i raz wpisuje ten kod. Kod nie daje prawa prowadzenia turniejów.</p>` : '<p class="mut">Utwórz kod i wyślij go chłopakom. Dzięki niemu apka rozpozna, kto jest kim.</p><button class="zst-btn" data-ad="kod">Utwórz kod</button>'}
+      ${P.length ? P.map(x => `<div class="lgz"><span>${esc(nz(x.id))}</span><button data-zw="${esc(x.id)}">Zwolnij</button></div>`).join('') : admin.kod ? '<p class="mut">Nikt jeszcze nie połączył konta.</p>' : ''}</div>`;
+  }
+  function bindAdmin(root, re) {
+    const k = root.querySelector('[data-ad=kod]'); if (k) k.onclick = async () => {
+      k.disabled = true; const a = 'abcdefghjkmnpqrstuvwxyz23456789', c = [...crypto.getRandomValues(new Uint32Array(6))].map(x => a[x % a.length]).join('');
+      try { await Z().raw.F.setDoc(ref('secret/liga'), { code: c }); admin.kod = c; re() } catch (e) { k.disabled = false; window.zsMsg('Nie udało się utworzyć kodu: ' + (e.code || e.message)) }
+    };
+    root.querySelectorAll('[data-zw]').forEach(b => b.onclick = async () => {
+      if (b.textContent !== 'Na pewno?') { b.textContent = 'Na pewno?'; return }
+      const x = admin.k.find(y => y.id === b.dataset.zw); try { const { F, fs } = Z().raw, w = F.writeBatch(fs); w.delete(ref('kto/' + x.uid)); w.delete(ref('konta/' + x.id)); await w.commit(); admin.k = admin.k.filter(y => y !== x); re() } catch (e) { window.zsMsg('Nie udało się zwolnić: ' + (e.code || e.message)) }
+    });
+  }
+  window.zsLiga = { sprawdz, karta, zacheta, polacz, mozna: () => !!user() && !wlasc() && !(get() || {}).gracz };
+  /* w lidze: „Moja karta i statystyki” otwiera od razu profil gracza, gdy dane się wczytają */
+  if (window.ZS_START) { try { sessionStorage.removeItem('zs_moj') } catch (e) {} } else { let n = null; try { n = sessionStorage.getItem('zs_moj') } catch (e) {} /* kasowane dopiero po otwarciu: prowadzącemu apka przeładowuje się raz po rozpoznaniu */ if (n && window.ZS_LEAGUE === 'zloty-strzal') { let i = 0; const t = setInterval(() => { const a = window.zsApp; i++; if (a && a.players.length && a.legs.length && a.tours.length && (Z().isAdmin !== undefined || i > 40)) { clearInterval(t); setTimeout(() => { sessionStorage.removeItem('zs_moj'); a.karta(n) }, 60) } else if (i > 150) clearInterval(t) }, 100) } }
 })();
