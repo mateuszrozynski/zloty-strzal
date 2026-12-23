@@ -1,6 +1,6 @@
 /* Ekran startowy: Szybki mecz / Mecz zdalny / Ligi (granat + złoto) */
 #zs-start{position:fixed;inset:0;z-index:10000;overflow:auto;background:#0d142b url(img/tlo2.webp) center/100% 100% no-repeat fixed;color:#f4f2ec;
-  padding:calc(18px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));font:500 16px/1.45 Montserrat,system-ui,sans-serif;-webkit-overflow-scrolling:touch}
+  padding:calc(18px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));font:500 16px/1.45 Montserrat,system-ui,sans-serif}
 #zs-start .zst-in{max-width:520px;margin:0 auto}
 #zs-start .zst-brand{font-family:Oswald,system-ui,sans-serif;font-weight:700;letter-spacing:.08em;color:#e2c26a;font-size:14px;text-transform:uppercase;opacity:.9}
 #zs-start h2{margin:2px 0 18px;font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.01em}
@@ -23,7 +23,7 @@
 #zs-start .zst-link{word-break:break-all;background:#0b1430;border-radius:10px;padding:10px;font-size:13px;margin-top:8px;user-select:all;-webkit-user-select:all}
 #zs-start .zst-row{display:flex;gap:8px}#zs-start .zst-row>*{flex:1}
 #zs-start .zst-anim{animation:zstIn .32s cubic-bezier(.2,.8,.2,1) both}
-@keyframes zstIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes zstIn{from{transform:translateY(10px)}to{transform:translateZ(0)}} /* bez opacity: treść widać też, gdy animacja nie ruszy */
 .zs-home{font-size:20px;line-height:1;color:#e2c26a;text-decoration:none;padding:4px 8px 4px 0;margin-right:4px}
 #zs-start .zst-lnk{margin:-4px 0 14px}#zs-start .zst-lnk .zst-btn{margin-top:0;padding:9px 12px;font-size:14px}#zs-start .zst-del{flex:0 0 38%!important;color:#f0b37a;border-color:rgba(240,179,122,.6)}
 #zs-start .zst-chk{display:flex;align-items:center;gap:10px;margin-top:10px}#zs-start .zst-chk input{width:auto;margin:0}
@@ -39,7 +39,8 @@ html.zr-remote .zs-role{display:none!important}
 
 /* 23.12 szkło jak w lidze (zs-app-v25) */
 #zs-start{--gl:linear-gradient(160deg,rgba(255,255,255,.135),rgba(255,255,255,.055));--ri:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.075)}
-#zs-start::before{content:'';position:fixed;inset:0;height:100lvh;z-index:-1;background:#0d142b url(img/tlo2.webp) center/100% 100%}#zs-start{background:none!important}
+/* iPhone: tło NIE może być w środku #zs-start z ujemnym z-index, bo zasłania treść (23.12). Osobny element pod spodem, treść we własnej warstwie. */
+#zs-bg{position:fixed;inset:0;height:100lvh;z-index:9999;pointer-events:none;background:#0d142b url(img/tlo2.webp) center/100% 100%}#zs-start{background:none!important}#zs-start>:is(.zst-in,.trg){position:relative;z-index:1;-webkit-transform:translateZ(0);transform:translateZ(0)}
 #zs-start .zst-brand{font:400 17px/1.2 Anton,Impact,sans-serif;color:#f5d98f;opacity:1}#zs-start h2{font:700 27px/1.2 Montserrat,sans-serif;color:#f4f2ec}
 #zs-start .zst-tile,#zs-start .zst-card{background:var(--gl);box-shadow:var(--ri);border:0;border-radius:26px;padding:18px}#zs-start .zst-tile{min-height:92px}
 #zs-start .zst-ic{flex-basis:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.09);color:#f5d98f}#zs-start .zst-ic svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
