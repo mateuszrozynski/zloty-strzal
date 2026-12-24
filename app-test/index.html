@@ -1565,7 +1565,7 @@ const vI=()=>VIDX_ALL[voiceMode]||null;
 function vUnlock(){if(vUnlocked||!AC)return;vUnlocked=true;
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
   try{const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0)}catch(e){}
-  try{if(vSil){const q=vSil.play();if(q&&q.catch)q.catch(()=>{});return}const a=vSil=document.createElement('audio');a.setAttribute('playsinline','');a.loop=true;a.volume=0.01;
+  if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))try{if(vSil){const q=vSil.play();if(q&&q.catch)q.catch(()=>{});return}const a=vSil=document.createElement('audio');a.setAttribute('playsinline','');a.loop=true;a.volume=0.01;
     a.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAABErAAABAAgAZGF0YQAAAAA=';const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}}
 const VEL={pl:{},en:{}},VST={};
 /* odtwarzacze zapasowe odblokowujemy PUSTYM dźwiękiem: całe nagranie włączone „po cichu” iPhone potrafi sam wznowić na głos po powrocie do apki */
