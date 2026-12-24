@@ -822,6 +822,7 @@ html body.zsk .lpc img[src^="data:image/webp;charset=zsk"]{aspect-ratio:400/430;
 html body #backb{width:max-content;margin:0 0 10px max(14px,calc(50% - var(--bkw,450px) + 14px))}@media (min-width:900px){html body #backb:has(+#v-tabela:not([hidden])){--bkw:640px}}html body #backb.on{display:flex}html body #backb svg,html body #v-karty .pfb svg{width:8px;height:14px;fill:none;stroke:#141a34;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}body.hasback{padding-bottom:0!important}</style>
 <style>.kpit .kedg{display:none}.kpit .ked .kedg{display:grid}.kpit .ked .kkol{display:none}.kedg .kz{pointer-events:none}html body .kpit .khd .kcy{margin:0 -8px 0 0;flex:none}</style>
 <style>.zs-cz{margin:38vh 0 0;text-align:center;color:#c3cbe2;font:500 15px Montserrat,sans-serif;animation:zscz .2s .7s both}@keyframes zscz{from{opacity:0}}</style>
+<link rel="stylesheet" href="monitor.css?v=1">
 </head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="kfx" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncA type="linear" slope="1.14" intercept="-.12"/></feComponentTransfer></filter></svg>
 <div class="zs-testbar">TRYB TESTOWY – zapisy tylko na tym urządzeniu</div>
@@ -1563,7 +1564,7 @@ const vI=()=>VIDX_ALL[voiceMode]||null;
 function vUnlock(){if(vUnlocked||!AC)return;vUnlocked=true;
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
   try{const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0)}catch(e){}
-  try{if(vSil){const q=vSil.play();if(q&&q.catch)q.catch(()=>{});return}const a=vSil=document.createElement('audio');a.setAttribute('playsinline','');a.loop=true;a.volume=0.01;
+  if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))try{if(vSil){const q=vSil.play();if(q&&q.catch)q.catch(()=>{});return}const a=vSil=document.createElement('audio');a.setAttribute('playsinline','');a.loop=true;a.volume=0.01;
     a.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAABErAAABAAgAZGF0YQAAAAA=';const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}}
 const VEL={pl:{},en:{}},VST={};
 /* odtwarzacze zapasowe odblokowujemy PUSTYM dźwiękiem: całe nagranie włączone „po cichu” iPhone potrafi sam wznowić na głos po powrocie do apki */
@@ -1948,7 +1949,8 @@ function xmasInit(){if(!XMAS||document.getElementById('gx-xmas'))return;
  const sv=`<svg viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path d="${path}" fill="none" stroke="#2f5a43" stroke-width="6" stroke-linecap="round"/><path d="${path}" fill="none" stroke="#c9a24a" stroke-width="1" stroke-dasharray="2 5" opacity=".8"/>${bulbs}</svg>`;
  const d=document.createElement('div');d.id='gx-xmas';d.innerHTML=sv;document.body.appendChild(d);
  const h=document.querySelector('header .wrap h1.gx-bb');if(h&&!document.getElementById('gx-xsub')){const p=document.createElement('div');p.id='gx-xsub';p.innerHTML='<span>✦</span> Turniej Wigilijny 2026 <span>✦</span>';h.insertAdjacentElement('afterend',p)}}
-function legTop(){try{if(!document.body.classList.contains('lockleg')||window.innerWidth>700)return;const hero=document.querySelector('#hero'),info=document.querySelector('#v-gra .info');if(!hero||!info)return;
+const zsM=()=>innerWidth>=1000&&innerHeight>=500,zsD=()=>innerWidth<=700||zsM();
+function legTop(){try{if(!document.body.classList.contains('lockleg')||!zsD())return;const hero=document.querySelector('#hero'),info=document.querySelector('#v-gra .info');if(!hero||!info)return;
   const tl=document.createElement('div');tl.className='gx-tl';tl.addEventListener('click',e=>e.stopPropagation());
   const row=document.createElement('div');row.className='gx-tlb';const m=info.querySelector('#lgout'),v=info.querySelector('#vbtn'),c=info.querySelector('.gx-inf');
   if(m)row.appendChild(m);tl.appendChild(row);hero.appendChild(tl);if(v){const tr=document.createElement('div');tr.className='gx-tr';tr.addEventListener('click',e=>e.stopPropagation());tr.appendChild(v);hero.appendChild(tr)}if(c){c.classList.add('gx-chips');hero.appendChild(c)}
@@ -2041,12 +2043,12 @@ function sayCo(txt){try{if(voiceMode==='off')return;acOn();vUnlock();vElems();vL
     return}
   const hw=s.who;let hero='';if(hw!=null){const nm=cur.order[hw],im=imgOf(nm),mineH=s.visits.filter(v=>v.p===hw);
     const dz=s.phase==='po'?s.po.darts:s.vis.darts, sumNow=dz.reduce((a,d)=>a+d[0]*d[1],0);
-    hero=`<div class="hero ${bigCard||innerWidth<=700?'':'small'}" id="hero" title="Stuknij, żeby zmienić rozmiar karty">${im?`<img src="${im}" alt="Karta ${esc(nm)}" class="${nm!==heroLast?'pop':''}">`:`<div class="noimg ${nm!==heroLast?'pop':''}">${esc(nm.slice(0,1))}</div>`}<div class="hi"><div class="hn">${esc(nm)}</div>
+    hero=`<div class="hero ${bigCard||zsD()?'':'small'}" id="hero" title="Stuknij, żeby zmienić rozmiar karty">${im?`<img src="${im}" alt="Karta ${esc(nm)}" class="${nm!==heroLast?'pop':''}">`:`<div class="noimg ${nm!==heroLast?'pop':''}">${esc(nm.slice(0,1))}</div>`}<div class="hi"><div class="hn">${esc(nm)}</div>
     ${s.phase==='po'?`<div class="gx-pol">${s.place.length?'Dogrywka':'Finał'}</div>`:''}<div class="hr">${s.phase==='po'?sumNow:s.rem[hw]-0}</div>
     <div class="hd">${[0,1,2].map(k=>`<span class="dt ${dz[k]?'on gx-k'+(dz[k][0]===0?'0':dz[k][1]):''}">${dz[k]?lbl(...dz[k]):'–'}</span>`).join('')}</div>${dartChip(s)}${(()=>{if(s.phase!=='play')return '';const h=coHint(s.rem[hw],3-s.vis.darts.length,s.dbl);return h?`<div class="cohint"><span>Zejście</span><b>${String(h).trim().split(/\s+/).map(x=>`<i>${x}</i>`).join('')}</b></div>`:'<div class="cohint gx-coph" aria-hidden="true"><span>Zejście</span><b><i>T20</i><i>T20</i><i>D20</i></b></div>'})()}
     ${(()=>{const v=s.lastP[hw];return v?`<div class="gx-last gx-lq${v.bust?' gx-lbu':''}"><small>${['','Ostatnia lotka','Ostatnie 2 lotki','Ostatnie 3 lotki'][v.darts.length]}${v.bust?' · przerzut':''}</small>${l3(v)}<em>=</em><b>${v.score}</b></div>`:''})()}</div><div class="gx-phn">${esc(nm)}</div></div>`}
   const needDraw=PO_DRAW&&s.phase==='po'&&s.po&&s.po.idx===0&&!s.po.darts.length&&!s.po.drawn;
-  document.body.classList.add('lockleg');document.body.classList.toggle('zsl',innerWidth<=700);
+  document.body.classList.add('lockleg');document.body.classList.toggle('zsl',zsD());document.body.classList.toggle('zsm',zsM());
   const vb=`<div class="vseg" id="vbtn" data-st="${VST[voiceMode]||''}"><span class="vlab">🎙️ Komentator</span>${[['pl','PL'],['en','EN'],['off','Wył.']].map(([k,t])=>`<button data-vm="${k}" aria-pressed="${voiceMode===k}">${t}</button>`).join('')}<i class="vst"></i></div>`;
   const oldImg=el.querySelector('#hero img');heroLast=hw!=null?cur.order[hw]:null;
   el.innerHTML=`${hero}${head.replace('<!--vb-->',vbHtml())}<div class="sb${n>6?' many':''}" data-n="${n}">${rows}</div>
@@ -2061,11 +2063,11 @@ function sayCo(txt){try{if(voiceMode==='off')return;acOn();vUnlock();vElems();vL
   el.querySelectorAll('#hero .hr,.sb .pl .rm').forEach(x=>{x.style.cursor='pointer';x.onclick=e=>{e.stopPropagation();sayNum(parseInt(x.textContent,10))}});
   {const co=el.querySelector('#hero .cohint:not(.gx-coph)');if(co){co.style.cursor='pointer';co.setAttribute('role','button');co.onclick=e=>{e.stopPropagation();sayCo([...co.querySelectorAll('i')].map(x=>x.textContent).join(' '))}}}
       el.querySelectorAll('.sb .pl').forEach((x,i)=>{x.style.cursor='pointer';x.onclick=()=>sayName(cur.order[i])});
-  if(hw!=null)el.querySelectorAll('#hero .gx-phn,#hero .hn,#hero>img,#hero>.noimg').forEach(x=>{x.style.cursor='pointer';x.onclick=e=>{if(innerWidth>700&&!x.matches('.hn'))return;e.stopPropagation();sayName(cur.order[hw])}});
+  if(hw!=null)el.querySelectorAll('#hero .gx-phn,#hero .hn,#hero>img,#hero>.noimg').forEach(x=>{x.style.cursor='pointer';x.onclick=e=>{if(!zsD()&&!x.matches('.hn'))return;e.stopPropagation();sayName(cur.order[hw])}});
   {const rr=n<=6?Math.ceil(n/2):Math.ceil(n/3),H=window.innerHeight||700;const k=Math.round(Math.max(250,Math.min(480,H*.5,H-300-rr*46)));el.style.setProperty('--kph',k+'px')}
   if(needDraw)wheelShow(el,s);
   legTop();fitHero();requestAnimationFrame(fitHero);
-  {const h=$('#hero');if(h)h.onclick=()=>{if(innerWidth<=700)return;bigCard=!bigCard;try{localStorage.setItem('zs_big',bigCard?'1':'0')}catch(e){}render()}}
+  {const h=$('#hero');if(h)h.onclick=()=>{if(zsD())return;bigCard=!bigCard;try{localStorage.setItem('zs_big',bigCard?'1':'0')}catch(e){}render()}}
   el.querySelectorAll('#vbtn [data-vm]').forEach(x=>x.onclick=()=>{voiceMode=x.dataset.vm;try{localStorage.setItem('zs_voice',voiceMode)}catch(e){}
     if(voiceMode!=='off'){try{acOn()}catch(e){}vUnlock();vElems();vLoad()}render()});vStat();vbBind(el);
   {let sx=null,sy=0,st=0;el.ontouchstart=e=>{const p=e.touches[0];if(e.touches.length!==1||p.clientX<28){sx=null;return}sx=p.clientX;sy=p.clientY;st=Date.now()};el.ontouchmove=e=>{if(sx==null)return;const p=e.touches[0];if(Math.abs(p.clientY-sy)>50){sx=null;return}if(p.clientX-sx>10&&e.cancelable)e.preventDefault()};el.ontouchend=e=>{if(sx==null)return;const p=e.changedTouches[0],dx=p.clientX-sx,dy=Math.abs(p.clientY-sy),dt=Date.now()-st;sx=null;if(dx>90&&dy<50&&dt<800){legHold=true;render();scrollTo({top:0})}}}
@@ -2934,7 +2936,7 @@ function _render0(){try{window.zsPre&&zsPre(view)}catch(e){}_render();try{window
   try{view==='gra'?zqOff():zkHelp($('#v-'+view))}catch(e){console.warn(e)}
   const c=document.body.classList,k=view+(view!=='gra'?'':c.contains('lockleg')?'|leg':c.contains('inleg')?'|wynik'+(cur?cur.legNo:''):'|'+((active()||{}).id||'nowy'));if(scrK!==null&&k!==scrK)scrollTo({top:0,behavior:'instant'});scrK=k}
 let scrK=null;
-function _render(){document.body.classList.remove('inleg','lockleg','zsl');{const g=document.getElementById('v-gra');if(g){g.ontouchstart=g.ontouchmove=g.ontouchend=null}}
+function _render(){document.body.classList.remove('inleg','lockleg','zsl','zsm');{const g=document.getElementById('v-gra');if(g){g.ontouchstart=g.ontouchmove=g.ontouchend=null}}
   document.querySelectorAll('main').forEach(m=>m.hidden=m.id!=='v-'+view);
   ({gra:renderGra,tabela:renderTabela,staty:renderStaty,karty:renderKarty,h2h:renderH2H,osiag:renderOsiag,historia:renderHistoria,arkusz:renderArkusz})[view]();
 
