@@ -317,8 +317,8 @@ body.lockleg #gx-xmas{height:20px;opacity:.9}
 <script type="module" src="fb.js?v=16"></script>
 <script src="ruch.js?v=33" defer></script>
 <link rel="stylesheet" href="start.css?v=40">
-<link rel="stylesheet" href="trening.css?v=7">
-<script src="trening.js?v=7" defer></script>
+<link rel="stylesheet" href="trening.css?v=8">
+<script src="trening.js?v=8" defer></script>
 <script src="start.js?v=45" defer></script>
 <link rel="stylesheet" href="zdalna.css?v=33">
 <script src="zdalna.js?v=33" defer></script>
@@ -821,6 +821,7 @@ html body.zsk .lpc img[src^="data:image/webp;charset=zsk"]{aspect-ratio:400/430;
 <style>html body #v-karty .pfb,html body #backb{position:sticky;left:auto;right:auto;bottom:auto;transform:none;top:calc(8px + env(safe-area-inset-top,0px));z-index:30;align-items:center;gap:10px;min-height:44px;padding:0 18px 0 15px;border:0;border-radius:22px;background:rgba(240,206,126,.9);box-shadow:0 0 0 1.5px rgba(20,26,52,.6),0 3px 8px rgba(0,0,0,.3);will-change:transform;color:#141a34;font:700 15px Montserrat,sans-serif}
 html body #backb{width:max-content;margin:0 0 10px max(14px,calc(50% - var(--bkw,450px) + 14px))}@media (min-width:900px){html body #backb:has(+#v-tabela:not([hidden])){--bkw:640px}}html body #backb.on{display:flex}html body #backb svg,html body #v-karty .pfb svg{width:8px;height:14px;fill:none;stroke:#141a34;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}body.hasback{padding-bottom:0!important}</style>
 <style>.kpit .kedg{display:none}.kpit .ked .kedg{display:grid}.kpit .ked .kkol{display:none}.kedg .kz{pointer-events:none}html body .kpit .khd .kcy{margin:0 -8px 0 0;flex:none}</style>
+<style>.zs-cz{margin:38vh 0 0;text-align:center;color:#c3cbe2;font:500 15px Montserrat,sans-serif;animation:zscz .2s .7s both}@keyframes zscz{from{opacity:0}}</style>
 </head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="kfx" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncA type="linear" slope="1.14" intercept="-.12"/></feComponentTransfer></filter></svg>
 <div class="zs-testbar">TRYB TESTOWY – zapisy tylko na tym urządzeniu</div>
@@ -1648,7 +1649,7 @@ function bindDb(){
   const ok=()=>{got=1;clearTimeout(t);$('#sync').textContent=''};
   db.collection('players').onSnapshot(s=>{ok();players=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order??99)-(b.order??99)||a.name.localeCompare(b.name));render()},e=>{$('#sync').textContent='błąd bazy'});
   db.collection('tournaments').onSnapshot(s=>{ok();const NT=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.date+(a.createdAt||0))<(b.date+(b.createdAt||0))?1:-1);if(liveDone&&inPl&&performance.now()-inPl<8000&&view==='gra'&&!document.body.classList.contains('inleg')&&canon(NT)===canon(tours))return;tours=NT;mergeLegs();
-    if(liveDone&&window.zsRemote&&zsRemote.on)zsRemote.adopt();if(!liveDone){liveDone=true;if(cur&&!tours.some(t=>t.id===cur.tid&&t.status==='active')){cur=null;try{localStorage.removeItem(LS)}catch(e){}}if(!cur){const t=tours.find(x=>x.status==='active'&&x.live&&x.live.order&&x.live.ev);if(t){cur={...t.live,ev:t.live.ev.slice(),order:t.live.order.slice()};legHold=true}}else legHold=true}
+    if(liveDone&&window.zsRemote&&zsRemote.on)zsRemote.adopt();if(!liveDone){liveDone=true;if(cur&&!tours.some(t=>t.id===cur.tid&&t.status==='active')){cur=null;try{localStorage.removeItem(LS)}catch(e){}}if(!cur){const t=tours.find(x=>x.status==='active'&&x.live&&x.live.order&&x.live.ev);if(t){cur={...t.live,ev:t.live.ev.slice(),order:t.live.order.slice()};legHold=true}}else if(!bezBazy)legHold=true}
     render()});
   db.collection('adjust').onSnapshot(s=>{adj=s.docs.map(d=>({id:d.id,...d.data()}));render()});
   db.collection('legs').onSnapshot(s=>{ok();legsDb=s.docs.map(d=>({id:d.id,...d.data()}));mergeLegs();render()});
@@ -1656,7 +1657,7 @@ function bindDb(){
 const save=(path,obj)=>db?db.doc(path).set(obj).catch(()=>{legMsg='Nie udało się zapisać – sprawdź internet.';render()}):Promise.resolve();
 const LS='zs_live';
 const keep=()=>{try{localStorage.setItem(LS,JSON.stringify(cur))}catch(e){}liveSync()};
-let liveT=null,liveDone=false;
+let liveT=null,liveDone=false,bezBazy=false,czekT=0;
 function liveSync(){clearTimeout(liveT);liveT=setTimeout(()=>{if(!db||!liveDone)return;const want=cur?cur.tid:null;
   for(const t of tours){if(t.live&&t.id!==want){delete t.live;save('tournaments/'+t.id,{...strip(t)})}}
   if(cur){const t=tours.find(x=>x.id===cur.tid);if(t){const L={tid:cur.tid,legNo:cur.legNo,order:cur.order,ev:cur.ev,date:cur.date,start:rulesOf(cur).start,out:rulesOf(cur).out};if(window.ZS_REMOTE)L.by=(window.ZS&&ZS.user&&ZS.user.uid)||null;
@@ -1813,6 +1814,7 @@ function kpGo(nm){const old=document.getElementById('zk-go');if(old)old.remove()
   document.body.append(o);setTimeout(end,1350)}
 function renderGra(){
   const el=$('#v-gra'),t=active();
+  if(!liveDone&&!bezBazy){if(!czekT)czekT=setTimeout(()=>{if(!liveDone){bezBazy=true;render()}},4000);if(!el.querySelector('.zs-cz'))el.innerHTML='<p class="zs-cz" role="status">Wczytuję…</p>';return}
   if(cur&&!legHold){renderLeg(el);return}
   if(!t){
     const sel=setup.sel;
