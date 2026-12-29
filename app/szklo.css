@@ -350,3 +350,13 @@ html body.zsl.lockleg #v-gra #hero .hi>.gx-last>i{grid-row:2;font-size:clamp(14p
 html body.zsl.lockleg #v-gra #hero .hi>.gx-last>em{grid-row:2;grid-column:4;font:600 clamp(13px,40cqh,18px)/1 Montserrat,sans-serif;color:#b9c1d8}
 html body.zsl.lockleg #v-gra #hero .hi>.gx-last>b{grid-row:2;grid-column:5;margin:0;padding:0;box-shadow:none;font-size:clamp(17px,min(14cqw,100cqh - 14px),31px)!important}
 html body.zsl.lockleg #v-gra #hero .hi>.gx-last.gx-lbu>:is(small,em){color:#f2c6c9}
+
+/* Turniej dnia: rzuty dnia */
+.zs .rzd{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,minmax(0,max-content));gap:0 14px;align-items:center;margin-top:12px}
+.zs .rzd>div{display:contents}
+.zs .rzd>div>*{min-height:48px;display:flex;align-items:center;justify-content:flex-end;border-top:1px solid rgba(255,255,255,.09);margin:0 -7px;padding:0 7px}
+.zs .rzd>.rzh>*{min-height:0;border:0;padding-bottom:8px;font-size:12px;line-height:1.25;text-align:right;align-self:end}
+.zs .rzd .rzn{justify-content:flex-start;gap:9px;font-weight:600}.zs .rzd .rzn>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zs .rzd .av{width:32px;height:32px;border:0;flex:none}
+.zs .rzd b{font:600 17px/1.1 Montserrat,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}.zs .rzd b.top{color:var(--gold)}.zs .rzd b.nic{color:var(--mut)}
+@media(max-width:374px){.zs .rzd{gap:0 10px}.zs .rzd>div>*{margin:0 -5px;padding:0 5px}.zs .rzd .av{display:none}.zs .rzd .rzn{font-size:13px}.zs .rzd b{font-size:15px}.zs .rzd>.rzh>*{font-size:11px}}

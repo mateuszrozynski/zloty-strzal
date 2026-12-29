@@ -39,7 +39,7 @@ function gauge(first){
  $('#zs-gn').textContent=d.n;$('#zs-gs').textContent=`${d.i+1}. miejsce dnia`+(d.df?` · ${d.df} względem OVR sezonu`:'');const ga=$('#zs-ga');if(ga.dataset.n!==d.n){ga.dataset.n=d.n;ga.innerHTML=av(d.n)}
  $('#zs-sw').innerHTML=MET.map((x,i)=>`<button data-m="${i}" aria-pressed="${x===m}" ${o[x[1]]==null?'disabled':''}><b>${o[x[1]]==null?'–':Math.round(o[x[1]])}</b>${x[0]}</button>`).join('');
  $('#zs-gl').textContent=m[2];
- $('#zs-gx').textContent={ovr:o.R==null?'brak zapisanych rzutów, liczy się sam wynik':'\u00a0',W:`${o.beat} z ${o.opp} pokonanych`,R:o.R!=null?`średnia ${pl(o.avg.toFixed(1))} na kolejkę`:'',Z:o.R!=null?`${o.hit} z ${o.att} prób trafione`:''}[m[1]];
+ $('#zs-gx').textContent={ovr:o.R==null?'brak zapisanych rzutów, liczy się sam wynik':'\u00a0',W:`${o.beat} z ${o.opp} pokonanych`,R:o.R!=null?`średnia ${pl(o.avg.toFixed(1))} na kolejkę`:'',Z:o.R!=null?o.att?`skuteczność ${Math.round(o.hit/o.att*100)}%`:'brak rzutów na zejście':''}[m[1]];
  if(first){gcur=40}const w=first?280:0;
  count($('#zs-gv'),Math.round(v),0,w,first?40:undefined);
  if(RM)setG(v);else{setG(gcur);gan={from:gcur,to:v,t:performance.now()+w};wake()}
@@ -51,6 +51,10 @@ function gauge(first){
  let st=0,bs=0;for(const p of P){st=p===1?st+1:0;bs=Math.max(bs,st)}
  $('#zs-st').textContent=`wygrane legi: ${d.w}`+(bs>1?`, seria ${bs}`:'');
 }
+/* rzuty dnia: trzy liczby na gracza, najlepsza w kolumnie złota; brak = kreska */
+function rzuty(O){const A=day.map(d=>({n:d.n,x:O[d.n]})),J=A.filter(a=>a.x&&a.x.d);if(!J.length)return '';
+ const K=[x=>x.maxCo,x=>x.maxV,x=>x.att?x.hit/x.att:0],M=K.map(f=>Math.max(...J.map(a=>f(a.x)))),T=[x=>x.maxCo||'–',x=>x.maxV||'–',x=>x.att?`${x.hit} z ${x.att}`:'–'];
+ return `<div class="g w" id="zs-rzd"><h2>Najlepsze rzuty dnia</h2><div class="rzd"><div class="rzh"><small></small><small>Najwyższe<br>zejście</small><small>Najlepsza<br>kolejka</small><small>Skończone<br>rzuty</small></div>${A.map(a=>`<div><span class="rzn">${av(a.n)}<span>${esc(a.n)}</span></span>${K.map((f,i)=>{const ok=a.x&&a.x.d,t=ok?T[i](a.x):'–';return `<span><b class="${t==='–'?'nic':f(a.x)===M[i]&&M[i]>0?'top':''}">${t}</b></span>`}).join('')}</div>`).join('')}</div><small style="margin-top:8px">Skończone rzuty: ile lotek zamknęło leg z tych, którymi dało się to zrobić.</small></div>`}
 function buildDay(v){
  const sel=$('#tday',v),tb=$('table.dayt',v);if(!sel||!tb)return;const z=U(),t=z.tours.find(x=>x.id===sel.value),tl=z.legs.filter(l=>l.tid===t.id).sort((a,b)=>a.legNo-b.legNo);
  const O=tl.length?z.dayOvr(tl):{};
@@ -62,7 +66,7 @@ function buildDay(v){
  <div class="ga"><svg viewBox="0 0 260 158" aria-hidden="true"><defs><linearGradient id="zs-lg"><stop offset="0" stop-color="#5b80e6"/><stop offset=".5" stop-color="#b9b6c9"/><stop offset="1" stop-color="#f5d98f"/></linearGradient></defs><path class="arc" d="${ARC}" stroke="rgba(255,255,255,.13)"/><path class="arc" id="zs-gp" d="${ARC}" stroke="url(#zs-lg)" stroke-dasharray="${LEN}" stroke-dashoffset="${LEN}"/><circle id="zs-gd" r="9" fill="#f5d98f" stroke="#fff" stroke-width="4"/></svg><div class="c"><small id="zs-gl"></small><div class="big" id="zs-gv"></div></div></div><small id="zs-gx" style="text-align:center"></small>
  <div class="sw" id="zs-sw"></div></div>
  ${day.some(d=>d.o&&d.o.R!=null)?'<div class="blue"><small>Średnia lotek</small><div class="big" id="zs-sr"></div><small>pkt na kolejkę</small></div><div class="g">':'<div class="g w">'}<small>Miejsca w legach</small><svg class="sp" id="zs-sp" viewBox="0 0 140 62" style="max-height:86px" aria-hidden="true"></svg><small id="zs-st"></small></div>`:''}
- <div class="g w"><h2 style="margin-bottom:6px!important">Klasyfikacja dnia</h2><div id="zs-dl">${day.map((d,i)=>`<button class="li${i?'':' g1'}" data-n="${esc(d.n)}" ${d.o?'':'disabled'}><i>${i+1}</i>${av(d.n)}<span><span class="nm"><span>${esc(d.n)}</span><small>${guest(d.n)?'gość':d.o?'OVR dnia '+z.r0(d.o.ovr):''}</small></span>${bar(d.p/max*100,i)}</span><span class="pt">${C(d.p)}</span></button>`).join('')}</div>${has?'<small style="margin-top:8px">Stuknij zawodnika, wskaźnik u góry przejdzie na niego.</small>':''}</div></div>`);
+ <div class="g w"><h2 style="margin-bottom:6px!important">Klasyfikacja dnia</h2><div id="zs-dl">${day.map((d,i)=>`<button class="li${i?'':' g1'}" data-n="${esc(d.n)}" ${d.o?'':'disabled'}><i>${i+1}</i>${av(d.n)}<span><span class="nm"><span>${esc(d.n)}</span><small>${guest(d.n)?'gość':d.o?'OVR dnia '+z.r0(d.o.ovr):''}</small></span>${bar(d.p/max*100,i)}</span><span class="pt">${C(d.p)}</span></button>`).join('')}</div>${has?'<small style="margin-top:8px">Stuknij zawodnika, wskaźnik u góry przejdzie na niego.</small>':''}</div>${rzuty(O)}</div>`);
  tb.closest('.scroll').replaceWith(box);
  // stare kafle „Statystyki dnia” są już we wskaźniku; opis liczenia zostaje w zwijanym polu
  const ds=$('.dsg',v),od=$('.gx-odn',v),n1=box.nextElementSibling;if(ds){if(ds.previousElementSibling)ds.previousElementSibling.remove();ds.remove()}

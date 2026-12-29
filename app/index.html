@@ -338,8 +338,8 @@ html.zs-test .zs-testbar{display:block}
 .tile.ox span{color:#e2c26a}
 .tile.ox b{color:#f4ecd6}
 </style>
-<link rel="stylesheet" href="szklo.css?v=2">
-<script src="szklo.js?v=3" defer></script>
+<link rel="stylesheet" href="szklo.css?v=3">
+<script src="szklo.js?v=4" defer></script>
 <link rel="stylesheet" href="ruch.css?v=33">
 <style>/* podział na 6 zakładek */
 @media(max-width:640px){.zsk nav button{padding:9px 4px!important;flex:1 1 auto!important}}
@@ -2273,10 +2273,10 @@ function renderStaty(){
 }
 
 /* ---------- karty live: ten sam model OVR co karty 2026 ---------- */
-function dayOvr(tl){const S={},g=nm=>S[nm]??={beat:0,opp:0,p:0,d:0,att:0,hit:0};
+function dayOvr(tl){const S={},g=nm=>S[nm]??={beat:0,opp:0,p:0,d:0,att:0,hit:0,maxV:0,maxCo:0};
   for(const l of tl){const m=(l.place||[]).length;if(m<2)continue;l.place.forEach((nm,i)=>{const o=g(nm);o.beat+=m-1-i;o.opp+=m-1});
     if(l.manual||!l.ev||!l.ev.length||!l.order)continue;let sm;try{sm=sim(l.order,l.ev,l)}catch(e){continue}
-    for(const v of sm.visits){const o=g(l.order[v.p]);o.p+=v.score;o.d+=v.darts.length;let r=v.start;for(const [sg,mm] of v.darts){if(ONE.has(r)){o.att++;if(sg*mm===r)o.hit++}r-=sg*mm;if(r<0)break}}}
+    for(const v of sm.visits){const o=g(l.order[v.p]);o.p+=v.score;o.d+=v.darts.length;o.maxV=Math.max(o.maxV,v.score);if(v.fin)o.maxCo=Math.max(o.maxCo,v.score);let r=v.start;for(const [sg,mm] of v.darts){if(ONE.has(r)){o.att++;if(sg*mm===r)o.hit++}r-=sg*mm;if(r<0)break}}}
   const A=Object.values(S),TA=A.reduce((x,o)=>x+o.att,0),TH=A.reduce((x,o)=>x+o.hit,0),pr=TA?TH/TA:.15,K=10;
   for(const o of A){o.W=o.opp?75+48*(o.beat/o.opp-.5):null;
     if(o.d>=9){o.avg=o.p/o.d*3;o.R=Math.min(99,40+o.avg);o.co=(o.hit+K*pr)/(o.att+K);o.Z=Math.min(99,65+80*o.co);o.ovr=Math.min(99,.4*o.W+.4*o.R+.2*o.Z)}
