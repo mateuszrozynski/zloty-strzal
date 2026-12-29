@@ -824,6 +824,8 @@ html body #backb{width:max-content;margin:0 0 10px max(14px,calc(50% - var(--bkw
 <style>.kpit .kedg{display:none}.kpit .ked .kedg{display:grid}.kpit .ked .kkol{display:none}.kedg .kz{pointer-events:none}html body .kpit .khd .kcy{margin:0 -8px 0 0;flex:none}</style>
 <style>.zs-cz{margin:38vh 0 0;text-align:center;color:#c3cbe2;font:500 15px Montserrat,sans-serif;animation:zscz .2s .7s both}@keyframes zscz{from{opacity:0}}</style>
 <link rel="stylesheet" href="monitor.css?v=1">
+<style>.twb{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin:0 0 12px;color:#c3cbe2;font:500 15px/1.3 Montserrat,sans-serif}.twb b{color:#f5d98f;font-weight:700}#v-tow #twn{margin:0 0 16px}
+html body .twr button{display:grid;grid-template-columns:minmax(0,1fr) 8px;gap:12px;align-items:center;width:100%;min-height:56px;margin:0;padding:10px 0;border:0;border-radius:0;background:none;box-shadow:none;color:#eef1fa;text-align:left;font:600 15px/1.35 Montserrat,sans-serif}html body .twr button+button{border-top:1px solid rgba(255,255,255,.09)}.twr b{display:block;font-weight:600}.twr small{display:block;margin-top:3px;font:500 13px/1.3 Montserrat,sans-serif;color:#aab2cc}html body .ovp .twd{display:block;min-height:44px;margin:16px auto 0}</style>
 </head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="kfx" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncA type="linear" slope="1.14" intercept="-.12"/></feComponentTransfer></filter></svg>
 <div class="zs-testbar">TRYB TESTOWY – zapisy tylko na tym urządzeniu</div>
@@ -1419,6 +1421,7 @@ body.lockleg #v-gra .hero{grid-template-columns:44vw minmax(0,1fr)!important}bod
 <main class="wrap" id="v-osiag" hidden></main>
 <main class="wrap" id="v-historia" hidden></main>
 <main class="wrap" id="v-arkusz" hidden></main>
+<main class="wrap" id="v-tow" hidden></main>
 
 <script>
 {
@@ -1820,7 +1823,7 @@ function renderGra(){
   if(cur&&!legHold){renderLeg(el);return}
   if(!t){
     const sel=setup.sel;
-    el.innerHTML=kpNewT(sel);kpNewQ(el);
+    el.innerHTML=kpNewT(sel);kpNewQ(el);twGra(el);
     {const gf=$('#gfold');if(gf)gf.ontoggle=()=>gOpen=gf.open}
     el.querySelectorAll('.kz').forEach(b=>b.onclick=()=>{const id=b.dataset.id,i=sel.indexOf(id);i>=0?sel.splice(i,1):sel.push(id);pickUI(el)});
     
@@ -1831,8 +1834,8 @@ function renderGra(){
       players=players.filter(p=>p.id!==id);render()})});
     kpPhQ(el);
     $('#tstart').onclick=()=>{const id=uid();const names=sel.map(i=>players.find(p=>p.id===i).name);
-      const D0=setup.date;save('tournaments/'+id,{date:D0,players:names,status:'active',legsTarget:setup.legs,start:setup.start,out:setup.out,createdAt:Date.now()});setup.sel=[];
-      tours.unshift({id,date:D0,players:names,status:'active',legsTarget:setup.legs,start:setup.start,out:setup.out,createdAt:Date.now()});refGameOn();legHold=false;cur={tid:id,legNo:1,order:names.slice(),ev:[],date:tours[0].date,...rulesOf(tours[0])};mult=1;legMsg='';keep();render();try{kpGo(names[0])}catch(e){}};{const s0=$('#shuf0');s0.onclick=()=>{for(let i=sel.length-1;i>0;i--){const a=new Uint32Array(1);crypto.getRandomValues(a);const j=a[0]%(i+1);[sel[i],sel[j]]=[sel[j],sel[i]]}pickUI(el);shRoll(s0)}}
+      const D0=setup.date,FR=setup.fr&&twOn()?{friendly:true}:{};setup.fr=false;save('tournaments/'+id,{date:D0,players:names,status:'active',legsTarget:setup.legs,start:setup.start,out:setup.out,createdAt:Date.now(),...FR});setup.sel=[];
+      tours.unshift({id,date:D0,players:names,status:'active',legsTarget:setup.legs,start:setup.start,out:setup.out,createdAt:Date.now(),...FR});refGameOn();legHold=false;cur={tid:id,legNo:1,order:names.slice(),ev:[],date:tours[0].date,...rulesOf(tours[0])};mult=1;legMsg='';keep();render();try{kpGo(names[0])}catch(e){}};{const s0=$('#shuf0');s0.onclick=()=>{for(let i=sel.length-1;i>0;i--){const a=new Uint32Array(1);crypto.getRandomValues(a);const j=a[0]%(i+1);[sel[i],sel[j]]=[sel[j],sel[i]]}pickUI(el);shRoll(s0)}}
     return}
   const tl=legs.filter(l=>l.tid===t.id).sort((a,b)=>a.legNo-b.legNo), pts=tourPts(t,tl);
   qEdit=!tl.length;
@@ -1840,7 +1843,7 @@ function renderGra(){
     for(const nm of players.map(p=>p.name)){const k=Lg.findIndex(r=>r.name===nm),r=Lg[k],e=X[nm],o=Rt[nm];
       if(!r&&!e&&!o)continue;qStats[nm]={ovr:o?r0(o.ovr):null,rank:r&&r.app?k+1:null,pts:r?r.tot:null,avg:e&&e.nl?f2(e.lp/e.nl):null,legW:r?r.legW:(o?o.W:null),form:e&&e.tr.length?e.tr.slice(-5).reverse().join(' · '):null}}}
   const notIn=players.filter(p=>!t.players.includes(p.name)&&!HIDE.includes(p.name)&&!p.hidden);
-  el.innerHTML=kpLiveT(t,tl,pts);kpLiveQ(t);kpEdQ(t);kpPhQ(el);
+  el.innerHTML=kpLiveT(t,tl,pts);twGra(el,t);kpLiveQ(t);kpEdQ(t);kpPhQ(el);
   bindQueue(t);bindTab();bindGo();{const fb=$('#gxfix');if(fb)fb.onclick=fixRem}
   {const rb=$('#lres');if(rb)rb.onclick=()=>{legHold=false;render();scrollTo({top:0})}}
   $('#lstart').onclick=()=>{if(cur&&cur.tid===t.id){if(!cur.ev.length){cur.order=t.players.slice();keep()}legHold=false;render();return}cur={tid:t.id,legNo:tl.length+1,order:t.players.slice(),ev:[],date:t.date,...rulesOf(t)};mult=1;legMsg='';keep();render()};
@@ -1852,9 +1855,9 @@ function renderGra(){
   $('#tend').onclick=()=>{const nl=tl.length,zsL=!window.ZS_LEAGUE||window.ZS_LEAGUE==='zloty-strzal',z=t.legsTarget||0,mniej=z&&nl<z,ile=z?`${nl} z ${z} ${plL(z)==='leg'?'lega':'legów'}`:`${nl} ${plL(nl)}`,trwa=cur&&cur.tid===t.id;
     openPanel(`<h2 class="enh">Zakończ turniej</h2><label class="eds"><b id="edd">${kpDay(t.date)}</b>${eIk('ed')}<input type="date" id="edi" value="${esc(t.date)}" aria-label="Data turnieju"><span>· ${ile}</span></label>
     ${nl?`<div class="eh">${ePod(t,tl)}${trwa?`<p class="enw">Leg ${cur.legNo} trwa i nie wejdzie do wyniku.</p>`:''}</div>
-    <div class="eng"><button class="eno e1" data-endc="liga">${eIk('liga')}<b>${zsL?'Zapisz do ligi':'Zapisz wyniki'}</b><small>${mniej?`${ile}. `:''}${window.ZS_LOCAL?'Zostają w Treningu, w zakładce Wyniki.':'Liczy się do tabeli.'}</small></button>
-    ${window.ZS_REMOTE?'':`<button class="eno e2" data-endc="tow">${eIk('tow')}<b>Towarzyski</b><small>Zostaje w historii, poza ligą.</small></button>
-    <button class="eno e3" data-endc="del">${eIk('del')}<b>Usuń turniej</b><small>Znika razem z ${nl===1?'legiem':'legami'}.</small></button>`}</div>`
+    <div class="eng"><button class="eno ${t.friendly?'e2':'e1'}" data-endc="liga"${t.friendly?' style="order:2"':''}>${eIk('liga')}<b>${zsL?'Zapisz do ligi':'Zapisz wyniki'}</b><small>${mniej?`${ile}. `:''}${window.ZS_LOCAL?'Zostają w Treningu, w zakładce Wyniki.':'Liczy się do tabeli.'}</small></button>
+    ${window.ZS_REMOTE?'':`<button class="eno ${t.friendly?'e1':'e2'}" data-endc="tow"${t.friendly?' style="order:1"':''}>${eIk('tow')}<b>Towarzyski</b><small>Tylko w rubryce Towarzyskie.</small></button>
+    <button class="eno e3" data-endc="del" style="order:3">${eIk('del')}<b>Usuń turniej</b><small>Znika razem z ${nl===1?'legiem':'legami'}.</small></button>`}</div>`
     :`<div class="eh e0h">${kpRing(0,z,plL(z||0))}<p class="enw">Żaden leg nie jest skończony, więc nie ma czego zapisać.</p></div>
     <div class="eng"><button class="eno e1" id="egra">${eIk('gra')}<b>Wróć do gry</b><small>${trwa?`Leg ${cur.legNo} czeka tam, gdzie skończyliście.`:'Turniej czeka na pierwszy leg.'}</small></button>
     <button class="eno e3 szer" data-endc="del">${eIk('del')}<b>Usuń turniej</b><small>Znika na stałe.</small></button></div>`}`);
@@ -2166,7 +2169,7 @@ function formaHtml(){const {ts}=seasonData();if(!ts.length)return '<p>Brak turni
   return `<div class="zs"><div class="g w"><div class="hd2" style="margin-bottom:6px"><h2>Ostatnie ${L5.length===1?'1 turniej':L5.length+(L5.length<5?' turnieje':' turniejów')}</h2><small>${d(L5[L5.length-1].t)}–${d(L5[0].t)}</small></div>${rows.map((x,i)=>`<div class="li zk-f"><i>${i+1}</i>${avatar(x.name,9)}<span><b class="zk-fn">${esc(x.name)}</b><span class="fmw">${x.f}</span></span><span class="pt">${x.pts}<small>pkt</small></span></div>`).join('')}<small style="margin-top:8px">Miejsca w turniejach, najnowszy po lewej.</small></div></div>`}
 function renderTabela(){
   const el=$('#v-tabela');
-  const played=tours.filter(t=>t.fixed||legs.some(l=>l.tid===t.id));
+  const played=tours.filter(t=>!t.friendly&&(t.fixed||legs.some(l=>l.tid===t.id)));
   const sw=`<div class="mults" style="margin:14px 0"><button data-tm="sezon" aria-pressed="${tabMode==='sezon'}">Ogólna</button><button data-tm="dzien" aria-pressed="${tabMode==='dzien'}">Turniej dnia</button><button data-tm="forma" aria-pressed="${tabMode==='forma'}">Forma</button><button data-tm="rekordy" aria-pressed="${tabMode==='rekordy'}">Rekordy</button></div>`;
   if(tabMode==='dzien'){
     const t=played.find(x=>x.id===tabDay)||played[0];
@@ -2185,7 +2188,7 @@ function renderTabela(){
     const ocR=[...r].map(x=>OD[x.name]?OD[x.name].d:null).filter(v=>v!=null).sort((a,b)=>b-a);
     const ocCls=v=>v==null?'pvx':['lead','pv2','pv3'][ocR.indexOf(v)]||'pvx';
     const maxN=Math.max(0,...tl.map(l=>l.place.length));
-    el.innerHTML=sw+`<div class="filt"><label>Turniej <select id="tday">${played.map(x=>`<option value="${esc(x.id)}" ${x.id===t.id?'selected':''}>${esc(fmtD(x.date))}${x.status==='active'?' (w trakcie)':''}${x.friendly?' (towarzyski)':''}</option>`).join('')}</select></label><span class="mut">${tl.length} legów</span></div>
+    el.innerHTML=sw+`<div class="filt"><label>Turniej <select id="tday">${played.map(x=>`<option value="${esc(x.id)}" ${x.id===t.id?'selected':''}>${esc(fmtD(x.date))}${x.status==='active'?' (w trakcie)':''}</option>`).join('')}</select></label><span class="mut">${tl.length} legów</span></div>
     <div class="scroll"><table class="dayt"><thead><tr><th></th><th class="nmh">Zawodnik</th><th class="odh">OVR dnia</th><th class="pkh">Pkt</th><th class="sub">Wygrane legi</th>${tl.map(l=>`<th class="sub">Leg ${l.legNo}</th>`).join('')}</tr></thead><tbody>
     ${r.map((x,i)=>`<tr class="rw mobx ${i===0?'top':''}${openT.has(x.name)?' open':''}" data-nm="${esc(x.name)}"><td><span class="pos">${i+1}</span></td>${whoCell(x.name,i)}${odC(x.name)}${(h=>h.includes('class="gap"')?h:h.replace('</td>','<span class="gap" style="visibility:hidden">–</span></td>'))(pkCell(x.pts,i,r[0].pts))}<td class="sub wlc"><div class="wlw"><span class="wlb ${x.wins?(i===0||x.wins===r[0].wins?'top':''):'zero'}"><span class="wli">🎯</span>${x.wins}</span><span class="pips" title="${x.wins} z ${DS[x.name].n||tl.length} legów">${Array.from({length:DS[x.name].n||tl.length},(_,k)=>`<i class="${k<x.wins?'on':''}"></i>`).join('')}</span></div></td>${tl.map(l=>{const k=l.place.indexOf(x.name);return `<td class="sub lc"><i class="lgc m${k<0?0:Math.min(k+1,4)}">${k<0?'–':k+1}</i></td>`}).join('')}</tr>${detRow(x.name,[['Punkty',x.pts,'g'],['OVR dnia',OD[x.name]?OD[x.name].d:'–'],['Wygrane legi',x.wins],...(o=>{const f=v=>v==null?'–':v.toFixed(1).replace('.',',');return o?[['Z czego jest OVR dnia','','oxh'],['Wynik',f(o.W),'ox',`${o.beat}/${o.opp} pokonanych`],['Rzuty',f(o.R),'ox',o.R!=null?`śr. ${f(o.avg)}`:'brak rzutów'],['Zejście',f(o.Z),'ox',o.Z!=null?`${o.hit}/${o.att} trafień`:'']]:[]})((OD[x.name]||{}).x)],`<div class="lgl">Miejsca w kolejnych legach</div><div class="lgr">${tl.map(l=>{const k=l.place.indexOf(x.name);return `<div class="lg"><i class="m${k<0?0:Math.min(k+1,4)}">${k<0?'–':k+1}</i><small>Leg ${l.legNo}</small></div>`}).join('')}</div>`)}`).join('')}</tbody></table></div>
     <p class="note">Leg 1, Leg 2… = miejsce w danym legu. Punkty za leg: przy n graczach 1. miejsce = n pkt … ostatnie = 1 pkt.</p>
@@ -2767,7 +2770,7 @@ function twRender(el,F){const lp=players.filter(p=>p.league!==false&&!p.hidden).
    <div class="g w twl"><h2>${o.meet.length>5?'Ostatnie 5 meczów':'Mecze'}</h2>${o.meet.slice(-5).reverse().map(m=>{const z=m.n>2,A=z?m.i+'. miejsce':m.x+' '+plL(m.x),B=z?m.j+'. miejsce':m.y+' '+plL(m.y);return `<button data-tw="${esc(m.id)}" aria-label="${fmtD(m.d)}: ${esc(a)} ${A}, ${esc(b)} ${B}. Otwórz"><span class="${m.w>0?'twv':''}">${A}</span><small>${fmtD(m.d)}${m.w?'':'<br>remis'}</small><span class="${m.w<0?'twv':''}">${B}</span><svg class="wkrc" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6"/></svg></button>`}).join('')}</div></div>`;
   const up=()=>{const [,x,y,s]=K[hFm];$('#wkhn').innerHTML=`<span class="${x>y?'a':''}">${x}</span><i>:</i><span class="${y>x?'b':''}">${y}</span>`;$('#wkho').textContent=s;el.querySelectorAll('[data-wt]').forEach(e=>e.setAttribute('aria-pressed',+e.dataset.wt===hFm));wkSet('wkh',x+y?x/(x+y):.5,.5)};up();
   el.querySelectorAll('[data-wt]').forEach(e=>e.onclick=()=>{hFm=+e.dataset.wt;up()});el.querySelectorAll('[data-tw]').forEach(e=>e.onclick=()=>fmGo(e.dataset.tw));end()}
-function renderH2H(){const TF=twT();if(!TF.length)hF=false;if(hF){twRender($('#v-h2h'),TF);return}
+function renderH2H(){const TF=[];if(!TF.length)hF=false;if(hF){twRender($('#v-h2h'),TF);return}
   const el=$('#v-h2h'),{y}=seasonData(),L=league().filter(r=>r.app>0),names=L.map(r=>r.name);
   if(names.length<2){el.innerHTML='<h2>Head to head</h2>'+twSw(TF)+'<p>Za mało danych w sezonie.</p>';twBind();return}
   if(!names.includes(hA))hA=null;if(!names.includes(hB)||hB===hA)hB=null;
@@ -2811,8 +2814,22 @@ const legsOf=t=>legs.filter(l=>l.tid===t.id).sort((a,b)=>a.legNo-b.legNo);
 function legPanel(t){const tl=legsOf(t);let h=reviewHtml(t).replace(/<div class="info">.*<\/div>$/s,'').replace('Sprawdź wyniki','Wyniki turnieju').replace(' Po zatwierdzeniu wyniki wchodzą do tabeli ligi i Arkusza.',t.friendly?' Towarzyski, nie liczy się do ligi.':'');
   if(t.friendly)h=h.replace(/<tr class="drab">.*?<\/tr>/gs,'').replace(/<p class="note">Nieobecni.*?<\/p>/s,'');
   openPanel(h+(tl.length?`<h3 class="dsh" style="font-size:20px">Kolejność w legach</h3><div class="zk-legs">${tl.map(l=>legRow(l,true)).join('')}</div>`:''));
-  document.querySelectorAll('#ovl [data-del]').forEach(b=>b.onclick=()=>ovAsk('Usunąć ten leg?','Punkty z niego znikną z turnieju. Tego nie cofniesz.',()=>{
+  twDel(t);document.querySelectorAll('#ovl [data-del]').forEach(b=>b.onclick=()=>ovAsk('Usunąć ten leg?','Punkty z niego znikną z turnieju. Tego nie cofniesz.',()=>{
     db&&db.doc('legs/'+b.dataset.del).delete();legsDb=legsDb.filter(l=>l.id!==b.dataset.del);mergeLegs();render();if(legsOf(t).length)legPanel(t);else{const o=$('#ovl');if(o)o.remove();document.body.style.overflow=''}}))}
+/* ---- Towarzyskie: osobna rubryka, poza wszystkimi statystykami ---- */
+const twOn=()=>!window.ZS_LOCAL&&!window.ZS_REMOTE;
+function openTow(){backSt={view:'gra',tabMode,tabDay,y:scrollY};try{history.pushState({zs:1},'')}catch(e){}view='tow';render();backBtn()}
+function twGra(el,t){if(!twOn())return;
+  if(t?t.friendly:setup.fr){el.insertAdjacentHTML('afterbegin',`<div class="twb"><span><b>Mecz towarzyski</b>, poza ligą</span>${t?'':'<button class="btn2" id="twx">Anuluj</button>'}</div>`);const x=$('#twx');if(x)x.onclick=()=>{setup.fr=false;render()}}
+  if(!t&&!setup.fr){el.insertAdjacentHTML('beforeend','<button class="pfa" id="twgo">Towarzyskie</button>');$('#twgo').onclick=openTow}}
+function renderTow(){const el=$('#v-tow'),F=tours.filter(t=>t.friendly&&t.status!=='active'&&legs.some(l=>l.tid===t.id));
+  el.innerHTML=`<h2>Towarzyskie</h2><button class="btn" id="twn">＋ Nowy mecz</button>${F.length?`<div class="zs wk"><div class="g w twr">${F.map(t=>{const tl=legsOf(t),r=tourPts(t,tl).filter(x=>tl.some(l=>l.place.includes(x.name)));
+    return `<button data-tw="${esc(t.id)}"><span><b>${r.map((x,i)=>`${i+1}. ${esc(x.name)}`).join(', ')||esc((t.players||[]).join(', '))}</b><small>${esc(fmtD(t.date))} · ${tl.length} ${plL(tl.length)}</small></span><svg class="wkrc" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6"/></svg></button>`}).join('')}</div></div>`:'<p class="mut">Nie ma żadnych meczów towarzyskich.</p>'}`;
+  $('#twn').onclick=()=>{setup.fr=true;backSt=null;view='gra';render();backBtn();scrollTo({top:0})};
+  el.querySelectorAll('[data-tw]').forEach(b=>b.onclick=()=>{const t=tours.find(x=>x.id===b.dataset.tw);if(t)legPanel(t)})}
+function twDel(t){const p=$('#ovl .ovp');if(!p||!t.friendly)return;if(legsOf(t).length<2)p.querySelectorAll('[data-del]').forEach(b=>b.remove());
+  p.insertAdjacentHTML('beforeend','<button class="btn2 twd">Usuń mecz</button>');p.querySelector('.twd').onclick=()=>ovAsk('Usunąć ten mecz?','Tego nie cofniesz.',()=>{const ids=legsDb.filter(l=>l.tid===t.id).map(l=>l.id);if(db){ids.forEach(id=>db.doc('legs/'+id).delete());db.doc('tournaments/'+t.id).delete()}
+    legsDb=legsDb.filter(l=>l.tid!==t.id);tours=tours.filter(x=>x.id!==t.id);mergeLegs();const o=$('#ovl');if(o)o.remove();document.body.style.overflow='';render()})}
 function openArk(){backSt={view,tabMode,tabDay,y:scrollY};try{history.pushState({zs:1},'')}catch(e){}view='arkusz';render();backBtn()}
 /* „Po tym turnieju”: to, co było tylko w „Podsumowaniu” (Mati 23.12: przycisk powtarza ekran, usunięty) */
 let dnK='',dnH='';
@@ -2886,7 +2903,7 @@ function renderArkusz(){const el=$('#v-arkusz'),{rows,lp,sum}=arkData(),L=league
   <tr class="arksum"><td class="ak0">Σ</td><td class="ak1">Razem</td>${order.map(nm=>`<td><b>${sum[nm]}</b></td>`).join('')}<td>${rows.reduce((s,r)=>s+r.nLeg,0)}</td></tr>
   ${[...rows].reverse().map(r=>`<tr data-ark="${esc(r.t.id)}" class="${r.t.fixed?'arkfx':''}"><td class="ak0">T${r.k}</td><td class="ak1">${esc(fmtD(r.t.date).slice(0,5))}${r.t.fixed?' <small title="wpisany ręcznie">✎</small>':''}</td>${order.map(nm=>{const c=r.c[nm];return c?(c.abs?`<td class="arkab">${c.pts}</td>`:`<td class="arkp${c.p<=3?' m'+c.p:''}"><b>${c.pts}</b><sup>${c.p}</sup></td>`):'<td>–</td>'}).join('')}<td>${r.nLeg||'–'}</td></tr>`).join('')}
   </tbody></table></div>
-  <p class="note">Stuknij wiersz wpisany ręcznie (✎), żeby go poprawić. Stuknij turniej grany w apce, żeby zobaczyć kolejność w legach albo usunąć błędny leg.</p>${(()=>{const F=tours.filter(t=>t.friendly&&legs.some(l=>l.tid===t.id));return F.length?`<h3 class="dsh">Turnieje towarzyskie</h3><div class="zk-fr">${F.map(t=>`<button class="btn2" data-frt="${esc(t.id)}">${esc(fmtD(t.date))}</button>`).join('')}</div>`:''})()}`;
+  <p class="note">Stuknij wiersz wpisany ręcznie (✎), żeby go poprawić. Stuknij turniej grany w apce, żeby zobaczyć kolejność w legach albo usunąć błędny leg.</p>`;
   el.querySelectorAll('[data-frt]').forEach(b=>b.onclick=()=>{const t=tours.find(x=>x.id===b.dataset.frt);if(t)legPanel(t)});
   $('#arkadd').onclick=()=>arkForm(null);
   el.querySelectorAll('tr[data-ark]').forEach(tr=>tr.onclick=()=>{const t=tours.find(x=>x.id===tr.dataset.ark);if(t&&t.fixed)arkForm(t);else if(t)legPanel(t)});
@@ -2939,7 +2956,7 @@ function _render0(){try{window.zsPre&&zsPre(view)}catch(e){}_render();try{window
 let scrK=null;
 function _render(){document.body.classList.remove('inleg','lockleg','zsl','zsm');{const g=document.getElementById('v-gra');if(g){g.ontouchstart=g.ontouchmove=g.ontouchend=null}}
   document.querySelectorAll('main').forEach(m=>m.hidden=m.id!=='v-'+view);
-  ({gra:renderGra,tabela:renderTabela,staty:renderStaty,karty:renderKarty,h2h:renderH2H,osiag:renderOsiag,historia:renderHistoria,arkusz:renderArkusz})[view]();
+  ({gra:renderGra,tabela:renderTabela,staty:renderStaty,karty:renderKarty,h2h:renderH2H,osiag:renderOsiag,historia:renderHistoria,arkusz:renderArkusz,tow:renderTow})[view]();
 
 }
 
