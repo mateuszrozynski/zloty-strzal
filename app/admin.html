@@ -94,9 +94,22 @@ service cloud.firestore {
           && getAfter(/databases/$(database)/documents/leagues/$(lid)/kto/$(request.auth.uid)).data.gracz == gracz;
         allow delete: if owner() || (request.auth != null && resource.data.uid == request.auth.uid);
       }
+      // zasady sezonu: każdy gracz ligi zapisuje swoją odpowiedź (akceptuję / co nie pasuje), czyta ją tylko on i administrator
+      match /zgody/{u} {
+        allow read: if owner() || ja(u);
+        allow create, update: if ja(u)
+          && request.resource.data.keys().hasOnly(['gracz', 'ok', 'uwagi', 'wersja', 'at'])
+          && request.resource.data.gracz is string
+          && request.resource.data.ok is bool
+          && request.resource.data.uwagi is string && request.resource.data.uwagi.size() <= 1000
+          && request.resource.data.wersja is string && request.resource.data.wersja.size() <= 20
+          && request.resource.data.at is number
+          && (owner() || get(/databases/$(database)/documents/leagues/$(lid)/kto/$(u)).data.gracz == request.resource.data.gracz);
+        allow delete: if owner();
+      }
       match /{col}/{id} {
-        allow read: if !(col in ['secret', 'joins', 'weryfikacja', 'proby', 'czlonek', 'kto', 'konta']);
-        allow write: if !(col in ['secret', 'joins', 'weryfikacja', 'proby', 'czlonek', 'kto', 'konta']) && member(lid);
+        allow read: if !(col in ['secret', 'joins', 'weryfikacja', 'proby', 'czlonek', 'kto', 'konta', 'zgody']);
+        allow write: if !(col in ['secret', 'joins', 'weryfikacja', 'proby', 'czlonek', 'kto', 'konta', 'zgody']) && member(lid);
       }
     }
     match /users/{u} {
