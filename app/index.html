@@ -823,6 +823,16 @@ html body #backb{width:max-content;margin:0 0 10px max(14px,calc(50% - var(--bkw
 <style>.kpit .kedg{display:none}.kpit .ked .kedg{display:grid}.kpit .ked .kkol{display:none}.kedg .kz{pointer-events:none}html body .kpit .khd .kcy{margin:0 -8px 0 0;flex:none}</style>
 <style>.zs-cz{margin:38vh 0 0;text-align:center;color:#c3cbe2;font:500 15px Montserrat,sans-serif;animation:zscz .2s .7s both}@keyframes zscz{from{opacity:0}}</style>
 <link rel="stylesheet" href="monitor.css?v=1">
+<style>nav button[data-v=live][hidden]{display:none!important}
+.zs>.lvh{display:flex;align-items:baseline;justify-content:space-between;padding:2px 6px 0}.zs>.lvh h2{font-size:22px!important}.zs>.lvh small{font-size:15px}
+.zs>.lvw{height:202px}.zs .lvw .big{font-size:58px;margin:0 0 10px}.zs .lvw .an{margin:2px 0 8px;white-space:nowrap}
+.zs .lvw .lvs{display:flex;gap:6px;max-width:none}.lvs i{width:46px;height:36px;border-radius:12px;display:grid;place-items:center;font:700 16px/1 Montserrat,sans-serif;background:#c79d45}.lvs i.on{background:#1c1505;color:#f5d98f}
+.zs>.lvl{padding:6px 14px}.lvr{display:grid;grid-template-columns:36px minmax(0,1fr) auto 66px;gap:0 10px;align-items:center;height:54px}.lvr+.lvr{border-top:1px solid rgba(255,255,255,.09)}
+.zs .lvr .av{width:36px;height:36px;border:0}.lvn{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lvd{display:flex;gap:4px}.lvd i{width:31px;text-align:center;font:500 13px/1 Montserrat,sans-serif;color:#b3bad0;font-variant-numeric:tabular-nums}.lvd.bu i{color:#e08a7d}
+.lvv{text-align:right}.lvv b{display:block;font:600 21px/1.05 Montserrat,sans-serif;font-variant-numeric:tabular-nums}.lvv b:empty{display:none}.zs .lvv small{font-size:12px;line-height:1.2}
+.lvr.rz .lvn,.lvr.zl .lvv b,.zs .lvr.rz .lvv small{color:#ecc874}.zs>#lvgo{min-height:50px}
+@media(max-width:374px){.zs .lvw img{height:176px;bottom:-28px}.lvr{grid-template-columns:minmax(0,1fr) auto 60px;gap:0 8px}.zs .lvr .av{display:none}.lvd i{width:28px}}</style>
 </head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="kfx" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncA type="linear" slope="1.14" intercept="-.12"/></feComponentTransfer></filter></svg>
 <div class="zs-testbar">TRYB TESTOWY – zapisy tylko na tym urządzeniu</div>
@@ -885,7 +895,7 @@ tr.arkfx{cursor:pointer}tr.arkfx:hover td{background:#ffffff08}
 }
 </style>
 <header><div class="wrap"><h1 class="gx-bb"><span>ZŁOTY STRZAŁ</span></h1><a class="zs-role" href="admin.html" id="zsrole">Prowadzący</a><span class="mut" id="sync">łączenie z bazą…</span>
-<nav><button data-v="gra">Gra</button><button data-v="tabela">Tabela</button><button data-v="karty">Karty</button><button data-v="h2h">H2H</button><button data-v="osiag">Trofea</button></nav></div></header>
+<nav><button data-v="gra">Gra</button><button data-v="live" hidden>Na żywo</button><button data-v="tabela">Tabela</button><button data-v="karty">Karty</button><button data-v="h2h">H2H</button><button data-v="osiag">Trofea</button></nav></div></header>
 
 <style>
 .sb{display:grid;gap:5px;margin:10px 0}
@@ -1411,6 +1421,7 @@ body.lockleg #v-gra .nums button,body.lockleg #v-gra .row4 button,body.lockleg #
 .resb.gres{position:static!important;box-shadow:none}
 body.lockleg #v-gra .hero{grid-template-columns:44vw minmax(0,1fr)!important}body.lockleg #v-gra .hero img,body.lockleg #v-gra .hero .noimg{width:100%!important;max-width:none!important;height:100%!important;object-fit:contain;object-position:center bottom}
 </style>
+<main class="wrap" id="v-live" hidden></main>
 <main class="wrap" id="v-tabela" hidden></main>
 <main class="wrap" id="v-staty" hidden></main>
 <main class="wrap" id="v-karty" hidden></main>
@@ -1453,7 +1464,10 @@ const fmtD=s=>{const [y,m,d]=String(s).split('-');return d+'.'+m+'.'+y};
 const START=301;const rulesOf=t=>({start:(t&&t.start)||301,out:(t&&t.out)||'single'});const rulesTxt=t=>{const r=rulesOf(t);return r.start+' · '+(r.out==='double'?'Double out':'Single out')};
 const canFin=(r,out)=>out==='double'?(r>1&&r<=170&&![159,162,163,165,166,168,169].includes(r)):(r>0&&r<=180&&![163,166,169,172,173,175,176,178,179].includes(r));
 let db=null, players=[], tours=[], legs=[], legsDb=[], adj=[], view=(window.__ZS_ADMIN?'gra':'tabela');
-const mergeLegs=()=>{legs=legsDb.concat(tours.flatMap(t=>(t.legs||[]).map((l,i)=>({id:t.id+'-l'+(i+1),tid:t.id,legNo:i+1,order:l,place:l,ev:[],manual:true,imported:true,date:t.date}))))};
+const ZSW=!window.__ZS_ADMIN&&window.ZS_LEAGUE==='zloty-strzal'&&!window.ZS_LOCAL&&!window.ZS_REMOTE;
+const lvOk=t=>!!(t.live&&t.live.order&&t.live.ev&&t.live.tid===t.id);
+function zywe(){if(!ZSW)return[];return tours.filter(t=>t.status==='active'&&!t.friendly&&lvOk(t)&&t.live.ev.length).flatMap(t=>{try{const L=t.live,e=L.ev.join();if(legsDb.some(l=>l.tid===t.id&&(l.ev||[]).join()===e))return[];const s=sim(L.order,L.ev,L);return s.phase==='done'?[{...L,id:'zywo-'+t.id,zywo:true,place:s.place.map(i=>L.order[i])}]:[]}catch(e){return[]}})}
+const mergeLegs=()=>{legs=legsDb.concat(tours.flatMap(t=>(t.legs||[]).map((l,i)=>({id:t.id+'-l'+(i+1),tid:t.id,legNo:i+1,order:l,place:l,ev:[],manual:true,imported:true,date:t.date}))),zywe())};
 let setup={sel:[],get date(){return today()},legs:10,start:301,out:'single'}, mult=1, cur=null, legMsg='';
 
 /* ---------- silnik gry: 301 single out, stała kolejka, finały na 3 lotki ---------- */
@@ -1649,17 +1663,17 @@ function bindDb(){
   let got=0;const t=setTimeout(()=>{if(!got)$('#sync').textContent='brak połączenia z bazą – wyniki się nie zapiszą'},10000);
   const ok=()=>{got=1;clearTimeout(t);$('#sync').textContent=''};
   db.collection('players').onSnapshot(s=>{ok();players=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order??99)-(b.order??99)||a.name.localeCompare(b.name));render()},e=>{$('#sync').textContent='błąd bazy'});
-  db.collection('tournaments').onSnapshot(s=>{ok();const NT=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.date+(a.createdAt||0))<(b.date+(b.createdAt||0))?1:-1);if(liveDone&&inPl&&performance.now()-inPl<8000&&view==='gra'&&!document.body.classList.contains('inleg')&&canon(NT)===canon(tours))return;tours=NT;mergeLegs();
+  db.collection('tournaments').onSnapshot(s=>{ok();const NT=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.date+(a.createdAt||0))<(b.date+(b.createdAt||0))?1:-1);if(liveDone&&inPl&&performance.now()-inPl<8000&&view==='gra'&&!document.body.classList.contains('inleg')&&canon(NT)===canon(tours))return;tours=NT;mergeLegs();if(ZSW){const p=!liveDone;liveDone=true;cur=null;if(!lvZmiana(p))render();return}
     if(liveDone&&window.zsRemote&&zsRemote.on)zsRemote.adopt();if(!liveDone){liveDone=true;if(cur&&!tours.some(t=>t.id===cur.tid&&t.status==='active')){cur=null;try{localStorage.removeItem(LS)}catch(e){}}if(!cur){const t=tours.find(x=>x.status==='active'&&x.live&&x.live.order&&x.live.ev);if(t){cur={...t.live,ev:t.live.ev.slice(),order:t.live.order.slice()};legHold=true}}else if(!bezBazy)legHold=true}
     render()});
   db.collection('adjust').onSnapshot(s=>{adj=s.docs.map(d=>({id:d.id,...d.data()}));render()});
-  db.collection('legs').onSnapshot(s=>{ok();legsDb=s.docs.map(d=>({id:d.id,...d.data()}));mergeLegs();render()});
+  db.collection('legs').onSnapshot(s=>{ok();legsDb=s.docs.map(d=>({id:d.id,...d.data()}));mergeLegs();if(ZSW)lvZmiana();render()});
 }
 const save=(path,obj)=>db?db.doc(path).set(obj).catch(()=>{legMsg='Nie udało się zapisać – sprawdź internet.';render()}):Promise.resolve();
 const LS='zs_live';
 const keep=()=>{try{localStorage.setItem(LS,JSON.stringify(cur))}catch(e){}liveSync()};
 let liveT=null,liveDone=false,bezBazy=false,czekT=0;
-function liveSync(){clearTimeout(liveT);liveT=setTimeout(()=>{if(!db||!liveDone)return;const want=cur?cur.tid:null;
+function liveSync(){if(ZSW)return;clearTimeout(liveT);liveT=setTimeout(()=>{if(!db||!liveDone)return;const want=cur?cur.tid:null;
   for(const t of tours){if(t.live&&t.id!==want){delete t.live;save('tournaments/'+t.id,{...strip(t)})}}
   if(cur){const t=tours.find(x=>x.id===cur.tid);if(t){const L={tid:cur.tid,legNo:cur.legNo,order:cur.order,ev:cur.ev,date:cur.date,start:rulesOf(cur).start,out:rulesOf(cur).out};if(window.ZS_REMOTE)L.by=(window.ZS&&ZS.user&&ZS.user.uid)||null;
     if(JSON.stringify(t.live||null)!==JSON.stringify(L)){t.live=L;save('tournaments/'+t.id,{...strip(t)})}}}},window.ZS_REMOTE?40:400)}
@@ -2812,6 +2826,29 @@ function legPanel(t){const tl=legsOf(t);let h=reviewHtml(t).replace(/<div class=
   openPanel(h+(tl.length?`<h3 class="dsh" style="font-size:20px">Kolejność w legach</h3><div class="zk-legs">${tl.map(l=>legRow(l,true)).join('')}</div>`:''));
   document.querySelectorAll('#ovl [data-del]').forEach(b=>b.onclick=()=>ovAsk('Usunąć ten leg?','Punkty z niego znikną z turnieju. Tego nie cofniesz.',()=>{
     db&&db.doc('legs/'+b.dataset.del).delete();legsDb=legsDb.filter(l=>l.id!==b.dataset.del);mergeLegs();render();if(legsOf(t).length)legPanel(t);else{const o=$('#ovl');if(o)o.remove();document.body.style.overflow=''}}))}
+/* ---- Na żywo: ekran dla oglądających (tylko odczyt) ---- */
+const lvT=()=>{if(!ZSW)return null;const od=Date.now()-36*36e5,A=tours.filter(t=>t.status==='active'&&!t.friendly&&new Date(t.date+'T12:00').getTime()>od);
+  return A.find(t=>lvOk(t))||A.find(t=>legsDb.some(l=>l.tid===t.id))||null};
+let lvO=null,lvK='',lvAuto=0;
+const lvNav=()=>document.querySelectorAll('nav button').forEach(x=>x.dataset.v===view?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
+/* po każdej zmianie w bazie; zwraca true, gdy bieżącego ekranu nie trzeba rysować od nowa (doszła tylko lotka) */
+function lvZmiana(pierwszy){const t=lvT(),b=document.querySelector('nav [data-v=live]'),bylo=!b.hidden;b.hidden=!t;
+  if(t){lvO=t.id;if(!bylo&&lvAuto===0&&performance.now()<15000&&view==='tabela'&&tabMode==='sezon'&&!backSt){lvAuto=performance.now();view='live';lvNav()}}
+  else if(view==='live'){const zap=performance.now()-lvAuto<6000&&lvAuto;view='tabela';tabMode=zap?'sezon':'dzien';tabDay=zap?null:lvO;lvNav()}
+  if(bylo!==!!t)setTimeout(()=>dispatchEvent(new Event('resize')),0);
+  const k=canon([tours.map(({live,...r})=>r),legs.filter(l=>l.zywo)]),bez=!pierwszy&&k===lvK&&view!=='live';lvK=k;return bez}
+function renderLive(){const el=$('#v-live'),t=lvT();if(!t){el.innerHTML='<p class="mut">Teraz nie trwa żaden turniej.</p>';return}
+  const L=lvOk(t)?t.live:null,cel=t.legsTarget?' z '+t.legsTarget:'',go='<button class="btn2 w" id="lvgo">Turniej dnia</button>';let h;
+  if(!L){h=`<div class="zs"><div class="g w lvp"><h2>Przerwa</h2><small>Następny leg pojawi się tu sam.</small></div>${go}</div>`}
+  else{const O=L.order,s=sim(O,L.ev,L),im=n=>{const x=imgOf(n);return x?`<img alt="" src="${x}">`:''},
+    top=(m,n,w)=>`<div class="gold w win lvw"><small>${m}</small><div class="an">${esc(n)}</div>${w}${im(n)}</div>`,hd=p=>`<div class="w lvh"><h2>Leg ${L.legNo}${cel}</h2><small>${p}</small></div>`,
+    rz=i=>{const x=s.lastP[i],d=x?x.darts:[];return `<span class="lvd${x&&x.bust?' bu':''}"${x&&x.bust?' aria-label="przerzut"':''}>${[0,1,2].map(k=>`<i>${d[k]?lbl(...d[k]):'–'}</i>`).join('')}</span>`},
+    row=(i,v,m='',c='')=>`<div class="lvr ${c}">${avatar(O[i],9)}<b class="lvn">${esc(O[i])}</b>${rz(i)}<span class="lvv"><b>${v}</b>${m?`<small>${m}</small>`:''}</span></div>`;
+    if(s.phase==='done')h=`<div class="zs">${hd('koniec')}${top('Leg wygrywa',O[s.place[0]],'')}<div class="g w lvl">${s.place.map((i,k)=>row(i,k+1+'.','miejsce',k?'':'zl')).join('')}</div>${go}</div>`;
+    else{const po=s.phase==='po',w=s.who,D=po?s.po.darts:s.vis.darts;
+      h=`<div class="zs">${hd(po?`${s.place.length?'dogrywka':'finał'} o ${s.place.length+1}. miejsce`:'kolejka '+s.round)}${top('Rzuca',O[w],`<div class="big">${po?D.reduce((a,d)=>a+d[0]*d[1],0):s.rem[w]}</div><div class="lvs">${[0,1,2].map(k=>`<i class="${D[k]?'on':''}">${D[k]?lbl(...D[k]):''}</i>`).join('')}</div>`)}
+      <div class="g w lvl">${O.map((n,i)=>{const k=s.place.indexOf(i);return i===w?row(i,'','rzuca','rz'):k>=0?row(i,k+1+'.','miejsce',k?'':'zl'):po&&s.po.group.includes(i)?row(i,s.po.scores[i]??'–','dogrywka'):row(i,s.rem[i])}).join('')}</div>${go}</div>`}}
+  el.innerHTML=h;$('#lvgo').onclick=()=>{view='tabela';tabMode='dzien';tabDay=t.id;lvNav();render();scrollTo({top:0});dispatchEvent(new Event('resize'))}}
 function openArk(){backSt={view,tabMode,tabDay,y:scrollY};try{history.pushState({zs:1},'')}catch(e){}view='arkusz';render();backBtn()}
 /* „Po tym turnieju”: to, co było tylko w „Podsumowaniu” (Mati 23.12: przycisk powtarza ekran, usunięty) */
 let dnK='',dnH='';
@@ -2938,7 +2975,7 @@ function _render0(){try{window.zsPre&&zsPre(view)}catch(e){}_render();try{window
 let scrK=null;
 function _render(){document.body.classList.remove('inleg','lockleg','zsl','zsm');{const g=document.getElementById('v-gra');if(g){g.ontouchstart=g.ontouchmove=g.ontouchend=null}}
   document.querySelectorAll('main').forEach(m=>m.hidden=m.id!=='v-'+view);
-  ({gra:renderGra,tabela:renderTabela,staty:renderStaty,karty:renderKarty,h2h:renderH2H,osiag:renderOsiag,historia:renderHistoria,arkusz:renderArkusz})[view]();
+  ({gra:renderGra,tabela:renderTabela,staty:renderStaty,karty:renderKarty,h2h:renderH2H,osiag:renderOsiag,historia:renderHistoria,arkusz:renderArkusz,live:renderLive})[view]();
 
 }
 
