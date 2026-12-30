@@ -144,7 +144,8 @@
     root.querySelectorAll('[data-delok]').forEach(b => b.onclick = async () => {
       const { F, fs } = z.raw, lid = b.dataset.delok; b.disabled = true; b.textContent = 'Usuwam…';
       try {
-        for (const c of ['players', 'tournaments', 'legs', 'adjust', 'joins', 'secret']) {
+        try { await F.deleteDoc(F.doc(fs, 'leagues', lid, 'secret', 'invite')) } catch (e) {}
+        for (const c of ['players', 'tournaments', 'legs', 'adjust', 'joins']) {
           const q = await F.getDocs(F.collection(fs, 'leagues', lid, c));
           for (const d of q.docs) await F.deleteDoc(d.ref);
         }
@@ -212,6 +213,7 @@
       const b = F.writeBatch(fs);
       pl.forEach((p, i) => b.set(F.doc(fs, 'leagues', lid, 'players', slug(p) + '-' + rnd(3)), Object.assign({ name: p, order: i + 1, league: true }, meFirst && i === 0 ? { uid } : {}, open && i > 0 ? { wolne: true } : {})));
       await b.commit();
+      try { await F.setDoc(F.doc(fs, 'users', uid), { leagues: F.arrayUnion(lid) }, { merge: true }) } catch (e) {}
       nform = { n: '', p1: '', p2: '', me: '' };
       made = { lid, name, code: shortCode(lid, code), link: location.origin + location.pathname + '?liga=' + lid + '&kod=' + code };
       (mine = mine || []).unshift({ id: lid, name, players: pl, own: true });
