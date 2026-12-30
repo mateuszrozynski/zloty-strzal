@@ -7,7 +7,7 @@
 (function () {
   const R = window.zsRemote = { on: false, said: '', seen: 0 };
   const Z = () => window.ZS || {};
-  const me = () => (Z().user && Z().user.uid) || null;
+  const me = () => { const u = Z().user || Z().gosc; return (u && u.uid) || null };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const A = () => window.zsApp;
   const pl = nm => ((A() && A().players) || []).find(p => p.name === nm);
@@ -201,7 +201,7 @@
     const g = document.getElementById('v-gra'); if (!g) return;
     const d = document.createElement('div'); d.id = 'zr-wait'; d.className = 'zr-start';
     const lid = window.ZS_LEAGUE, org = isOrg();
-    let h = '<span class="zr-dot"></span><div><b>Czekamy, aż dołączy: ' + esc(miss.join(', ')) + '</b>';
+    let h = '<span class="zr-dot"></span><div><b>' + (miss.length === 1 && miss[0] === 'Gracz 2' ? 'Czekamy na drugiego gracza' : 'Czekamy, aż dołączy: ' + esc(miss.join(', '))) + '</b>';
     if (org) {
       if (inv.lid !== lid) { loadInv(); h += '<small>Wczytuję kod…</small>' }
       else if (inv.code) {
@@ -237,17 +237,19 @@
 
   /* pasek: logowanie / brak dostępu / kim jesteś */
   let claimBusy = false;
+  function gNick(u) { let n = ''; try { n = u && !u.isAnonymous ? ((JSON.parse(localStorage.getItem('zs_profil') || '{}').name) || String(u.displayName || '').split(' ')[0]) : localStorage.getItem('zs_nick') } catch (e) {} return String(n || 'Gracz 2').slice(0, 16) }
   function bar() {
     let el = document.getElementById('zr-bar');
-    const z = Z(), u = z.user;
+    const z = Z(), u = z.user || z.gosc;
     let h = '';
-    if (!u) h = window.ZS_INAPP ? inappHtml() : 'To mecz zdalny. Zaloguj się, żeby wpisywać swoje rzuty.<button id="zrlog">Zaloguj przez Google</button>';
+    let nk = ''; try { nk = localStorage.getItem('zs_nick') || '' } catch (e) {}
+    if (!u) h = z.loginGosc ? 'To mecz zdalny. Wpisz nick, żeby grać:<form id="zrgo"><input id="zrnick" placeholder="Twój nick" maxlength="16" required value="' + esc(nk) + '"><button>Graj</button></form>' + (window.ZS_INAPP ? '' : '<button class="zr-sec" id="zrlog">Albo zaloguj przez Google</button>') : window.ZS_INAPP ? inappHtml() : 'To mecz zdalny. Zaloguj się, żeby wpisywać swoje rzuty.<button id="zrlog">Zaloguj przez Google</button>';
     else if (z.isAdmin === false) h = 'Nie masz dostępu do tego meczu' + (z.joinErr ? ' (' + esc(z.joinErr) + ')' : '') + '. Otwórz link-zaproszenie jeszcze raz.';
     else if (z.isAdmin && A() && A().players.length && !A().players.some(p => p.uid === u.uid)) {
       const players = A().players;
       const free = players.filter(p => !p.uid && !p.hidden);
       let skip = false; try { skip = sessionStorage.getItem('zr_watch_' + window.ZS_LEAGUE) === '1' } catch (e) {}
-      if (!skip) h = free.length ? 'Kim jesteś?' + free.map(p => '<button data-zrme="' + esc(p.id) + '"' + (claimBusy ? ' disabled' : '') + '>To ja: ' + esc(p.name) + '</button>').join('') + '<button class="zr-sec" id="zrwatch">Tylko oglądam</button>' : '';
+      if (!skip) h = free.length ? 'Kim jesteś?' + free.map(p => '<button data-zrme="' + esc(p.id) + '"' + (claimBusy ? ' disabled' : '') + '>' + (p.wolne ? 'Zagraj jako ' + esc(gNick(u)) : 'To ja: ' + esc(p.name)) + '</button>').join('') + '<button class="zr-sec" id="zrwatch">Tylko oglądam</button>' : '';
     }
     if (!h) { if (el) el.remove(); return }
     if (!el) { el = document.createElement('div'); el.id = 'zr-bar'; const hd = document.querySelector('header'); (hd ? hd.parentNode : document.body).insertBefore(el, hd ? hd.nextSibling : document.body.firstChild) }
@@ -255,11 +257,12 @@
     el.dataset.h = h; el.innerHTML = h;
     const wb = el.querySelector('#zrwatch'); if (wb) wb.onclick = () => { try { sessionStorage.setItem('zr_watch_' + window.ZS_LEAGUE, '1') } catch (e) {} bar() };
     inappBind(el);
+    const gf = el.querySelector('#zrgo'); if (gf) gf.onsubmit = e => { e.preventDefault(); const n = el.querySelector('#zrnick').value.replace(/\s+/g, ' ').trim().slice(0, 16); if (n.length < 2) return; z.loginGosc(n).catch(e => (window.zsMsg || alert)(e && e.code === 'auth/admin-restricted-operation' ? 'Gra bez logowania nie jest jeszcze włączona w bazie.' : 'Nie udało się: ' + (e.code || e.message))) };
     const lb = el.querySelector('#zrlog'); if (lb) lb.onclick = () => z.login().catch(e => (window.zsMsg || alert)('Logowanie: ' + (e.code || e.message)));
     el.querySelectorAll('[data-zrme]').forEach(b => b.onclick = async () => {
       const p = A().players.find(x => x.id === b.dataset.zrme); if (!p || claimBusy) return;
       claimBusy = true; bar();
-      try { await A().db.doc('players/' + p.id).update({ uid: u.uid }) } catch (e) { (window.zsMsg || alert)('Nie udało się: ' + (e.code || e.message)) }
+      try { await A().db.doc('players/' + p.id).update(p.wolne ? { uid: u.uid, name: gNick(u), wolne: false } : { uid: u.uid }) } catch (e) { (window.zsMsg || alert)('Nie udało się: ' + (e.code || e.message)) }
       claimBusy = false;
     });
   }

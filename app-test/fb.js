@@ -44,7 +44,7 @@ async function localDb() {
 }
 
 async function fireDb() {
-  const M = await import('./firebase.bundle.js?v=15');
+  const M = await import('./firebase.bundle.js?v=16');
   const F = M, A = M, { initializeApp } = M;
   const app = initializeApp(cfg);
   let fs;
@@ -55,9 +55,16 @@ async function fireDb() {
   const prov = new A.GoogleAuthProvider();
   ZS.login = async () => { try { await A.signInWithPopup(auth, prov) } catch (e) { if (e && e.code === 'auth/popup-blocked') await A.signInWithRedirect(auth, prov); else throw e } };
   ZS.loginEmail = (e, pw) => A.signInWithEmailAndPassword(auth, e, pw);
+  /* gość: sam nick, konto anonimowe (mecz zdalny bez logowania) */
+  ZS.loginGosc = nick => { try { localStorage.setItem('zs_nick', nick) } catch (e) {} return A.signInAnonymously(auth) };
+  const zLogin = ZS.login; ZS.login = async () => { const cu = auth.currentUser;
+    if (cu && cu.isAnonymous) { try { await A.linkWithPopup(cu, prov); await cu.reload().catch(() => {}); onU(auth.currentUser); return } catch (e) {
+      if (e && e.code === 'auth/popup-blocked') { await A.linkWithRedirect(cu, prov); return }
+      if (!(e && /credential-already-in-use|email-already-in-use|provider-already-linked/.test(e.code || ''))) throw e } }
+    return zLogin() };
   ZS.logout = () => A.signOut(auth).then(() => setAdmin(false));
   const check = async () => {
-    const u = ZS.user;
+    const u = ZS.user || ZS.gosc;
     if (!u) { ZS.isAdmin = false; document.dispatchEvent(new CustomEvent('zs-auth')); setAdmin(false); return }
     if (!LID) { ZS.isAdmin = false; document.dispatchEvent(new CustomEvent('zs-auth')); return }
     let ok;
@@ -71,7 +78,7 @@ async function fireDb() {
       let kod = null; try { kod = localStorage.getItem('zs_kod_' + LID) } catch (e) {}
       if (!kod) return false;
       try {
-        await F.setDoc(F.doc(fs, 'leagues', LID, 'joins', u.uid), { code: kod, name: u.displayName || u.email || '', at: Date.now() });
+        await F.setDoc(F.doc(fs, 'leagues', LID, 'joins', u.uid), { code: kod, name: (u.displayName || u.email || (() => { try { return localStorage.getItem('zs_nick') || '' } catch (e) { return '' } })()), at: Date.now() });
         await F.setDoc(F.doc(fs, 'users', u.uid), { leagues: F.arrayUnion(LID) }, { merge: true });
         try { localStorage.removeItem('zs_kod_' + LID) } catch (e) {}
         return true;
@@ -87,7 +94,8 @@ async function fireDb() {
     setAdmin(ok);
   };
   ZS.checkAdmin = check;
-  A.onAuthStateChanged(auth, u => { ZS.user = u; ZS.isAdmin = undefined; document.dispatchEvent(new CustomEvent('zs-auth')); check() });
+  function onU(u) { const g = !!(u && u.isAnonymous); ZS.user = g ? null : u; ZS.gosc = g ? u : null; ZS.isAdmin = undefined; document.dispatchEvent(new CustomEvent('zs-auth')); check() }
+  A.onAuthStateChanged(auth, onU);
   const col = c => F.collection(fs, 'leagues', LID, c);
   const ref = p => { const i = p.indexOf('/'); return F.doc(fs, 'leagues', LID, p.slice(0, i), p.slice(i + 1)) };
   const wrap = s => ({ docs: s.docs.map(d => ({ id: d.id, data: () => dec(d.data()) })) });
