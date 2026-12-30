@@ -340,7 +340,7 @@ html.zs-test .zs-testbar{display:block}
 .tile.ox b{color:#f4ecd6}
 </style>
 <link rel="stylesheet" href="szklo.css?v=4">
-<script src="szklo.js?v=4" defer></script>
+<script src="szklo.js?v=5" defer></script>
 <link rel="stylesheet" href="ruch.css?v=33">
 <style>/* podział na 6 zakładek */
 @media(max-width:640px){.zsk nav button{padding:9px 4px!important;flex:1 1 auto!important}}
@@ -1698,11 +1698,15 @@ function announce(a,b,order){const I=vI();if(!I)return;komStop();const K=[];let 
 if(window.speechSynthesis){try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}}
 
 /* ---------- baza ---------- */
+/* w trakcie lega: w bazie zmienił się tylko zapis „live” (nasza własna lotka), ekran gry jest już narysowany */
+const echoLega=NT=>{if(ZSW||!liveDone||!cur||view!=='gra'||!document.body.classList.contains('lockleg')||window.zsRemote&&zsRemote.on)return false;const b=A=>canon(A.map(({live,...r})=>r));return b(NT)===b(tours)};
+/* wizyty skończonego lega: liczone raz, od nowa tylko gdy zmieni się jego treść */
+const wizM=new Map(),wizLega=l=>{const k=canon({...l,place:0}),m=wizM.get(l.id);if(m&&m.k===k)return m.v;const v=sim(l.order,l.ev||[],l).visits.map(v=>({...v,nm:l.order[v.p]}));wizM.set(l.id,{k,v});return v};
 function bindDb(){
   let got=0;const t=setTimeout(()=>{if(!got)$('#sync').textContent='brak połączenia z bazą – wyniki się nie zapiszą'},10000);
   const ok=()=>{got=1;clearTimeout(t);$('#sync').textContent=''};
   db.collection('players').onSnapshot(s=>{ok();players=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order??99)-(b.order??99)||a.name.localeCompare(b.name));render();zlLista()},e=>{$('#sync').textContent='błąd bazy'});
-  db.collection('tournaments').onSnapshot(s=>{ok();const NT=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.date+(a.createdAt||0))<(b.date+(b.createdAt||0))?1:-1);if(liveDone&&inPl&&performance.now()-inPl<8000&&view==='gra'&&!document.body.classList.contains('inleg')&&canon(NT)===canon(tours))return;tours=NT;mergeLegs();if(ZSW){const p=!liveDone;liveDone=true;cur=null;if(!lvZmiana(p))render();return}
+  db.collection('tournaments').onSnapshot(s=>{ok();const NT=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.date+(a.createdAt||0))<(b.date+(b.createdAt||0))?1:-1);if(liveDone&&inPl&&performance.now()-inPl<8000&&view==='gra'&&!document.body.classList.contains('inleg')&&canon(NT)===canon(tours))return;if(echoLega(NT)){tours=NT;mergeLegs();return}tours=NT;mergeLegs();if(ZSW){const p=!liveDone;liveDone=true;cur=null;if(!lvZmiana(p))render();return}
     if(liveDone&&window.zsRemote&&zsRemote.on)zsRemote.adopt();if(!liveDone){liveDone=true;if(cur&&!tours.some(t=>t.id===cur.tid&&t.status==='active')){cur=null;try{localStorage.removeItem(LS)}catch(e){}}if(!cur){const t=tours.find(x=>x.status==='active'&&x.live&&x.live.order&&x.live.ev);if(t){cur={...t.live,ev:t.live.ev.slice(),order:t.live.order.slice()};legHold=true}}else if(!bezBazy)legHold=true}
     render()});
   db.collection('adjust').onSnapshot(s=>{adj=s.docs.map(d=>({id:d.id,...d.data()}));render()});
@@ -2087,7 +2091,7 @@ function sayCo(txt){try{if(voiceMode==='off')return;acOn();vUnlock();vElems();vL
   const rankOf=i=>s.place.indexOf(i);
   let head=s.phase==='po'?`<div class="info"><span class="mut gx-inf"><i>Leg ${cur.legNo}</i><i>${s.place.length?'Dogrywka':'Finał'}</i></span><button class="btn2 lgout" id="lgout">☰ Menu</button><!--vb--></div><div class="msg gx-pom">${s.place.length?'Dogrywka':'Finał'} o ${s.place.length+1}. miejsce · 3 lotki, więcej wygrywa</div>`
     :s.phase==='play'?`<div class="info"><span class="mut gx-inf"><i>Leg ${cur.legNo}</i><i>Kolejka ${s.round}</i></span><button class="btn2 lgout" id="lgout">☰ Menu</button><!--vb-->${s.finR.length?`<span class="badge">zeszli w tej kolejce: ${s.finR.map(i=>esc(cur.order[i])).join(', ')} – kolejka do końca</span>`:''}</div>`:'';
-  const prev=legs.filter(l=>l.tid===cur.tid&&!l.manual).map(l=>{const x=sim(l.order,l.ev||[],l);return x.visits.map(v=>({...v,nm:l.order[v.p]}))}).flat();
+  const prev=legs.filter(l=>l.tid===cur.tid&&!l.manual).map(wizLega).flat();
   const rows=cur.order.map((nm,i)=>{const r=rankOf(i),isCur=s.who===i;
     const mine=s.visits.filter(v=>v.p===i), la=avgOf(mine), ta=avgOf(prev.filter(v=>v.nm===nm).concat(mine)), co=coStats(prev.filter(v=>v.nm===nm).concat(mine));
     const last3=mine.slice(-3).reverse().map(v=>v.bust?'✕':v.score).join(' · ');

@@ -17,7 +17,7 @@ const run=new Map();let gan=null,raf=0,meter=null;
 function count(e,to,d=0,wait=0,from){if(!e)return;from=from??+(e.dataset.v||0);e.dataset.v=to;if(RM){e.textContent=pl(to.toFixed(d));return}run.set(e,{from,to,d,t:performance.now()+wait});wake()}
 function wake(){if(!raf)raf=requestAnimationFrame(tick)}
 function tick(t){raf=0;
- for(const[e,o]of run){const k=Math.max(0,Math.min(1,(t-o.t)/1100)),x=pl((o.from+(o.to-o.from)*(1-(1-k)**4)).toFixed(o.d));if(e.textContent!==x)e.textContent=x;if(k===1||!e.isConnected)run.delete(e)}
+ for(const[e,o]of run){const k=Math.max(0,Math.min(1,(t-o.t)/1100)),x=pl((o.from+(o.to-o.from)*(1-(1-k)**4)).toFixed(o.d));const n=e.firstChild;if(n&&n===e.lastChild&&n.nodeType===3){if(n.data!==x)n.data=x}else e.textContent=x;if(k===1||!e.isConnected)run.delete(e)}
  if(gan){const k=Math.max(0,Math.min(1,(t-gan.t)/1200));setG(gan.from+(gan.to-gan.from)*(1-(1-k)**4));if(k===1)gan=null}
  if(run.size||gan)wake()}
 
