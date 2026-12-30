@@ -10,7 +10,7 @@
     ['Gdyby 18 było za dużo', 'Jeśli nie wszyscy dadzą radę grać tak często, zmniejszymy tę liczbę do 15 albo 12, każdemu tak samo.'],
     ['Remis w tabeli', 'Wyżej jest ten, kto wygrał więcej turniejów ligowych, potem kto miał więcej drugich i trzecich miejsc.'],
     ['Puchar', 'Turniej w 4 lub 5 osób z ósemki liczy się do Pucharu. To osobna tabela, z tymi samymi punktami i bez limitu turniejów. Na ligę nie ma wpływu.'],
-    ['Towarzysko', 'Granie w 2 lub 3 osoby jest towarzyskie. Nie liczy się do ligi, Pucharu, OVR ani rekordów.'],
+    ['Towarzysko', 'Granie w 2 lub 3 osoby jest towarzyskie: wpisujemy je w Treningu, w „Ze znajomymi”. Nie liczy się do ligi, Pucharu, OVR ani rekordów.'],
     ['OVR', 'Główny OVR liczy się tylko z turniejów ligowych. Puchar ma własny, widoczny w tabeli Pucharu.']
   ];
   const html = () => `<ol class="zas">${P.map(([t, x]) => `<li><b>${t}</b><p>${x}</p></li>`).join('')}</ol>`;
