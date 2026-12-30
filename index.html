@@ -1401,17 +1401,19 @@ function renderLeg(el){document.body.classList.add('inleg');
 /* ---------- obliczenia ligi ---------- */
 /* ===== sezon 2027: liga (min. 6 z ósemki) i puchar ===== */
 const LN={min:6,puc:4,licz:18,plan:24,pkt:[10,8,6,5,4,3,2,1]},KON26='2026-12-29',L27=()=>!window.ZS_LOCAL&&!window.ZS_REMOTE&&(!window.ZS_LEAGUE||window.ZS_LEAGUE==='zloty-strzal');
-const nowa=t=>L27()&&String(t&&t.date||'')>='2027',LIGA=()=>String(Math.max(2027,new Date().getFullYear())),zLigi=n=>players.some(p=>p.name===n&&p.league!==false);
+/* członek ligi w danym sezonie: p.od = pierwszy sezon (brak = od początku); d = data, rok albo klucz sezonu */
+const wL=(p,d)=>p.league!==false&&(!p.od||String(p.od)<=String(d).slice(0,4)),lpY=d=>players.filter(p=>wL(p,d)).map(p=>p.name),goscY=(n,d)=>players.some(p=>p.name===n&&!wL(p,d)),rokT=ts=>ts.length?ts[0].date.slice(0,4):LIGA();
+const nowa=t=>L27()&&String(t&&t.date||'')>='2027',LIGA=()=>String(Math.max(2027,new Date().getFullYear())),zLigi=(n,d)=>players.some(p=>p.name===n&&wL(p,d||LIGA()));
 /* kto z ósemki naprawdę zagrał: był w co najmniej jednym legu */
-function grali(t){if(t.fixed)return new Set(t.players.filter(zLigi));const s=new Set();for(const l of legs)if(l.tid===t.id)for(const n of l.place)if(zLigi(n))s.add(n);return s}
+function grali(t){if(t.fixed)return new Set(t.players.filter(n=>zLigi(n,t.date)));const s=new Set();for(const l of legs)if(l.tid===t.id)for(const n of l.place)if(zLigi(n,t.date))s.add(n);return s}
 function sezT(t){const y=t.date.slice(0,4);if(!L27())return y;if(y==='2026'&&t.date>KON26)return 'x2026';if(y<'2027')return y;const n=grali(t).size;return n>=LN.min?y:n>=LN.puc?y+'P':'x'+y}
 /* kiedy sezT zaczyna się od x: turniej poza tabelami */
-const xPow=t=>sezT(t)==='x2026'?'Sezon 2026 jest zamknięty':`Z ósemki grało mniej niż ${LN.puc} osób`;
+const xPow=t=>sezT(t)==='x2026'?'Sezon 2026 jest zamknięty':`Z ligi grało mniej niż ${LN.puc} osób`;
 const pucT=y=>/P$/.test(y),sezN=y=>pucT(y)?'Puchar '+esc(String(y).slice(0,4)):esc(y),sezP=y=>!L27()?esc(y):pucT(y)?sezN(y):y>='2027'?'Liga '+esc(y):'Sezon '+esc(y);
 /* wynik turnieju bez gości i bez tych, którzy nie zagrali; punkty do tabeli za miejsce */
 const rLig=(t,r)=>{const g=grali(t);return r.filter(x=>g.has(x.name))},pktM=i=>LN.pkt[i]??1;
 const tpT=(t,r,x)=>{if(!nowa(t))return x.pts;const i=rLig(t,r).findIndex(q=>q.name===x.name);return i<0?0:pktM(i)};
-function league27(ts){const T={};for(const p of players)if(p.league!==false)T[p.name]={name:p.name,play:0,abs:0,app:0,p1:0,p2:0,p3:0,legW:0,R:[]};
+function league27(ts){const T={};for(const p of players)if(wL(p,rokT(ts)))T[p.name]={name:p.name,play:0,abs:0,app:0,p1:0,p2:0,p3:0,legW:0,R:[]};
   for(const t of ts)rLig(t,tourPts(t,legs.filter(l=>l.tid===t.id))).forEach((x,i)=>{const o=T[x.name];o.app++;o.legW+=x.wins;o.R.push(pktM(i));if(i===0)o.p1++;if(i===1)o.p2++;if(i===2)o.p3++});
   const y=ts.length?sezT(ts[0]):LIGA(),n=pucT(y)?Infinity:LN.licz;
   return Object.values(T).map(o=>{const kor=adj.reduce((a,x)=>a+(String(x.season)===y&&x.name===o.name?x.pts:0),0);o.play=o.R.sort((a,b)=>b-a).slice(0,n).reduce((a,b)=>a+b,0);return {...o,kor,tot:o.play+kor}}).sort((a,b)=>b.tot-a.tot||b.p1-a.p1||b.p2-a.p2||b.p3-a.p3||b.legW-a.legW)}
@@ -1430,7 +1432,7 @@ function seasonData(){
   return {y,ts,ls:legs.filter(l=>ts.some(t=>t.id===l.tid))};
 }
 function league(tsIn){
-  const ts=tsIn||seasonData().ts, lp=players.filter(p=>p.league!==false).map(p=>p.name);if(ts.length&&nowa(ts[0]))return league27(ts);
+  const ts=tsIn||seasonData().ts, lp=lpY(rokT(ts));if(ts.length&&nowa(ts[0]))return league27(ts);
   const T={};for(const nm of lp)T[nm]={name:nm,play:0,abs:0,app:0,p1:0,p2:0,p3:0,legW:0};
   for(const t of ts){const r=tourPts(t,legs.filter(l=>l.tid===t.id)).filter(x=>lp.includes(x.name));
     r.forEach((x,i)=>{const o=T[x.name];o.play+=x.pts;o.app++;o.legW+=x.wins;if(i===0)o.p1++;if(i===1)o.p2++;if(i===2)o.p3++});
@@ -1486,7 +1488,7 @@ function renderTabela(){
     try{const y=t.date.slice(0,4),key=z=>z.date+(z.createdAt||''),k0=key(t);
       const pre=tours.filter(z=>!z.friendly&&z.id!==t.id&&sezT(z)===sezT(t)&&key(z)<k0&&(z.fixed||legs.some(l=>l.tid===z.id)));
       const O0={};if(pre.length)for(const o of ratings({ts:pre,ls:legs.filter(l=>pre.some(z=>z.id===l.tid))}))O0[o.name]=o.ovr;
-      {const DO=dayOvr(tl);for(const nm in DO){const o=DO[nm];if(o.ovr==null||players.some(p=>p.name===nm&&p.league===false))continue;OD[nm]={d:r0(o.ovr),b:O0[nm]!=null?r0(O0[nm]):null,x:o}}}}catch(e){}
+      {const DO=dayOvr(tl);for(const nm in DO){const o=DO[nm];if(o.ovr==null||goscY(nm,t.date))continue;OD[nm]={d:r0(o.ovr),b:O0[nm]!=null?r0(O0[nm]):null,x:o}}}}catch(e){}
     const odC=nm=>{const o=OD[nm];if(!o)return '<td class="odc"></td>';const df=o.b==null?null:o.d-o.b;return `<td class="odc"><span class="pv pvx gx-odv">${o.d}</span>${df==null?'<span class="gap" style="visibility:hidden">–</span>':`<span class="gap gx-odd ${df>0?'up':df<0?'dn':'eq'}">${df>0?'▲'+df:df<0?'▼'+(-df):'='}</span>`}</td>`};
     for(const x of r){let n=0,pl=0,beat=0,opp=0,st=0,best=0,lst=0;const cnt=[];
       for(const l of tl){const m=l.place.length,k=l.place.indexOf(x.name);if(k<0)continue;n++;pl+=k+1;beat+=m-1-k;opp+=m-1;cnt[k]=(cnt[k]||0)+1;if(k===m-1)lst++;if(k===0){st++;best=Math.max(best,st)}else st=0}
@@ -1522,8 +1524,8 @@ function renderTabela(){
     bindTab();return}
   const {y,ts}=seasonData(), L=league().filter(r=>r.app>0);
   el.innerHTML=sw+`<div class="filt">${seasonSel()}<span class="mut">${y===LIGA()?`${ts.length} z ${LN.plan} turniejów`:y==='2026'?`Tabela końcowa · ${ts.length} turniejów`:`rozegrane turnieje: ${ts.length}`}</span></div>
-  ${L.length?seasonTable(L):`<p style="margin:18px 0;font-size:16px;line-height:1.5">${pucT(y)?`Tu trafią turnieje, w których zagra 4 lub 5 osób z ósemki.`:`Wszyscy startują od zera. Tabela ruszy po pierwszym turnieju w co najmniej ${LN.min} osób. Sezon 2026 wybierzesz z listy wyżej.`}</p>`}
-  ${y>='2027'?`<p class="note">Punkty za miejsce w turnieju: ${LN.pkt.join(', ')}. ${pucT(y)?`Puchar to turnieje, w których gra 4 lub 5 osób z ósemki. Liczą się wszystkie.`:`Każdemu liczy się ${LN.licz} najlepszych turniejów. Liga to turnieje w co najmniej ${LN.min} osób z ósemki.`}</p>`:''}
+  ${L.length?seasonTable(L):`<p style="margin:18px 0;font-size:16px;line-height:1.5">${pucT(y)?`Tu trafią turnieje, w których zagra 4 lub 5 osób z ligi.`:`Wszyscy startują od zera. Tabela ruszy po pierwszym turnieju w co najmniej ${LN.min} osób. Sezon 2026 wybierzesz z listy wyżej.`}</p>`}
+  ${y>='2027'?`<p class="note">Punkty za miejsce w turnieju: ${LN.pkt.join(', ')}. ${pucT(y)?`Puchar to turnieje, w których gra 4 lub 5 osób z ligi. Liczą się wszystkie.`:`Każdemu liczy się ${LN.licz} najlepszych turniejów. Liga to turnieje w co najmniej ${LN.min} osób z ligi.`}</p>`:''}
   <p class="note"${y>='2027'?' hidden':''}>Turniej: suma punktów z legów, potem wygrane legi. Nieobecność: max(5; wynik najsłabszego obecnego − 5). W tabeli są zawodnicy z co najmniej jednym występem w sezonie; goście nie są liczeni.</p>`;
   bindSeason();bindTab();
 }
@@ -1610,7 +1612,7 @@ function ratings(sub){
     return {A,ovr:.2*A.LEG+.35*A.DOM+.2*A.TRN+.1*A.CON+.1*A.WIN+.05*A.POD}};
   return Object.values(R).map(o=>{const c=calc(o,o.tp);const last=o.tp.slice(-4);
     const f=c&&o.tp.length>=6?75+(last.reduce((x,y)=>x+y,0)/last.length-o.tp.reduce((x,y)=>x+y,0)/o.tp.length)*90+ (c.ovr-75):null;
-    return {...o,...(c||{}),form:f}}).filter(o=>o.A&&!players.some(p=>p.name===o.name&&p.league===false)).sort((a,b)=>b.ovr-a.ovr);
+    return {...o,...(c||{}),form:f}}).filter(o=>o.A&&!goscY(o.name,rokT(ts))).sort((a,b)=>b.ovr-a.ovr);
 }
 const r0=x=>Math.floor(x+.5);
 /* Karty 2026 na koniec roku: zamrożone dane z pliku dane_kart_i_ratingi (stan po T36). Po Wigilii 17.12 podmienić na końcowe. */
@@ -1618,7 +1620,7 @@ const FINAL2026={asOf:'po turnieju 14.12.2026 (36 turniejów)',d:{"Orzech":{"m":
 let kMode='live', DET={};
 const form_html=e=>e&&e.tr.length?`<div class="lb2">MIEJSCA W ${Math.min(5,e.tr.length)} OSTATNICH TURNIEJACH (NAJNOWSZY PO LEWEJ)</div><div class="fd">${e.tr.slice(-5).reverse().map(p=>`<i class="${p<=3?'pod':''}">${p}</i>`).join('')}</div>`:'';
 function extras(ts){
-  const lp=players.filter(p=>p.league!==false).map(p=>p.name), E={};
+  const lp=lpY(rokT(ts)), E={};
   const g=nm=>E[nm]??={nt:0,tpts:0,best:null,worst:null,tr:[],nl:0,lp:0,lpod:0,seq:[],h:{},absN:0,absPts:0};
   const top=[...ts].sort((a,b)=>(a.date+(a.createdAt||0))<(b.date+(b.createdAt||0))?-1:1);
   for(const t of top){const tl=legs.filter(l=>l.tid===t.id).sort((a,b)=>a.legNo-b.legNo), r=nowa(t)?rLig(t,tourPts(t,tl)):tourPts(t,tl);
@@ -1835,7 +1837,7 @@ function renderH2H(){
   bindSeason()}
 /* ---------- Arkusz wyników (15.12) ---------- */
 let arkEdit=null;
-function dryRows(t){const lp=players.filter(p=>p.league!==false).map(p=>p.name),tl=legs.filter(l=>l.tid===t.id),r=tourPts(t,tl);
+function dryRows(t){const lp=lpY(t.date),tl=legs.filter(l=>l.tid===t.id),r=tourPts(t,tl);
   const rl=r.filter(x=>lp.includes(x.name)),min=rl.length?Math.min(...rl.map(x=>x.pts)):0,ab=Math.max(5,min-5);
   const nLeg=tl.length||(t.fixedWins?Object.values(t.fixedWins).reduce((a,b)=>a+(+b||0),0):0);
   return {r,abs:lp.filter(nm=>!r.some(x=>x.name===nm)),ab,nLeg,lp}}
@@ -1846,7 +1848,7 @@ function reviewHtml(t){const d=dryRows(t);
   ${d.abs.map(nm=>`<tr class="drab"><td>–</td><td>${esc(nm)} <small>nieobecny</small></td><td>${d.ab}</td><td>–</td></tr>`).join('')}</tbody></table>
   <p class="note">Nieobecni dostają max(5; najsłabszy wynik − 5) = ${d.ab} pkt.</p>
   <div class="info"><button class="btn" id="apr">✓ Zatwierdź i zapisz do ligi</button></div>`}
-function arkData(){const {ts}=seasonData(),lp=players.filter(p=>p.league!==false).map(p=>p.name);
+function arkData(){const {ts}=seasonData(),lp=lpY(seasonData().y).filter(n=>!players.some(p=>p.name===n&&p.hidden)||ts.some(t=>t.players.includes(n)));
   const rows=[...ts].sort((a,b)=>(a.date+(a.createdAt||0))<(b.date+(b.createdAt||0))?-1:1).map((t,k)=>{const d=dryRows(t),c={};
     d.r.forEach((x,i)=>{if(lp.includes(x.name))c[x.name]={p:d.r.filter(y=>lp.includes(y.name)).findIndex(y=>y.name===x.name)+1,pts:x.pts}});
     d.abs.forEach(nm=>c[nm]={abs:true,pts:d.ab});return {t,k:k+1,c,nLeg:d.nLeg}});
