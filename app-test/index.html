@@ -1815,7 +1815,7 @@ const kpNewT=sel=>{const vis=players.filter(p=>!HIDE.includes(p.name)&&!p.hidden
   <div class="kt k6 ${kEdit?'ked':''}" id="kskl"><div class="khd"><h2 id="kq1">Skład</h2>${kpLos('shuf0',sel.length<2)}</div>
    <div class="kgrid" id="pick">${mem.map(T).join('')||'<span class="mut">Dodaj pierwszego gracza poniżej.</span>'}</div>
    <details class="kgf" id="gfold" ${gOpen?'open':''} ${gs.length?'':'hidden'}><summary>Goście <small>${gs.length}</small></summary><div class="kgrid" id="pick2">${gs.map(T).join('')}</div></details>
-   <div class="kbt">${L27()?'':'<button class="btn2 kplus" id="kadd" aria-haspopup="dialog">＋ Dodaj zawodnika</button>'}<button class="kcy" id="kedit" aria-pressed="${kEdit}">${kEdit?'Gotowe':'Edytuj'}</button></div></div>
+   <div class="kbt"><button class="btn2 kplus" id="kadd" aria-haspopup="dialog">＋ ${L27()?'Dodaj członka ligi':'Dodaj zawodnika'}</button><button class="kcy" id="kedit" aria-pressed="${kEdit}">${kEdit?'Gotowe':'Edytuj'}</button></div></div>
   <div class="kt k6"><span class="kl">Legi</span>${seg('lg','legs',[3,5,7,10,12])}</div>
   <div class="kt k6"><span class="kl">Punkty</span>${seg('st','start',[101,201,301,501])}</div>
   <div class="kt k6"><span class="kl" id="kq2">Zakończenie</span>${seg('out','out',['single','double'])}</div></div>`};
@@ -1826,15 +1826,17 @@ const ZSK='data:image/webp;charset=zsk';
 function zsFotoZw(f){return new Promise(ok=>{const u=URL.createObjectURL(f),im=new Image();im.onerror=()=>{URL.revokeObjectURL(u);ok(null)};im.onload=()=>{const sc=Math.min(1,320/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);let x=c.toDataURL('image/webp',.82);if(!x.startsWith('data:image/webp'))x=c.toDataURL('image/jpeg',.82);ok({url:x,cut:false})};im.src=u})}
 let zsFotoL=null;
 async function zsFoto(f){try{if(!window.zsFotoOkno){zsFotoL=zsFotoL||new Promise((ok,no)=>{const s=document.createElement('script');s.src='../app/wyt/foto.js?v=1';s.onload=ok;s.onerror=()=>{s.remove();no(Error('foto.js'))};document.head.appendChild(s);setTimeout(()=>no(Error('czas')),15000)});await zsFotoL}return await window.zsFotoOkno(f)}catch(e){zsFotoL=null;return zsFotoZw(f)}}
-function kpForm(e0,tid){let gosc=!window.ZS_LOCAL;const o=$('#kpadd');if(o)o.remove();const d=document.createElement('div');d.id='kpadd';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Dodaj zawodnika');let foto=null;
-  d.innerHTML=`<div class="kpx"><div class="kph"><h3>Nowy zawodnik</h3><button id="kpno" aria-label="Zamknij"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+function kpForm(e0,tid){const lg=L27();let gosc=!window.ZS_LOCAL&&!lg;const o=$('#kpadd');if(o)o.remove();const d=document.createElement('div');d.id='kpadd';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Dodaj zawodnika');let foto=null;
+  d.innerHTML=`<div class="kpx"><div class="kph"><h3>${lg?'Nowy członek ligi':'Nowy zawodnik'}</h3><button id="kpno" aria-label="Zamknij"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
   <div class="kpt"><label class="kpf" aria-label="Dodaj zdjęcie"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg><span>Zdjęcie</span><input type="file" accept="image/*" hidden></label><input id="kpnm" type="text" placeholder="Ksywa" aria-label="Ksywa" maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></div>
-  <div class="kps"><button data-g="1">Gość</button><button data-g="0">Członek ligi</button></div><p class="kpe" role="alert" hidden></p><div class="kpr"><button class="btn" id="kpok" disabled>Dodaj</button></div></div>`;
+  <div class="kps"${lg?' style="display:none"':''}><button data-g="1">Gość</button><button data-g="0">Członek ligi</button></div><p class="kpe" role="alert" hidden></p><div class="kpr"><button class="btn" id="kpok" disabled>Dodaj</button></div></div>`;
   document.body.appendChild(d);const nm=d.querySelector('#kpnm'),er=d.querySelector('.kpe'),S=d.querySelectorAll('.kps button'),set=()=>{S.forEach(b=>b.setAttribute('aria-pressed',(b.dataset.g==='1')===gosc));d.querySelector('.kps').classList.toggle('cz',!gosc)},close=()=>{nm.blur();d.remove()},err=m=>{er.textContent=m;er.hidden=false;nm.focus({preventScroll:true})};set();
   S.forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>{gosc=b.dataset.g==='1';set()}});d.querySelector('#kpno').onclick=close;d.onclick=e=>{if(e.target===d)close()};d.onkeydown=e=>{if(e.key==='Escape'&&!$('#zsfo'))close()};nm.oninput=()=>{er.hidden=true;d.querySelector('#kpok').disabled=!nm.value.trim()};nm.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}};
   d.querySelector('[type=file]').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;const r=await zsFoto(f);if(!d.isConnected||!r)return;foto=r.url;const F=d.querySelector('.kpf');F.classList.add('on');F.classList.toggle('wyc',r.cut);F.style.backgroundImage=`url("${foto}")`};
-  const add=()=>{const n=nm.value.trim().replace(/\s+/g,' ');if(!n)return err('Wpisz ksywę.');if(players.some(p=>!p.hidden&&p.name.toLowerCase()===n.toLowerCase()))return err(`${n} już jest na liście.`);
-    const id=n.toLowerCase().replace(/[^a-z0-9ąćęłńóśźż]+/g,'-')+'-'+uid().slice(-3),o={name:n,league:!gosc,order:players.length+1};if(foto)o.photo=foto;if(gosc)gOpen=true;const tt=tid&&tours.find(x=>x.id===tid);if(tt){tt.players=tt.players.concat(n);save('tournaments/'+tt.id,strip(tt));if(cur&&cur.tid===tt.id&&cur.ev.length)zsInfo(`${n} wchodzi od lega ${cur.legNo+1}.`)}else setup.sel.push(id);players.push({id,...o});save('players/'+id,o);close();render();const k=document.querySelector(tt?`#v-gra .kz[data-tg="${CSS.escape(n)}"]`:`#v-gra .kz[data-id="${CSS.escape(id)}"]`);if(k)k.scrollIntoView({block:'nearest',behavior:'smooth'})};
+  const add=()=>{const n=nm.value.trim().replace(/\s+/g,' ');if(!n)return err('Wpisz ksywę.');const byl=players.find(p=>p.name.toLowerCase()===n.toLowerCase()&&(!p.hidden||lg));if(byl&&!byl.hidden&&(!lg||byl.league!==false))return err(`${n} już jest na liście.`);
+    /* ktoś, kto już tu był: gość wchodzi do ligi od tego sezonu, dawny członek wraca ze swoją historią */
+    if(byl){if(byl.league===false){byl.league=true;byl.od=LIGA()}delete byl.hidden;if(foto)byl.photo=foto;const tt=tid&&tours.find(x=>x.id===tid);if(tt){tt.players=tt.players.concat(byl.name);save('tournaments/'+tt.id,strip(tt))}else setup.sel.push(byl.id);save('players/'+byl.id,strip(byl));close();render();return}
+    const id=n.toLowerCase().replace(/[^a-z0-9ąćęłńóśźż]+/g,'-')+'-'+uid().slice(-3),o={name:n,league:!gosc,order:Math.max(players.length,...players.map(p=>+p.order||0))+1};if(lg)o.od=LIGA();if(foto)o.photo=foto;if(gosc)gOpen=true;const tt=tid&&tours.find(x=>x.id===tid);if(tt){tt.players=tt.players.concat(n);save('tournaments/'+tt.id,strip(tt));if(cur&&cur.tid===tt.id&&cur.ev.length)zsInfo(`${n} wchodzi od lega ${cur.legNo+1}.`)}else setup.sel.push(id);players.push({id,...o});save('players/'+id,o);close();render();const k=document.querySelector(tt?`#v-gra .kz[data-tg="${CSS.escape(n)}"]`:`#v-gra .kz[data-id="${CSS.escape(id)}"]`);if(k)k.scrollIntoView({block:'nearest',behavior:'smooth'})};
   d.querySelector('#kpok').onclick=add;nm.focus({preventScroll:true})}
 /* Arkusz: pole przewija się na górę okna, z zapasem miejsca pod klawiaturę */
 document.addEventListener('focusin',e=>{const i=e.target,o=i.closest&&i.closest('.ovl');if(!o||!i.matches('input[type=number],input[type=text]'))return;o.classList.add('kbd');const go=()=>{if(document.activeElement!==i)return;const r=i.closest('.afr')||i;o.scrollTop+=r.getBoundingClientRect().top-o.getBoundingClientRect().top-90};go();setTimeout(go,350)});
@@ -1852,7 +1854,7 @@ function kpLiveT(t,tl,pts){const n=tl.length,z=t.legsTarget||0,mam=cur&&cur.tid=
   const gold=koniec?kpGold('tend',kpDay(t.date),'Zakończ<br>turniej',rulesTxt(t).replace(' · ','<br>')):kpGold('lstart',kpDay(t.date),`${mam?'Wznów':'Zacznij'}<br>leg ${nr}`,rulesTxt(t).replace(' · ','<br>'),maly);
   let srodek='';
   if(qEdit){const pool=players.filter(p=>!HIDE.includes(p.name)&&!p.hidden),m=pool.filter(p=>p.league!==false||t.players.includes(p.name)),g=L27()?[]:pool.filter(p=>p.league===false&&!t.players.includes(p.name)),T=p=>`<div class="kw">${kpTile(p,t.players.indexOf(p.name),`data-tg="${esc(p.name)}"`)}${kpCam(p)}</div>`;
-    srodek=`<div class="kt k6 ${kLE===t.id?'ked':''}"><div class="khd"><h2 id="kq1">Kolejność</h2>${kpLos('shuf',maly)}</div><div class="kgrid">${m.map(T).join('')}</div>${g.length?`<details class="kgf" id="gfold" ${gOpen?'open':''}><summary>Goście <small>${g.length}</small></summary><div class="kgrid">${g.map(T).join('')}</div></details>`:''}<div class="kbt">${L27()?'':'<button class="btn2 kplus" id="kaddt" aria-haspopup="dialog">＋ Dodaj zawodnika</button>'}${kpEdB(t)}</div></div>`}
+    srodek=`<div class="kt k6 ${kLE===t.id?'ked':''}"><div class="khd"><h2 id="kq1">Kolejność</h2>${kpLos('shuf',maly)}</div><div class="kgrid">${m.map(T).join('')}</div>${g.length?`<details class="kgf" id="gfold" ${gOpen?'open':''}><summary>Goście <small>${g.length}</small></summary><div class="kgrid">${g.map(T).join('')}</div></details>`:''}<div class="kbt"><button class="btn2 kplus" id="kaddt" aria-haspopup="dialog">＋ ${L27()?'Dodaj członka ligi':'Dodaj zawodnika'}</button>${kpEdB(t)}</div></div>`}
   else{const mx=Math.max(1,pts[0]?pts[0].pts:1),lig=pts.filter(r=>!players.some(p=>p.name===r.name&&p.league===false)),L=lig.length>1?lig:pts,w=Math.max(0,...L.map(r=>r.wins)),W=L.filter(r=>r.wins===w).map(r=>r.name);
     srodek=`<div class="kt k6"><h2>Turniej dnia</h2><div class="kbars">${pts.map(r=>`<div>${kpFace(r.name)}<span>${esc(r.name)}</span><s><i style="transform:scaleX(${(r.pts/mx).toFixed(3)})"></i></s><b>${r.pts}</b></div>`).join('')}</div></div>
     ${L[1]?`<div class="kt k3"><span class="kl">Przewaga lidera</span><div class="kpi">${L[0].pts-L[1].pts} pkt</div><span class="kl">${L[0].pts===L[1].pts?'remis: '+esc(L[0].name)+', '+esc(L[1].name):esc(L[0].name)}</span></div><div class="kt k3"><span class="kl">Najwięcej wygranych</span><div class="kpi">${w} ${plL(w)}</div><span class="kl">${W.length>2?W.length+' graczy po tyle samo':W.map(esc).join(', ')}</span></div>`:''}
@@ -1879,9 +1881,9 @@ function renderGra(){
     
     el.querySelectorAll('[data-lg]').forEach(b=>b.onclick=()=>{setup.legs=+b.dataset.lg;pickUI(el)});el.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{setup.start=+b.dataset.st;pickUI(el)});el.querySelectorAll('[data-out]').forEach(b=>b.onclick=()=>{setup.out=b.dataset.out;pickUI(el)});
     el.querySelectorAll('[data-del-p]').forEach(b=>b.onclick=()=>{const id=b.dataset.delP,pl=players.find(p=>p.id===id);if(!pl)return;
-      const used=tours.some(t=>(t.players||[]).includes(pl.name));zsPyt(`Usunąć z listy: ${esc(pl.name)}?`,used?'Rozegrane turnieje i punkty zostają.':'Tego nie cofniesz.',()=>{setup.sel=setup.sel.filter(x=>x!==id);
+      const used=tours.some(t=>(t.players||[]).includes(pl.name));zsPyt(`Usunąć z listy: ${esc(pl.name)}?`,used?(L27()?'Rozegrane turnieje i punkty zostają. Powrót: „Dodaj członka ligi” i ta sama ksywa.':'Rozegrane turnieje i punkty zostają.'):'Tego nie cofniesz.',()=>{setup.sel=setup.sel.filter(x=>x!==id);
       if(db){used?db.doc('players/'+id).set({...Object.fromEntries(Object.entries(pl).filter(([k])=>k!=='id')),hidden:true}):db.doc('players/'+id).delete()}
-      players=players.filter(p=>p.id!==id);render()})});
+      if(used)pl.hidden=true;else players=players.filter(p=>p.id!==id);render()})});
     kpPhQ(el);
     $('#tstart').onclick=()=>{const id=uid();const names=sel.map(i=>players.find(p=>p.id===i).name);
       const D0=setup.date;save('tournaments/'+id,{date:D0,players:names,status:'active',legsTarget:setup.legs,start:setup.start,out:setup.out,createdAt:Date.now()});setup.sel=[];
@@ -1905,7 +1907,7 @@ function renderGra(){
   $('#tend').onclick=()=>{const nl=tl.length,zsL=!window.ZS_LEAGUE||window.ZS_LEAGUE==='zloty-strzal',z=t.legsTarget||0,mniej=z&&nl<z,ile=z?`${nl} z ${z} ${plL(z)==='leg'?'lega':'legów'}`:`${nl} ${plL(nl)}`,trwa=cur&&cur.tid===t.id;
     openPanel(`<h2 class="enh">Zakończ turniej</h2><label class="eds"><b id="edd">${kpDay(t.date)}</b>${eIk('ed')}<input type="date" id="edi" value="${esc(t.date)}" aria-label="Data turnieju"><span>· ${ile}</span></label>
     ${nl?`<div class="eh">${ePod(t,tl)}${trwa?`<p class="enw">Leg ${cur.legNo} trwa i nie wejdzie do wyniku.</p>`:''}</div>
-    <div class="eng"><button class="eno e1" data-endc="liga">${eIk('liga')}<b>${zsL?(nowa(t)&&pucT(sezT(t))?'Zapisz do Pucharu':'Zapisz do ligi'):'Zapisz wyniki'}</b><small>${mniej?`${ile}. `:''}${window.ZS_LOCAL?'Zostają w Treningu, w zakładce Wyniki.':nowa(t)&&pucT(sezT(t))?`Z ósemki grało mniej niż ${LN.min} osób.`:L27()&&sezT(t)[0]==='x'?xPow(t)+', tabela się nie zmieni.':'Liczy się do tabeli.'}</small></button>
+    <div class="eng"><button class="eno e1" data-endc="liga">${eIk('liga')}<b>${zsL?(nowa(t)&&pucT(sezT(t))?'Zapisz do Pucharu':'Zapisz do ligi'):'Zapisz wyniki'}</b><small>${mniej?`${ile}. `:''}${window.ZS_LOCAL?'Zostają w Treningu, w zakładce Wyniki.':nowa(t)&&pucT(sezT(t))?`Z ligi grało mniej niż ${LN.min} osób.`:L27()&&sezT(t)[0]==='x'?xPow(t)+', tabela się nie zmieni.':'Liczy się do tabeli.'}</small></button>
     ${window.ZS_REMOTE?'':`<button class="eno e3 szer" data-endc="del">${eIk('del')}<b>Usuń turniej</b><small>Znika razem z ${nl===1?'legiem':'legami'}.</small></button>`}</div>`
     :`<div class="eh e0h">${kpRing(0,z,plL(z||0))}<p class="enw">Żaden leg nie jest skończony, więc nie ma czego zapisać.</p></div>
     <div class="eng"><button class="eno e1" id="egra">${eIk('gra')}<b>Wróć do gry</b><small>${trwa?`Leg ${cur.legNo} czeka tam, gdzie skończyliście.`:'Turniej czeka na pierwszy leg.'}</small></button>
@@ -2158,17 +2160,19 @@ function sayCo(txt){try{if(voiceMode==='off')return;acOn();vUnlock();vElems();vL
 /* ---------- obliczenia ligi ---------- */
 /* ===== sezon 2027: liga (min. 6 z ósemki) i puchar ===== */
 const LN={min:6,puc:4,licz:18,plan:24,pkt:[10,8,6,5,4,3,2,1]},KON26='2026-12-29',L27=()=>!window.ZS_LOCAL&&!window.ZS_REMOTE&&(!window.ZS_LEAGUE||window.ZS_LEAGUE==='zloty-strzal');
-const nowa=t=>L27()&&String(t&&t.date||'')>='2027',LIGA=()=>String(Math.max(2027,new Date().getFullYear())),zLigi=n=>players.some(p=>p.name===n&&p.league!==false);
+/* członek ligi w danym sezonie: p.od = pierwszy sezon (brak = od początku); d = data, rok albo klucz sezonu */
+const wL=(p,d)=>p.league!==false&&(!p.od||String(p.od)<=String(d).slice(0,4)),lpY=d=>players.filter(p=>wL(p,d)).map(p=>p.name),goscY=(n,d)=>players.some(p=>p.name===n&&!wL(p,d)),rokT=ts=>ts.length?ts[0].date.slice(0,4):LIGA();
+const nowa=t=>L27()&&String(t&&t.date||'')>='2027',LIGA=()=>String(Math.max(2027,new Date().getFullYear())),zLigi=(n,d)=>players.some(p=>p.name===n&&wL(p,d||LIGA()));
 /* kto z ósemki naprawdę zagrał: był w co najmniej jednym legu */
-function grali(t){if(t.fixed)return new Set(t.players.filter(zLigi));const s=new Set();for(const l of legs)if(l.tid===t.id)for(const n of l.place)if(zLigi(n))s.add(n);return s}
+function grali(t){if(t.fixed)return new Set(t.players.filter(n=>zLigi(n,t.date)));const s=new Set();for(const l of legs)if(l.tid===t.id)for(const n of l.place)if(zLigi(n,t.date))s.add(n);return s}
 function sezT(t){const y=t.date.slice(0,4);if(!L27())return y;if(y==='2026'&&t.date>KON26)return 'x2026';if(y<'2027')return y;const n=grali(t).size;return n>=LN.min?y:n>=LN.puc?y+'P':'x'+y}
 /* kiedy sezT zaczyna się od x: turniej poza tabelami */
-const xPow=t=>sezT(t)==='x2026'?'Sezon 2026 jest zamknięty':`Z ósemki grało mniej niż ${LN.puc} osób`;
+const xPow=t=>sezT(t)==='x2026'?'Sezon 2026 jest zamknięty':`Z ligi grało mniej niż ${LN.puc} osób`;
 const pucT=y=>/P$/.test(y),sezN=y=>pucT(y)?'Puchar '+esc(String(y).slice(0,4)):esc(y),sezP=y=>!L27()?esc(y):pucT(y)?sezN(y):y>='2027'?'Liga '+esc(y):'Sezon '+esc(y);
 /* wynik turnieju bez gości i bez tych, którzy nie zagrali; punkty do tabeli za miejsce */
 const rLig=(t,r)=>{const g=grali(t);return r.filter(x=>g.has(x.name))},pktM=i=>LN.pkt[i]??1;
 const tpT=(t,r,x)=>{if(!nowa(t))return x.pts;const i=rLig(t,r).findIndex(q=>q.name===x.name);return i<0?0:pktM(i)};
-function league27(ts){const T={};for(const p of players)if(p.league!==false)T[p.name]={name:p.name,play:0,abs:0,app:0,p1:0,p2:0,p3:0,legW:0,R:[]};
+function league27(ts){const T={};for(const p of players)if(wL(p,rokT(ts)))T[p.name]={name:p.name,play:0,abs:0,app:0,p1:0,p2:0,p3:0,legW:0,R:[]};
   for(const t of ts)rLig(t,tourPts(t,legs.filter(l=>l.tid===t.id))).forEach((x,i)=>{const o=T[x.name];o.app++;o.legW+=x.wins;o.R.push(pktM(i));if(i===0)o.p1++;if(i===1)o.p2++;if(i===2)o.p3++});
   const y=ts.length?sezT(ts[0]):LIGA(),n=pucT(y)?Infinity:LN.licz;
   return Object.values(T).map(o=>{const kor=adj.reduce((a,x)=>a+(String(x.season)===y&&x.name===o.name?x.pts:0),0);o.play=o.R.sort((a,b)=>b-a).slice(0,n).reduce((a,b)=>a+b,0);return {...o,kor,tot:o.play+kor}}).sort((a,b)=>b.tot-a.tot||b.p1-a.p1||b.p2-a.p2||b.p3-a.p3||b.legW-a.legW)}
@@ -2178,11 +2182,11 @@ function s27Bk(){if(L27()&&view==='tabela'&&season&&season!==LIGA()&&!backSt){ba
 const s27W=(k,t,d)=>`<button data-s27="${k}"><span><b>${t}</b><small>${d}</small></span><svg class="wkrc" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6"/></svg></button>`;
 function s27Dol(y){const Y=LIGA();if(y!==Y)return y==='2026'?s27R26():'';const nP=tours.filter(t=>!t.friendly&&sezT(t)===Y+'P'&&(t.fixed||legs.some(l=>l.tid===t.id))).length;
   return `<div class="s27l">${s27W(Y+'P','Puchar '+Y,nP?`Turnieje w 4 lub 5 osób, rozegrane: ${nP}`:`Turnieje w 4 lub 5 osób, jeszcze żadnego`)}${s27W('zas','Zasady '+Y,'Punkty, Puchar i OVR')}${tours.some(t=>sezT(t)==='2026')?s27W('2026','Podsumowanie 2026','Tabela końcowa, sezon zamknięty'):''}</div>`}
-function s27Pusto(y){return `<div class="zs"><div class="g w s27e"><h2>${sezP(y)}</h2><p>${pucT(y)?`Tu trafią turnieje, w których zagra 4 lub 5 osób z ósemki.`:`Wszyscy startują od zera. Tabela ruszy po pierwszym turnieju w co najmniej ${LN.min} osób.`}</p><div class="s27t">${players.filter(p=>p.league!==false).map(p=>`<span>${avatar(p.name,9)}<small>${esc(p.name)}</small></span>`).join('')}</div></div></div>`}
+function s27Pusto(y){return `<div class="zs"><div class="g w s27e"><h2>${sezP(y)}</h2><p>${pucT(y)?`Tu trafią turnieje, w których zagra 4 lub 5 osób z ligi.`:`Wszyscy startują od zera. Tabela ruszy po pierwszym turnieju w co najmniej ${LN.min} osób.`}</p><div class="s27t">${players.filter(p=>wL(p,y)&&!p.hidden).map(p=>`<span>${avatar(p.name,9)}<small>${esc(p.name)}</small></span>`).join('')}</div></div></div>`}
 /* 2026 w liczbach: tylko to, czego nie ma w tabeli końcowej ani w Rekordach */
 function s27R26(){const ts=tours.filter(t=>!t.friendly&&sezT(t)==='2026');let nl=0,k8=0,mx=0,W=[],dl=null;
-  for(const t of ts){const tl=legs.filter(l=>l.tid===t.id),n=tl.length||Object.values(t.fixedWins||{}).reduce((a,b)=>a+(+b||0),0);nl+=n;if(grali(t).size===players.filter(p=>p.league!==false).length)k8++;if(!dl||n>dl.n)dl={n,d:t.date};
-    for(const x of tourPts(t,tl))if(zLigi(x.name)&&x.pts>=mx){if(x.pts>mx){mx=x.pts;W=[]}if(!W.includes(x.name))W.push(x.name)}}
+  for(const t of ts){const tl=legs.filter(l=>l.tid===t.id),n=tl.length||Object.values(t.fixedWins||{}).reduce((a,b)=>a+(+b||0),0);nl+=n;if(grali(t).size===lpY('2026').length)k8++;if(!dl||n>dl.n)dl={n,d:t.date};
+    for(const x of tourPts(t,tl))if(zLigi(x.name,'2026')&&x.pts>=mx){if(x.pts>mx){mx=x.pts;W=[]}if(!W.includes(x.name))W.push(x.name)}}
   const k=(b,s,m)=>`<div><b>${b}</b><span>${s}</span><small>${m}</small></div>`;
   return `<div class="s27r"><h2>2026 w liczbach</h2><div>${k(nl,plL(nl),'w całym sezonie')}${k(k8,k8===1?'raz':'razy','była cała ósemka')}${k(mx,'pkt w jednym turnieju',W.map(esc).join(' i '))}${dl?k(dl.n,plL(dl.n)+' jednego wieczoru',fmtD(dl.d).slice(0,5)):''}</div></div>`}
 function s27Zas(){openPanel(`<h2 class="enh">Zasady ligi ${LIGA()}</h2>${window.zsZasady?window.zsZasady.html():''}`)}
@@ -2203,7 +2207,7 @@ function seasonData(){
   return {y,ts,ls:legs.filter(l=>ts.some(t=>t.id===l.tid))};
 }
 function league(tsIn){
-  const ts=tsIn||seasonData().ts, lp=players.filter(p=>p.league!==false).map(p=>p.name);if(ts.length&&nowa(ts[0]))return league27(ts);
+  const ts=tsIn||seasonData().ts, lp=lpY(rokT(ts));if(ts.length&&nowa(ts[0]))return league27(ts);
   const T={};for(const nm of lp)T[nm]={name:nm,play:0,abs:0,app:0,p1:0,p2:0,p3:0,legW:0};
   for(const t of ts){const r=tourPts(t,legs.filter(l=>l.tid===t.id)).filter(x=>lp.includes(x.name));
     r.forEach((x,i)=>{const o=T[x.name];o.play+=x.pts;o.app++;o.legW+=x.wins;if(i===0)o.p1++;if(i===1)o.p2++;if(i===2)o.p3++});
@@ -2290,7 +2294,7 @@ function renderTabela(){
     try{const y=t.date.slice(0,4),key=z=>z.date+(z.createdAt||''),k0=key(t);
       const pre=tours.filter(z=>!z.friendly&&z.id!==t.id&&sezT(z)===sezT(t)&&key(z)<k0&&(z.fixed||legs.some(l=>l.tid===z.id)));
       const O0={};if(pre.length)for(const o of ratings({ts:pre,ls:legs.filter(l=>pre.some(z=>z.id===l.tid))}))O0[o.name]=o.ovr;
-      {const DO=dayOvr(tl);for(const nm in DO){const o=DO[nm];if(o.ovr==null||players.some(p=>p.name===nm&&p.league===false))continue;OD[nm]={d:r0(o.ovr),b:O0[nm]!=null?r0(O0[nm]):null,x:o}}}}catch(e){}
+      {const DO=dayOvr(tl);for(const nm in DO){const o=DO[nm];if(o.ovr==null||goscY(nm,t.date))continue;OD[nm]={d:r0(o.ovr),b:O0[nm]!=null?r0(O0[nm]):null,x:o}}}}catch(e){}
     const odC=nm=>{const o=OD[nm];if(!o)return '<td class="odc"></td>';const df=o.b==null?null:o.d-o.b;return `<td class="odc"><span class="pv pvx gx-odv">${o.d}</span>${df==null?'<span class="gap" style="visibility:hidden">–</span>':`<span class="gap gx-odd ${df>0?'up':df<0?'dn':'eq'}">${df>0?'▲'+df:df<0?'▼'+(-df):'='}</span>`}</td>`};
     for(const x of r){let n=0,pl=0,beat=0,opp=0,st=0,best=0,lst=0;const cnt=[];
       for(const l of tl){const m=l.place.length,k=l.place.indexOf(x.name);if(k<0)continue;n++;pl+=k+1;beat+=m-1-k;opp+=m-1;cnt[k]=(cnt[k]||0)+1;if(k===m-1)lst++;if(k===0){st++;best=Math.max(best,st)}else st=0}
@@ -2411,7 +2415,7 @@ function ratings(sub){
     return {A,ovr:.2*A.LEG+.35*A.DOM+.2*A.TRN+.1*A.CON+.1*A.WIN+.05*A.POD}};
   return Object.values(R).map(o=>{const c=calc(o,o.tp);const last=o.tp.slice(-4);
     const f=c&&o.tp.length>=6?75+(last.reduce((x,y)=>x+y,0)/last.length-o.tp.reduce((x,y)=>x+y,0)/o.tp.length)*90+ (c.ovr-75):null;
-    return {...o,...(c||{}),form:f}}).filter(o=>o.A&&!players.some(p=>p.name===o.name&&p.league===false)).sort((a,b)=>b.ovr-a.ovr);
+    return {...o,...(c||{}),form:f}}).filter(o=>o.A&&!goscY(o.name,rokT(ts))).sort((a,b)=>b.ovr-a.ovr);
 }
 const r0=x=>Math.floor(x+.5);
 /* Karty 2026 na koniec roku: zamrożone dane z pliku dane_kart_i_ratingi (stan po T36). Po Wigilii 17.12 podmienić na końcowe. */
@@ -2419,7 +2423,7 @@ const FINAL2026={asOf:'po turnieju 14.12.2026 (36 turniejów)',d:{"Orzech":{"m":
 let kMode='live', DET={};
 const form_html=e=>e&&e.tr.length?`<div class="lb2">MIEJSCA W ${Math.min(5,e.tr.length)} OSTATNICH TURNIEJACH (NAJNOWSZY PO LEWEJ)</div><div class="fd">${e.tr.slice(-5).reverse().map(p=>`<i class="${p<=3?'pod':''}">${p}</i>`).join('')}</div>`:'';
 function extras(ts){
-  const lp=players.filter(p=>p.league!==false).map(p=>p.name), E={};
+  const lp=lpY(rokT(ts)), E={};
   const g=nm=>E[nm]??={nt:0,tpts:0,best:null,worst:null,tr:[],nl:0,lp:0,lpod:0,seq:[],h:{},absN:0,absPts:0};
   const top=[...ts].sort((a,b)=>(a.date+(a.createdAt||0))<(b.date+(b.createdAt||0))?-1:1);
   for(const t of top){const tl=legs.filter(l=>l.tid===t.id).sort((a,b)=>a.legNo-b.legNo), r=nowa(t)?rLig(t,tourPts(t,tl)):tourPts(t,tl);
@@ -2486,8 +2490,8 @@ function tfData(tsIn){const ts=[...(tsIn||tfAll())].sort((a,b)=>a.date<b.date?-1
   const sig=[...lp].join()+'|'+JSON.stringify(ts.map(t=>[t.id,t.date,t.status,t.fixed||0,(by[t.id]||[]).map(l=>[l.id,l.legNo,l.place.join(),(l.ev||[]).length,l.noStats||0])]));if(tfC&&tfC.sig===sig)return tfC;
   const D={},S={},R=new Set(),O=(k,n)=>(D[k]??={})[n]??={h:[],b:0},put=(k,n,t,v)=>O(k,n).h.push([t,v,lg]),best=(k,n,v,x)=>{const o=O(k,n);if(v>o.b){o.b=v;o.t=x}},done=[];let lg=0; /* numer lega: kto był pierwszy tego samego dnia */
   for(const n of lp)S[n]={podr:0,twr:0};
-  for(const t of ts){const tl=(by[t.id]||[]).slice().sort((a,b)=>a.legNo-b.legNo).map(l=>({...l,place:l.place.filter(n=>lp.has(n))}));if(!tl.length&&!t.fixed)continue;
-    const end=t.status!=='active',mine=x=>lp.has(x.name),r=tourPts(t,tl).filter(x=>mine(x)&&(t.fixed||tl.some(l=>l.place.includes(x.name)))),N=tl.length,win=r[0];
+  for(const t of ts){const tl=(by[t.id]||[]).slice().sort((a,b)=>a.legNo-b.legNo).map(l=>({...l,place:l.place.filter(n=>lp.has(n)&&zLigi(n,t.date))}));if(!tl.length&&!t.fixed)continue;
+    const end=t.status!=='active',mine=x=>lp.has(x.name)&&zLigi(x.name,t.date),r=tourPts(t,tl).filter(x=>mine(x)&&(t.fixed||tl.some(l=>l.place.includes(x.name)))),N=tl.length,win=r[0];
     if(end){for(const n of lp){const k=r.findIndex(x=>x.name===n),s=S[n];s.podr=k>=0&&k<3?s.podr+1:0;s.twr=k===0?s.twr+1:0;best('zel',n,s.podr);best('tw3',n,s.twr);if(s.podr&&s.podr%10===0)put('zel',n,t,s.podr);if(s.twr===3)put('tw3',n,t,3)}
       if(win){const Y=t.date.slice(0,4),sz=sezT(t),pr=done.filter(x=>sezT(x)===sz); /* tabela tego sezonu, z jego poprawkami */
         if(pr.length>=5){const L=league(pr).filter(o=>o.app>0).map(o=>({name:o.name,w:o.legW,v:o.play+o.abs+adj.reduce((a,x)=>a+(String(x.season)===Y&&x.name===o.name?x.pts:0),0)})).sort((a,b)=>b.v-a.v||b.w-a.w),k=L.findIndex(o=>o.name===win.name)+1;if(k*2>L.length)put('sens',win.name,t,k)}}
@@ -2679,7 +2683,7 @@ function wkSet(id,f,start){const v=document.getElementById(id+'v'),k=document.ge
   if(od!==f){v.style.transition=k.style.transition='none';put(od);v.getBoundingClientRect();v.style.transition=k.style.transition=''}put(f);wkSeen[id]=f}
 function wkDraw(id,key){const p=document.querySelector('#'+id+' .wkl');if(!p||wkSeen[id]===key)return;wkSeen[id]=key;if(!matchMedia('(prefers-reduced-motion:reduce)').matches)p.animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:900,delay:150,fill:'backwards',easing:'ease-out'})}
 /* H2H: punkty w sezonie narastająco, liczone jak league() (nieobecny: min−5, co najmniej 5), więc koniec linii = Tabela ogólna */
-function wkH2(a,b){const lp=players.filter(p=>p.league!==false).map(p=>p.name),y=seasonData().y,S=[],s=[0,0],TS=[...seasonData().ts].sort((x,z)=>(x.date+(x.createdAt||0))<(z.date+(z.createdAt||0))?-1:1);
+function wkH2(a,b){const lp=lpY(seasonData().y),y=seasonData().y,S=[],s=[0,0],TS=[...seasonData().ts].sort((x,z)=>(x.date+(x.createdAt||0))<(z.date+(z.createdAt||0))?-1:1);
   if(TS.length&&nowa(TS[0]))return TS.map((t,i)=>{const K=league27(TS.slice(0,i+1)),v=n=>(K.find(x=>x.name===n)||{play:0}).play;return {d:t.date,a:v(a),b:v(b)}}).map((e,i,A)=>{if(i===A.length-1)for(const k of adj)if(String(k.season)===y){if(k.name===a)e.a+=k.pts;if(k.name===b)e.b+=k.pts}return e});
   for(const t of TS){const r=tourPts(t,legs.filter(l=>l.tid===t.id)).filter(x=>lp.includes(x.name)),min=r.length?Math.min(...r.map(x=>x.pts)):0;[a,b].forEach((nm,i)=>{const x=r.find(q=>q.name===nm);s[i]+=x?x.pts:Math.max(5,min-5)});S.push({d:t.date,a:s[0],b:s[1]})}
   const e=S[S.length-1];if(e)for(const k of adj)if(String(k.season)===y){if(k.name===a)e.a+=k.pts;if(k.name===b)e.b+=k.pts}return S}
@@ -2723,7 +2727,7 @@ const WK_M=[['Średnia','średnia 3 lotek',20,60],['First 9','First 9',20,60],['
 let wkLD=null;
 function wkSum(q){const s=k=>q.reduce((a,x)=>a+x[k],0),att=s('att');return {v:[s('p')/s('d')*3,s('fp')/s('fd')*3,att?s('hit')/att*100:null],att,hit:s('hit'),n:q.length}}
 const wkF=(v,m)=>v==null||!isFinite(v)?'–':m===2?Math.round(v)+'%':f2(v);
-function wkLotki(){wkRS=stats();const D=wkLegs(),mem=players.filter(p=>p.league!==false&&!p.hidden).map(p=>p.name),K=mem.map(n=>({n,q:D[n]||[]})).map(x=>({...x,s:x.q.length?wkSum(x.q):null})).sort((a,b)=>(b.s?b.s.v[0]:-1)-(a.s?a.s.v[0]:-1));wkLD=K;if(!K.some(k=>k.s))return '';if(!K.some(k=>k.n===wkWho))wkWho=K[0].n;
+function wkLotki(){wkRS=stats();const D=wkLegs(),mem=players.filter(p=>wL(p,seasonData().y)&&(!p.hidden||D[p.name])).map(p=>p.name),K=mem.map(n=>({n,q:D[n]||[]})).map(x=>({...x,s:x.q.length?wkSum(x.q):null})).sort((a,b)=>(b.s?b.s.v[0]:-1)-(a.s?a.s.v[0]:-1));wkLD=K;if(!K.some(k=>k.s))return '';if(!K.some(k=>k.n===wkWho))wkWho=K[0].n;
   return `<div class="zs wk"><div class="w pick wyb">${K.map(k=>wybT(k.n,'data-wp',k.n===wkWho)).join('')}</div>
   <div class="g w"><div class="hd2"><div><h2 id="wkln"></h2><small id="wklr"></small></div></div><div class="wkg wide">${wkArc('wkg',['#5b80e6','#f5d98f'],'rgba(255,255,255,.13)')}<div class="wkc"><small id="wklt"></small><b id="wklv"></b></div><span class="wke" id="wke0"></span><span class="wke r" id="wke1"></span></div><p class="wko" id="wklo"></p>
   <div class="wkt t3">${WK_M.map((m,i)=>`<button data-wl="${i}"><b></b>${m[0]}</button>`).join('')}</div></div>
@@ -2754,7 +2758,7 @@ const wkRv=(o,m)=>m===2?(o.coA?(o.coH||0)/o.coA*100:null):m?(o.f9d?o.f9p/o.f9d*3
 const wkRk=()=>`<div class="g w wkrk"><h2>Ranking</h2><div class="wkrm">${WK_M.map((m,i)=>`<button data-wl="${i}">${m[0]}</button>`).join('')}</div><div id="wkrl"></div></div>`;
 function wkRD(o,m){const fav=Object.entries(o.fin).sort((a,b)=>b[1]-a[1])[0],k=[[m>0&&f2(wkRv(o,0)),'średnia 3 lotek'],[(m===0||m===2)&&f2(wkRv(o,1)),'First 9'],[(m===0||m===1)&&o.coA&&Math.round(wkRv(o,2))+'%','skuteczność zejścia'],[m>=0&&o.legs,o.legs===1?'leg':plL(o.legs)],[o.s180,'razy 180'],[o.s140,'razy 140+'],[o.s100,'razy 100+'],[o.lwD&&f1(o.winDarts/o.lwD),'lotek na wygrany leg'],[(m===0||m===1)&&o.coA&&(o.coH||0)+' z '+o.coA,'trafione zejścia'],[o.busts,'przerzucenia'],[fav&&esc(fav[0])+(fav[1]>1?` <i>${fav[1]}×</i>`:''),'ulubione zejście']].filter(x=>x[0]);
   return `<div class="wkrd">${k.map(([a,b])=>`<span><b>${a}</b><small>${b}</small></span>`).join('')}</div>`}
-function wkRank(ruch){const L=$('#wkrl');if(!L)return;const m=wkL,A=wkRS.map(o=>({o,v:wkRv(o,m)})),gs=x=>players.some(p=>p.name===x.o.name&&p.league===false),ok=x=>x.v!=null&&!gs(x)&&(m<2||x.o.coA>=10),by=(a,b)=>(b.v??-1)-(a.v??-1),R=[...A.filter(ok).sort(by),...A.filter(x=>!ok(x)).sort(by)],mx=Math.max(1e-9,...A.filter(ok).map(x=>x.v)),od={};
+function wkRank(ruch){const L=$('#wkrl');if(!L)return;const m=wkL,A=wkRS.map(o=>({o,v:wkRv(o,m)})),gs=x=>goscY(x.o.name,seasonData().y),ok=x=>x.v!=null&&!gs(x)&&(m<2||x.o.coA>=10),by=(a,b)=>(b.v??-1)-(a.v??-1),R=[...A.filter(ok).sort(by),...A.filter(x=>!ok(x)).sort(by)],mx=Math.max(1e-9,...A.filter(ok).map(x=>x.v)),od={};
   L.querySelectorAll('.wkrw').forEach(e=>od[e.dataset.wr]=[e.offsetTop,parseFloat(e.style.getPropertyValue('--f'))]);let p=0;
   L.innerHTML=R.map(x=>{const n=x.o.name,g=ok(x),op=wkRO===n,f=x.v==null?0:Math.min(1,x.v/mx);p+=g;return `<div class="wkrw${n===wkWho?' me':''}${g?'':' ma'}" data-wr="${esc(n)}" style="--f:${f}"><button class="wkrb" aria-expanded="${op}"><span class="wkrp">${g?p+'.':'–'}</span>${avatar(n,9)}<span class="wkrn"><b>${esc(n)}${gs(x)?' <em>gość</em>':''}</b><i class="wkrt"><i></i></i>${m===2?`<small>${x.o.coA?`${x.o.coH||0} z ${x.o.coA} rzutów${x.o.coA<10?', mała próba':''}`:'bez rzutu na zejście'}</small>`:''}</span><span class="wkrv">${m===2?(x.v==null?'–':Math.round(x.v)+'%'):f1(x.v)}</span><svg class="wkrc" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6"/></svg></button>${op?wkRD(x.o,m):''}</div>`}).join('');
   L.querySelectorAll('.wkrw').forEach(e=>{e.firstChild.onclick=()=>{const n=e.dataset.wr;wkRO=wkRO===n?null:n;wkRank()};
@@ -2789,7 +2793,7 @@ let wsO=false,wsX=null;const wsP=(n,a,b,c)=>n===1?a:(n%10>1&&n%10<5&&(n%100<10||
 function wsPick(s){const B=[...s.querySelectorAll('.wsb>button')],o=s.querySelector('#wsbo');if(!B.length||!o)return;
   const set=b=>{B.forEach(x=>x.setAttribute('aria-pressed',x===b));o.innerHTML=`${b.dataset.d} · <b>${b.dataset.m}. miejsce</b> · ${b.dataset.p} pkt do tabeli`};B.forEach(b=>b.onclick=()=>set(b));set(B[B.length-1])}
 function wsHtml(nm){const e=extras(seasonData().ts)[nm];if(!e||!e.tr.length)return '<div class="g w"><p class="wkn" style="margin:0!important">Brak gier w tym sezonie.</p></div>';
-  const lp=players.filter(p=>p.league!==false).map(p=>p.name),n=Math.min(10,e.tr.length),P=e.trp.slice(-n),M=e.tr.slice(-n),D=e.trd.slice(-n),pod=M.filter(m=>m<=3).length;
+  const lp=lpY(seasonData().y),n=Math.min(10,e.tr.length),P=e.trp.slice(-n),M=e.tr.slice(-n),D=e.trd.slice(-n),pod=M.filter(m=>m<=3).length;
   const H=Object.entries(e.h).filter(([k,[w,l]])=>lp.includes(k)&&w+l>=20).map(([k,[w,l]])=>({k,w,l,r:w/(w+l)})).sort((a,b)=>b.r-a.r),C=2*Math.PI*52;
   const tur=(t,r,c)=>`<div class="g wsm ${c}"><small>${t}</small><b>${r.p}.</b><span>${r.pts} pkt do tabeli</span><small>${fmtD(r.d)}</small></div>`,riv=(t,h,id)=>`<div class="g wsr"${id?` id="${id}"`:''}><span class="kfc">${kpFig(h.k,.325,50,55)}</span><b>${h.w}:${h.l}</b><span>${esc(h.k)}</span><small>${t}</small></div>`;
   return `<div class="g w"><div class="wsh"><div><h2>${n===1?'Ostatni turniej':n<5?`Ostatnie ${n} turnieje`:`Ostatnie ${n} turniejów`}</h2><small>zajęte miejsca</small></div><div class="wsa"><b>${pod} <small>z ${n}</small></b><small>na podium</small></div></div>
@@ -2904,7 +2908,7 @@ function renderH2H(){const TF=[];if(!TF.length)hF=false;if(hF){twRender($('#v-h2
   bindSeason()}
 /* ---------- Arkusz wyników (15.12) ---------- */
 let arkEdit=null;
-function dryRows(t){const lp=players.filter(p=>p.league!==false).map(p=>p.name),tl=legs.filter(l=>l.tid===t.id),r=tourPts(t,tl);
+function dryRows(t){const lp=lpY(t.date),tl=legs.filter(l=>l.tid===t.id),r=tourPts(t,tl);
   const rl=r.filter(x=>lp.includes(x.name)),min=rl.length?Math.min(...rl.map(x=>x.pts)):0,ab=Math.max(5,min-5);
   const nLeg=tl.length||(t.fixedWins?Object.values(t.fixedWins).reduce((a,b)=>a+(+b||0),0):0);
   if(nowa(t))return {r,abs:[],ab:0,nLeg,lp,sz:sezT(t),pk:x=>lp.includes(x.name)?tpT(t,r,x):null};
@@ -2914,9 +2918,9 @@ function reviewHtml(t,tow){const d=dryRows(t),N=!!d.sz&&!tow,P=N&&pucT(d.sz),K=L
   <table class="dry"><thead><tr><th></th><th>Zawodnik</th><th>Pkt</th><th>Legi</th>${N?'<th>Do tabeli</th>':''}</tr></thead><tbody>
   ${d.r.map((x,i)=>`<tr><td><b>${i+1}.</b></td><td>${esc(x.name)}${d.lp.includes(x.name)?'':' <small class="mut">(gość)</small>'}</td><td><b>${x.pts}</b></td><td>${x.wins}</td>${N?`<td><b>${d.pk(x)?'+'+d.pk(x):'–'}</b></td>`:''}</tr>`).join('')}
   ${d.abs.map(nm=>`<tr class="drab"><td>–</td><td>${esc(nm)} <small>nieobecny</small></td><td>${d.ab}</td><td>–</td></tr>`).join('')}</tbody></table>
-  ${tow&&d.sz?'':N?`<p class="note">${P?`Z ósemki grało mniej niż ${LN.min} osób, więc to Puchar ${esc(d.sz.slice(0,4))}.`:`Z ósemki grało co najmniej ${LN.min} osób, więc to Liga ${esc(d.sz)}.`} Kto nie grał, ma 0 pkt.</p>`:K?`<p class="note">${xPow(t)}. Ten turniej nie zmieni tabeli.</p>`:`<p class="note">Nieobecni dostają max(5; najsłabszy wynik − 5) = ${d.ab} pkt.</p>`}
+  ${tow&&d.sz?'':N?`<p class="note">${P?`Z ligi grało mniej niż ${LN.min} osób, więc to Puchar ${esc(d.sz.slice(0,4))}.`:`Z ligi grało co najmniej ${LN.min} osób, więc to Liga ${esc(d.sz)}.`} Kto nie grał, ma 0 pkt.</p>`:K?`<p class="note">${xPow(t)}. Ten turniej nie zmieni tabeli.</p>`:`<p class="note">Nieobecni dostają max(5; najsłabszy wynik − 5) = ${d.ab} pkt.</p>`}
   <div class="info"><button class="btn" id="apr">${!window.ZS_LEAGUE||window.ZS_LEAGUE==='zloty-strzal'?(P?'Zatwierdź i zapisz do Pucharu':K&&!tow?'Zatwierdź i zapisz':'Zatwierdź i zapisz do ligi'):'Zatwierdź i zapisz'}</button></div>`}
-function arkData(){const {ts}=seasonData(),lp=players.filter(p=>p.league!==false).map(p=>p.name);
+function arkData(){const {ts}=seasonData(),lp=lpY(seasonData().y).filter(n=>!players.some(p=>p.name===n&&p.hidden)||ts.some(t=>t.players.includes(n)));
   const rows=[...ts].sort((a,b)=>(a.date+(a.createdAt||0))<(b.date+(b.createdAt||0))?-1:1).map((t,k)=>{const d=dryRows(t),c={};
     d.r.forEach((x,i)=>{if(lp.includes(x.name))c[x.name]={p:d.r.filter(y=>lp.includes(y.name)).findIndex(y=>y.name===x.name)+1,pts:d.sz?d.pk(x):x.pts}});
     d.abs.forEach(nm=>c[nm]={abs:true,pts:d.ab});return {t,k:k+1,c,nLeg:d.nLeg}});
@@ -3048,7 +3052,7 @@ function renderArkusz(){const el=$('#v-arkusz'),{rows,lp,sum}=arkData(),L=league
   $('#arkcsv').onclick=()=>{const csv='﻿'+tsv().map(r=>r.map(v=>String(v).includes(';')?`"${v}"`:v).join(';')).join('\r\n');
     (async()=>{try{const dl=await window.claude.use('downloads');if(!dl)throw 0;await dl.save({filename:`zloty_strzal_${seasonData().y}_arkusz.csv`,data:csv})}catch(e){if(e&&e.name==='AbortError')return;$('#arkcp').click()}})()};
 }
-function arkForm(t){const lp=players.filter(p=>p.league!==false&&!p.hidden).map(p=>p.name);
+function arkForm(t){const lp=players.filter(p=>wL(p,t?t.date:LIGA())&&(!p.hidden||t&&t.players.includes(p.name))).map(p=>p.name);
   const row=nm=>{const on=t?t.players.includes(nm):false,pv=t&&t.fixed?t.fixed[nm]??'':'',wv=t&&t.fixedWins?t.fixedWins[nm]??'':'';
     return `<div class="afr" data-nm="${esc(nm)}"><label class="afc"><input type="checkbox" ${on?'checked':''}> <b>${esc(nm)}</b></label><label>Pkt <input type="number" inputmode="numeric" min="0" class="afp" value="${pv}"></label><label>Wygr. legi <input type="number" inputmode="numeric" min="0" class="afw" value="${wv}"></label></div>`};
   openPanel(`<h2 class="enh">${t?'Popraw turniej':'Wpisz turniej ręcznie'}</h2><p class="mut">Zaznacz, kto grał, i wpisz punkty z turnieju oraz wygrane legi. Nieobecni dostaną punkty za brak automatycznie.</p>
@@ -3105,7 +3109,7 @@ function plcDraw(d,mx,first){const o=document.querySelector('#zs-sp');if(!o)retu
   if(!matchMedia('(prefers-reduced-motion:reduce)').matches)b.querySelector('polyline').animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:900,delay:first?380:0,fill:'backwards',easing:'ease-out'})}
 window.zsUI={plc:plcDraw,get view(){return view},get tabMode(){return tabMode},get tabDay(){return tabDay},get tours(){return tours},get legs(){return legs},get players(){return players},openT,DET,tourPts,dayOvr,ratings,seasonData,league,stats,imgOf,avatar,fmtD,r0,plL,esc,openPanel,get det(){return DET}};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{backSt=null;backBtn();if(L27())season=null;view=b.dataset.v;pfO=null;if(view==='tabela'){tabMode='sezon';tabDay=null}document.querySelectorAll('nav button').forEach(x=>x.toggleAttribute('aria-current',x===b));document.querySelectorAll('nav button').forEach(x=>x===b?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));render()});
-document.querySelector('nav button[data-v="'+view+'"]')?.setAttribute('aria-current','page');window.zsApp={foto:f=>zsFoto(f),traf:ok=>{thud(!ok);trafSnd(ok)},liga:(P,T,A,L)=>{players=P.sort((a,b)=>(a.order??99)-(b.order??99));tours=T.sort((a,b)=>(a.date+(a.createdAt||0))<(b.date+(b.createdAt||0))?1:-1);adj=A;legsDb=L;mergeLegs();const {y,ts}=seasonData(),K=league(),R=ratings();return players.filter(p=>!p.hidden).map(p=>{const i=K.findIndex(x=>x.name===p.name),k=K[i],o=R.find(x=>x.name===p.name);return {id:p.id,name:p.name,liga:p.league!==false,photo:imgOf(p.name),sezon:y,ovr:o?r0(o.ovr):null,miejsce:i+1,pkt:k?k.tot:0,p:k?[k.p1,k.p2,k.p3]:[0,0,0],tur:k?k.app:0,legi:k?k.legW:0}})},karta:n=>tbProf(n),trofeum:(a,on)=>{tfDefs();return tfArt(a,on)},coHint:(...a)=>coHint(...a),thud:m=>thud(m),win:()=>vPlay([['x','win2','now']]),get voice(){return voiceMode},set voice(v){voiceMode=v;try{localStorage.setItem('zs_voice',v)}catch(e){}if(v==='off')vStop();else this.audioOn()},get cur(){return cur},set cur(v){cur=v},get tours(){return tours},get players(){return players},get legs(){return legs},get TF(){try{return TF}catch(e){return null}},get TFB(){try{return TFB}catch(e){return null}},get view(){return view},get db(){return db},set mult(v){mult=v},set legHold(v){legHold=v},set legMsg(v){legMsg=v},sim:(...a)=>sim(...a),announce:(...a)=>announce(...a),render:()=>render(),audioOn:()=>{try{if(voiceMode==='off')return;acOn();vUnlock();vElems();vLoad()}catch(e){}}};
+document.querySelector('nav button[data-v="'+view+'"]')?.setAttribute('aria-current','page');window.zsApp={foto:f=>zsFoto(f),traf:ok=>{thud(!ok);trafSnd(ok)},liga:(P,T,A,L)=>{players=P.sort((a,b)=>(a.order??99)-(b.order??99));tours=T.sort((a,b)=>(a.date+(a.createdAt||0))<(b.date+(b.createdAt||0))?1:-1);adj=A;legsDb=L;mergeLegs();const {y,ts}=seasonData(),K=league(),R=ratings();return players.map(p=>{const i=K.findIndex(x=>x.name===p.name),k=K[i],o=R.find(x=>x.name===p.name);return {id:p.id,name:p.name,liga:p.league!==false&&!p.hidden,photo:imgOf(p.name),sezon:y,ovr:o?r0(o.ovr):null,miejsce:i+1,pkt:k?k.tot:0,p:k?[k.p1,k.p2,k.p3]:[0,0,0],tur:k?k.app:0,legi:k?k.legW:0}})},karta:n=>tbProf(n),trofeum:(a,on)=>{tfDefs();return tfArt(a,on)},coHint:(...a)=>coHint(...a),thud:m=>thud(m),win:()=>vPlay([['x','win2','now']]),get voice(){return voiceMode},set voice(v){voiceMode=v;try{localStorage.setItem('zs_voice',v)}catch(e){}if(v==='off')vStop();else this.audioOn()},get cur(){return cur},set cur(v){cur=v},get tours(){return tours},get players(){return players},get legs(){return legs},get TF(){try{return TF}catch(e){return null}},get TFB(){try{return TFB}catch(e){return null}},get view(){return view},get db(){return db},set mult(v){mult=v},set legHold(v){legHold=v},set legMsg(v){legMsg=v},sim:(...a)=>sim(...a),announce:(...a)=>announce(...a),render:()=>render(),audioOn:()=>{try{if(voiceMode==='off')return;acOn();vUnlock();vElems();vLoad()}catch(e){}}};
 render();
 (async()=>{try{db=await window.claude?.use?.('db')}catch(e){db=null}
   if(db)bindDb();else $('#sync').textContent='tryb offline – wyniki się nie zapiszą'})();
