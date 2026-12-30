@@ -1520,8 +1520,8 @@ function renderTabela(){
     bindTab();return}
   const {y,ts}=seasonData(), L=league().filter(r=>r.app>0);
   el.innerHTML=sw+`<div class="filt">${seasonSel()}<span class="mut">${y===LIGA()?`${ts.length} z ${LN.plan} turniejów`:y==='2026'?`Tabela końcowa · ${ts.length} turniejów`:`rozegrane turnieje: ${ts.length}`}</span></div>
-  ${L.length?seasonTable(L):`<p style="margin:18px 0;font-size:16px;line-height:1.5">${pucT(y)?`Tu trafią turnieje, w których zagra mniej niż ${LN.min} osób z ósemki.`:`Wszyscy startują od zera. Tabela ruszy po pierwszym turnieju w co najmniej ${LN.min} osób. Sezon 2026 wybierzesz z listy wyżej.`}</p>`}
-  ${y>='2027'?`<p class="note">Punkty za miejsce w turnieju: ${LN.pkt.join(', ')}. ${pucT(y)?`Puchar to turnieje, w których gra mniej niż ${LN.min} osób z ósemki. Liczą się wszystkie.`:`Każdemu liczy się ${LN.licz} najlepszych turniejów. Liga to turnieje w co najmniej ${LN.min} osób z ósemki.`} Goście nie są liczeni.</p>`:''}
+  ${L.length?seasonTable(L):`<p style="margin:18px 0;font-size:16px;line-height:1.5">${pucT(y)?`Tu trafią turnieje, w których zagra 4 lub 5 osób z ósemki.`:`Wszyscy startują od zera. Tabela ruszy po pierwszym turnieju w co najmniej ${LN.min} osób. Sezon 2026 wybierzesz z listy wyżej.`}</p>`}
+  ${y>='2027'?`<p class="note">Punkty za miejsce w turnieju: ${LN.pkt.join(', ')}. ${pucT(y)?`Puchar to turnieje, w których gra 4 lub 5 osób z ósemki. Liczą się wszystkie.`:`Każdemu liczy się ${LN.licz} najlepszych turniejów. Liga to turnieje w co najmniej ${LN.min} osób z ósemki.`}</p>`:''}
   <p class="note"${y>='2027'?' hidden':''}>Turniej: suma punktów z legów, potem wygrane legi. Nieobecność: max(5; wynik najsłabszego obecnego − 5). W tabeli są zawodnicy z co najmniej jednym występem w sezonie; goście nie są liczeni.</p>`;
   bindSeason();bindTab();
 }

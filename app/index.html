@@ -318,7 +318,7 @@ body.lockleg #gx-xmas{height:20px;opacity:.9}
 <script src="ruch.js?v=33" defer></script>
 <link rel="stylesheet" href="start.css?v=40">
 <link rel="stylesheet" href="trening.css?v=8">
-<script src="zasady.js?v=1" defer></script>
+<script src="zasady.js?v=4" defer></script>
 <script src="trening.js?v=9" defer></script>
 <script src="start.js?v=45" defer></script>
 <link rel="stylesheet" href="zdalna.css?v=33">
@@ -2175,8 +2175,8 @@ function s27Go(y){season=y;tabMode='sezon';backSt=null;try{history.pushState({zs
 function s27Bk(){if(L27()&&view==='tabela'&&season&&season!==LIGA()&&!backSt){backSt={view:'tabela',tabMode:'sezon',tabDay:null,y:0,sez:null};backBtn()}}
 const s27W=(k,t,d)=>`<button data-s27="${k}"><span><b>${t}</b><small>${d}</small></span><svg class="wkrc" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6"/></svg></button>`;
 function s27Dol(y){const Y=LIGA();if(y!==Y)return y==='2026'?s27R26():'';const nP=tours.filter(t=>!t.friendly&&sezT(t)===Y+'P'&&(t.fixed||legs.some(l=>l.tid===t.id))).length;
-  return `<div class="s27l">${s27W(Y+'P','Puchar '+Y,nP?`Turnieje poniżej ${LN.min} osób, rozegrane: ${nP}`:`Turnieje poniżej ${LN.min} osób, jeszcze żadnego`)}${s27W('zas','Zasady '+Y,'Punkty, Puchar i OVR')}${tours.some(t=>sezT(t)==='2026')?s27W('2026','Podsumowanie 2026','Tabela końcowa, sezon zamknięty'):''}</div>`}
-function s27Pusto(y){return `<div class="zs"><div class="g w s27e"><h2>${sezP(y)}</h2><p>${pucT(y)?`Tu trafią turnieje, w których zagra mniej niż ${LN.min} osób z ósemki.`:`Wszyscy startują od zera. Tabela ruszy po pierwszym turnieju w co najmniej ${LN.min} osób.`}</p><div class="s27t">${players.filter(p=>p.league!==false).map(p=>`<span>${avatar(p.name,9)}<small>${esc(p.name)}</small></span>`).join('')}</div></div></div>`}
+  return `<div class="s27l">${s27W(Y+'P','Puchar '+Y,nP?`Turnieje w 4 lub 5 osób, rozegrane: ${nP}`:`Turnieje w 4 lub 5 osób, jeszcze żadnego`)}${s27W('zas','Zasady '+Y,'Punkty, Puchar i OVR')}${tours.some(t=>sezT(t)==='2026')?s27W('2026','Podsumowanie 2026','Tabela końcowa, sezon zamknięty'):''}</div>`}
+function s27Pusto(y){return `<div class="zs"><div class="g w s27e"><h2>${sezP(y)}</h2><p>${pucT(y)?`Tu trafią turnieje, w których zagra 4 lub 5 osób z ósemki.`:`Wszyscy startują od zera. Tabela ruszy po pierwszym turnieju w co najmniej ${LN.min} osób.`}</p><div class="s27t">${players.filter(p=>p.league!==false).map(p=>`<span>${avatar(p.name,9)}<small>${esc(p.name)}</small></span>`).join('')}</div></div></div>`}
 /* 2026 w liczbach: tylko to, czego nie ma w tabeli końcowej ani w Rekordach */
 function s27R26(){const ts=tours.filter(t=>!t.friendly&&sezT(t)==='2026');let nl=0,k8=0,mx=0,W=[],dl=null;
   for(const t of ts){const tl=legs.filter(l=>l.tid===t.id),n=tl.length||Object.values(t.fixedWins||{}).reduce((a,b)=>a+(+b||0),0);nl+=n;if(grali(t).size===players.filter(p=>p.league!==false).length)k8++;if(!dl||n>dl.n)dl={n,d:t.date};
@@ -2989,7 +2989,7 @@ function zkHelp(v){zqOff();if(!v)return;const f=(s,r)=>[...v.querySelectorAll(s)
   if(v.id==='v-tabela'&&tabMode==='sezon'){
     const h=f('h2',/^Tabela ogólna/);if(!h)return;cut('p.note',/^Turniej: suma/);cut('small',/^forma: najnowszy/);cut('small',/^Stuknij zawodnika, żeby/);
     const m=f('.filt .mut',/^Sezon .* turniejów$/);if(m)m.remove();
-    zkTip(v);zq(h,'<div><b>Złote, srebrne, brązowe</b>Ile razy ktoś był w sezonie 1., 2. i 3.</div>'+(L27()&&seasonData().y>='2027'?`<div><b>Punkty</b>Za miejsce w turnieju: ${LN.pkt.join(', ')}. ${pucT(seasonData().y)?'Liczą się wszystkie turnieje.':`Liczy się ${LN.licz} najlepszych turniejów każdego.`}</div><div><b>Remis</b>Wyżej jest ten, kto wygrał więcej turniejów.</div>`:'<div><b>Punkty</b>Suma punktów z legów. Przy remisie decydują wygrane legi.</div><div><b>Nieobecność</b>O 5 pkt mniej niż najsłabszy obecny, ale nie mniej niż 5.</div>')+'<p>Goście nie są liczeni.</p>')}
+    zkTip(v);zq(h,'<div><b>Złote, srebrne, brązowe</b>Ile razy ktoś był w sezonie 1., 2. i 3.</div>'+(L27()&&seasonData().y>='2027'?`<div><b>Punkty</b>Za miejsce w turnieju: ${LN.pkt.join(', ')}. ${pucT(seasonData().y)?'Liczą się wszystkie turnieje.':`Liczy się ${LN.licz} najlepszych turniejów każdego.`}</div><div><b>Remis</b>Wyżej jest ten, kto wygrał więcej turniejów.</div>`:'<div><b>Punkty</b>Suma punktów z legów. Przy remisie decydują wygrane legi.</div><div><b>Nieobecność</b>O 5 pkt mniej niż najsłabszy obecny, ale nie mniej niż 5.</div><p>Goście nie są liczeni.</p>'))}
   else if(v.id==='v-tabela'&&tabMode==='forma'){const h=f('h2',/^Ostatnie 5/);if(cut('small',/^Miejsca w turniejach/))zq(h,'<div><b>Kwadraty</b>Miejsca w turniejach, najnowszy po lewej. Kreska: nie grał.</div><div><b>Punkty</b>Suma z tych turniejów, bez punktów za nieobecność.</div>')}
   else if(v.id==='v-tabela'){
     const g=f('#zs-gn'),k=f('h2',/^Klasyfikacja dnia/),d=[...v.querySelectorAll('details.zs-more')].find(x=>/^Jak to jest/.test(x.textContent));

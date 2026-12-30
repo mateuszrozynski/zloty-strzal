@@ -4,12 +4,13 @@
   const WERSJA = '2027-1', ls = window.localStorage, Z = () => window.ZS || {}, KEY = u => 'zs_zas_' + WERSJA + '_' + u, CZEKA = 'zs_zasczeka_';
   const P = [
     ['Zaczynamy od zera', 'Sezon 2026 jest zamknięty, mistrzem został Orzech. W 2027 wszyscy startują z zerem punktów.'],
-    ['Liga', 'Planujemy 24 turnieje ligowe, średnio 2 w miesiącu, w terminach znanych wcześniej. Turniej liczy się do ligi, gdy gra co najmniej 6 osób z naszej ósemki. Goście mogą grać, ale nie liczą się do szóstki ani do tabeli.'],
+    ['Liga', 'Planujemy 24 turnieje ligowe, średnio 2 w miesiącu, w terminach znanych wcześniej. Turniej liczy się do ligi, gdy gra co najmniej 6 osób z naszej ósemki. Grają tylko zawodnicy ligi, bez gości.'],
     ['Punkty', 'Za miejsce w turnieju: 10, 8, 6, 5, 4, 3, 2, 1. O miejscu decyduje suma punktów z legów, potem liczba wygranych legów, a potem miejsce w ostatnim legu.'],
     ['Liczy się 18 najlepszych', 'Każdemu liczy się 18 najlepszych turniejów. Przy 24 turniejach 6 można opuścić bez straty. Za nieobecność jest 0 punktów, bez kar.'],
     ['Gdyby 18 było za dużo', 'Jeśli nie wszyscy dadzą radę grać tak często, zmniejszymy tę liczbę do 15 albo 12, każdemu tak samo.'],
     ['Remis w tabeli', 'Wyżej jest ten, kto wygrał więcej turniejów ligowych, potem kto miał więcej drugich i trzecich miejsc.'],
-    ['Puchar', 'Turniej w mniej niż 6 osób z ósemki liczy się do Pucharu. To osobna tabela, z tymi samymi punktami i bez limitu turniejów. Na ligę nie ma wpływu.'],
+    ['Puchar', 'Turniej w 4 lub 5 osób z ósemki liczy się do Pucharu. To osobna tabela, z tymi samymi punktami i bez limitu turniejów. Na ligę nie ma wpływu.'],
+    ['Towarzysko', 'Granie w 2 lub 3 osoby jest towarzyskie: wpisujemy je w Treningu, w „Ze znajomymi”. Nie liczy się do ligi, Pucharu, OVR ani rekordów.'],
     ['OVR', 'Główny OVR liczy się tylko z turniejów ligowych. Puchar ma własny, widoczny w tabeli Pucharu.']
   ];
   const html = () => `<ol class="zas">${P.map(([t, x]) => `<li><b>${t}</b><p>${x}</p></li>`).join('')}</ol>`;
