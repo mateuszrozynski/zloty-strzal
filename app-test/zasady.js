@@ -46,7 +46,7 @@
       if (ls.getItem(KEY(u.uid))) return;
       try { const s = await limit(Z().raw.F.getDocFromServer(ref(u.uid))); if (s.exists() && s.data().wersja === WERSJA) { ls.setItem(KEY(u.uid), '1'); return } }
       catch (e) { if (e.code !== 'permission-denied') return } /* bez sieci: zapytamy następnym razem */
-      for (let i = 0; i < 600; i++) { if ((Z().user || {}).uid !== u.uid) return; if (moment()) { okno(u.uid, g); return } await new Promise(r => setTimeout(r, 1000)) }
+      for (let i = 0; i < 600; i++) { if ((Z().user || {}).uid !== u.uid || ls.getItem(KEY(u.uid))) return; /* odpowiedź mogła paść, gdy to sprawdzenie czekało */ if (moment()) { okno(u.uid, g); return } await new Promise(r => setTimeout(r, 1000)) }
     } finally { trwa = false }
   }
   const start = () => { clearTimeout(tm); tm = setTimeout(sprawdz, 900) };
