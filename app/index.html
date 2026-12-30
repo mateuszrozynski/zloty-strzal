@@ -319,7 +319,7 @@ body.lockleg #gx-xmas{height:20px;opacity:.9}
 <link rel="stylesheet" href="start.css?v=40">
 <link rel="stylesheet" href="trening.css?v=8">
 <script src="zasady.js?v=4" defer></script>
-<script src="trening.js?v=9" defer></script>
+<script src="trening.js?v=14" defer></script>
 <script src="start.js?v=45" defer></script>
 <link rel="stylesheet" href="zdalna.css?v=33">
 <script src="zdalna.js?v=33" defer></script>
@@ -1536,7 +1536,7 @@ const avgOf=(vs)=>{let p=0,d=0;for(const v of vs){p+=v.score;d+=v.darts.length}r
 const IMGS=['orzech','mati','pionek','tomek','przemek','siwy','pablo','mlody','soprano'];
 /* ukryci z wyboru graczy (historia zostaje w bazie) */const HIDE=[];
 const TALL=[];const tallOf=src=>{const k=TALL.find(k=>String(src).includes('/'+k+'_p'));return k?'tall t-'+k:''};
-const imgOf=nm=>{const pp=(typeof players!=='undefined'?players:[]).find(p=>p.name===nm);if(pp&&pp.photo)return pp.photo;const k=String(nm).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l');return IMGS.includes(k)&&!window.ZS_LOCAL?'img/'+k+'_p.webp':null};
+const imgOf=nm=>{const pp=(typeof players!=='undefined'?players:[]).find(p=>p.name===nm);if(pp&&pp.photo)return pp.photo;const k=String(nm).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l');return IMGS.includes(k)&&(!window.ZS_LOCAL||pp&&pp.zl)?'img/'+k+'_p.webp':null};
 const cardImgOf=nm=>{const x=imgOf(nm);return x?x.replace('_p.webp','.webp'):null};
 const lbl=(s,m)=>s===0?'0':s===25?(m===2?'Bull':'25'):(m===3?'T':m===2?'D':'')+s;
 
@@ -1701,7 +1701,7 @@ if(window.speechSynthesis){try{speechSynthesis.getVoices();speechSynthesis.onvoi
 function bindDb(){
   let got=0;const t=setTimeout(()=>{if(!got)$('#sync').textContent='brak połączenia z bazą – wyniki się nie zapiszą'},10000);
   const ok=()=>{got=1;clearTimeout(t);$('#sync').textContent=''};
-  db.collection('players').onSnapshot(s=>{ok();players=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order??99)-(b.order??99)||a.name.localeCompare(b.name));render()},e=>{$('#sync').textContent='błąd bazy'});
+  db.collection('players').onSnapshot(s=>{ok();players=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order??99)-(b.order??99)||a.name.localeCompare(b.name));render();zlLista()},e=>{$('#sync').textContent='błąd bazy'});
   db.collection('tournaments').onSnapshot(s=>{ok();const NT=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.date+(a.createdAt||0))<(b.date+(b.createdAt||0))?1:-1);if(liveDone&&inPl&&performance.now()-inPl<8000&&view==='gra'&&!document.body.classList.contains('inleg')&&canon(NT)===canon(tours))return;tours=NT;mergeLegs();if(ZSW){const p=!liveDone;liveDone=true;cur=null;if(!lvZmiana(p))render();return}
     if(liveDone&&window.zsRemote&&zsRemote.on)zsRemote.adopt();if(!liveDone){liveDone=true;if(cur&&!tours.some(t=>t.id===cur.tid&&t.status==='active')){cur=null;try{localStorage.removeItem(LS)}catch(e){}}if(!cur){const t=tours.find(x=>x.status==='active'&&x.live&&x.live.order&&x.live.ev);if(t){cur={...t.live,ev:t.live.ev.slice(),order:t.live.order.slice()};legHold=true}}else if(!bezBazy)legHold=true}
     render()});
@@ -1767,9 +1767,9 @@ function bindQueue(t){
 function numTile(b,k){b.classList.toggle('on',k>=0);b.setAttribute('aria-pressed',k>=0);let q=b.querySelector('.kn');if(k<0){if(q)q.remove()}else{if(!q){q=document.createElement('span');q.className='kn';b.insertBefore(q,b.querySelector('.kimie'))}if(q.textContent!==String(k+1))q.textContent=k+1}}
 function pickUI(el){const sel=setup.sel;el.querySelectorAll('.kz').forEach(b=>numTile(b,sel.indexOf(b.dataset.id)));
   for(const [a,k] of [['lg','legs'],['st','start'],['out','out']])el.querySelectorAll('[data-'+a+']').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[a])===String(setup[k])));
-  $('#tstart').disabled=$('#shuf0').disabled=sel.length<2;$('#kps').innerHTML=kpSum();kpRingUp(sel.length,kpMax(),kpGr(sel.length))}
+  $('#tstart').disabled=sel.length<kMin();$('#shuf0').disabled=sel.length<2;$('#kps').innerHTML=kpSum();kpRingUp(sel.length,kpMax(),kpGr(sel.length))}
 let inPl=0;
-function tgUI(t){inPl=performance.now();document.querySelectorAll('#v-gra .kz').forEach(b=>numTile(b,t.players.indexOf(b.dataset.tg)));$('#lstart').disabled=t.players.length<2;const sh=$('#shuf');if(sh)sh.disabled=t.players.length<2}
+function tgUI(t){inPl=performance.now();document.querySelectorAll('#v-gra .kz').forEach(b=>numTile(b,t.players.indexOf(b.dataset.tg)));$('#lstart').disabled=t.players.length<kMin();const sh=$('#shuf');if(sh)sh.disabled=t.players.length<2}
 const canon=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort((a,b)=>a[0]<b[0]?-1:1)):v);
 let shEnd=null;
 function shRoll(btn){if(shEnd)shEnd();if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
@@ -1799,22 +1799,22 @@ const kpAr='<span class="kar"><svg viewBox="0 0 24 24" aria-hidden="true"><path 
 const kpLos=(id,off)=>`<button class="btn2 shb" id="${id}" ${off?'disabled':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3.2c1.6 0 3 .8 3.9 2.1l3.8 5.8c.9 1.3 2.3 2.1 3.9 2.1H21M3 17h3.2c1.6 0 3-.8 3.9-2.1M13.9 9.1C14.8 7.8 16.2 7 17.8 7H21M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>Losuj</button>`;
 const kpGold=(id,top,big,sub,off)=>`<button class="kgo" id="${id}" ${off?'disabled':''}><i></i><small>${top}</small><em>${big}</em><span class="kft"><small id="kps">${sub||''}</small>${kpAr}</span></button>`;
 const kpTile=(p,k,attr,gosc)=>`<button class="kz ${k>=0?'on':''}" ${attr} aria-pressed="${k>=0}" aria-label="${esc(p.name)}">${kpFig(p.name,.38,50,50)}${k>=0?`<span class="kn">${k+1}</span>`:''}<span class="kimie">${esc(p.name)}${gosc?'<small>gość</small>':''}</span></button>`;
-const kpZas=(a,b)=>`${a}<br>${b}`,kpSum=()=>kpZas(setup.legs+' '+plL(setup.legs),setup.start+(setup.out==='double'?' double':' single'));
-const kpMax=()=>{const V=players.filter(p=>!HIDE.includes(p.name)&&!p.hidden);return V.filter(p=>p.league!==false||setup.sel.includes(p.id)).length};
+const kpZas=(a,b)=>`${a}<br>${b}`,kpSum=()=>setup.sel.length&&setup.sel.length<kMin()?'Od 4 osób,<br>2–3: Trening':kpZas(setup.legs+' '+plL(setup.legs),setup.start+(setup.out==='double'?' double':' single'));
+const kpMax=()=>{if(window.ZS_LOCAL)return 0;const V=players.filter(p=>!HIDE.includes(p.name)&&!p.hidden);return V.filter(p=>p.league!==false||setup.sel.includes(p.id)).length};
 function kpRingUp(v,m,l){const r=document.querySelector('#v-gra .kring');if(!r)return;r.querySelector('.v').style.strokeDashoffset=KP_C*(1-(m?Math.min(1,v/m):1));r.querySelector('b span').textContent=v;const s=r.querySelector('b small');if(s)s.textContent='/'+m;r.querySelector('i').textContent=l;r.setAttribute('aria-label',`${v} z ${m} ${l}`)}
 const KP_KOL='<p>Stukaj graczy po kolei. Numer to kolejność rzucania w całym turnieju.</p><p>Drugie stuknięcie usuwa gracza. „Losuj” ustawia kolejność za Ciebie.</p>';
-const kpNewT=sel=>{const vis=players.filter(p=>!HIDE.includes(p.name)&&!p.hidden),mem=vis.filter(p=>p.league!==false),gs=vis.filter(p=>p.league===false);if(gs.some(p=>sel.includes(p.id)))gOpen=true;
+const kpNewT=sel=>{const vis=players.filter(p=>!HIDE.includes(p.name)&&!p.hidden),mem=vis.filter(p=>p.league!==false&&!(window.ZS_LOCAL&&p.gosc)),gs=L27()?[]:vis.filter(p=>window.ZS_LOCAL?p.gosc:p.league===false);if(gs.some(p=>sel.includes(p.id)))gOpen=true;
   const T=p=>`<div class="kw">${kpTile(p,sel.indexOf(p.id),`data-id="${esc(p.id)}"`)}<div class="pka"><label class="pkb" aria-label="Zdjęcie: ${esc(p.name)}"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg><input type="file" accept="image/*" data-ph="${esc(p.id)}" hidden></label><button class="pkb pkd" data-del-p="${esc(p.id)}" aria-label="Usuń z listy: ${esc(p.name)}">✕</button></div></div>`,
   kresk=n=>{let d='',x=2;while(n>0){const k=Math.min(5,n);for(let i=0;i<Math.min(4,k);i++)d+=`M${x+i*4.5} 2v14`;if(k===5)d+=`M${x-2.5} 13.5L${x+16} 4.5`;x+=Math.min(4,k)*4.5+4.5;n-=k}return `<svg class="kmo" viewBox="0 0 ${x-5} 18" width="${(x-5)*.95}" height="17" aria-hidden="true"><path d="${d}"/></svg>`},
   luk=n=>`<svg class="kmo ka" viewBox="0 0 60 34" aria-hidden="true"><path class="t" d="M5 31A25 25 0 0 1 55 31"/><path d="M5 31A25 25 0 0 1 55 31" pathLength="100" stroke-dasharray="${n/501*100} 200"/></svg>`,
   /* wycinek tarczy: double (wąski, zewnętrzny), pole, triple (wąski, w środku), pole */
   wyc=o=>{const P=(a,b,on)=>{const t=.2,q=(r,s)=>`${(60+r*Math.sin(s*t)).toFixed(1)} ${(100-r*Math.cos(s*t)).toFixed(1)}`;return `<path class="${on?'on':''}" d="M${q(b,-1)}A${b} ${b} 0 0 1 ${q(b,1)}L${q(a,1)}A${a} ${a} 0 0 0 ${q(a,-1)}Z"/>`};const s=o==='single';return `<svg class="kmo kwy" viewBox="38 1 44 72" aria-hidden="true">${P(87,97,!s)}${P(62,85,s)}${P(52,60,false)}${P(30,50,s)}</svg>`},
   seg=(a,k,L)=>`<div class="kst ks-${a}" style="--n:${L.length}"><i class="kpil"></i>${L.map(x=>`<button data-${a}="${x}" aria-pressed="${setup[k]===x}">${a==='lg'?`<b>${x}</b>${kresk(x)}`:a==='st'?`${luk(x)}<b>${x}</b>`:`${wyc(x)}<span class="kzp"><b>${x==='single'?'Single':'Double'}</b><small>${x==='single'?'dowolne pole':'podwójna<br>lub środek'}</small></span>`}</button>`).join('')}</div>`;
-  return `<div class="kpit"><div class="kt k3">${kpRing(sel.length,kpMax(),kpGr(sel.length))}</div>${kpGold('tstart',`<span id="kpd">${kpDay(setup.date)}</span>`,KP_START.replace(' ','<br>'),kpSum(),sel.length<2)}
+  return `<div class="kpit"><div class="kt k3">${kpRing(sel.length,kpMax(),kpGr(sel.length))}</div>${kpGold('tstart',`<span id="kpd">${kpDay(setup.date)}</span>`,KP_START.replace(' ','<br>'),kpSum(),sel.length<kMin())}
   <div class="kt k6 ${kEdit?'ked':''}" id="kskl"><div class="khd"><h2 id="kq1">Skład</h2>${kpLos('shuf0',sel.length<2)}</div>
    <div class="kgrid" id="pick">${mem.map(T).join('')||'<span class="mut">Dodaj pierwszego gracza poniżej.</span>'}</div>
    <details class="kgf" id="gfold" ${gOpen?'open':''} ${gs.length?'':'hidden'}><summary>Goście <small>${gs.length}</small></summary><div class="kgrid" id="pick2">${gs.map(T).join('')}</div></details>
-   <div class="kbt"><button class="btn2 kplus" id="kadd" aria-haspopup="dialog">＋ Dodaj zawodnika</button><button class="kcy" id="kedit" aria-pressed="${kEdit}">${kEdit?'Gotowe':'Edytuj'}</button></div></div>
+   <div class="kbt">${L27()?'':'<button class="btn2 kplus" id="kadd" aria-haspopup="dialog">＋ Dodaj zawodnika</button>'}<button class="kcy" id="kedit" aria-pressed="${kEdit}">${kEdit?'Gotowe':'Edytuj'}</button></div></div>
   <div class="kt k6"><span class="kl">Legi</span>${seg('lg','legs',[3,5,7,10,12])}</div>
   <div class="kt k6"><span class="kl">Punkty</span>${seg('st','start',[101,201,301,501])}</div>
   <div class="kt k6"><span class="kl" id="kq2">Zakończenie</span>${seg('out','out',['single','double'])}</div></div>`};
@@ -1837,9 +1837,9 @@ function kpForm(e0,tid){let gosc=!window.ZS_LOCAL;const o=$('#kpadd');if(o)o.rem
   d.querySelector('#kpok').onclick=add;nm.focus({preventScroll:true})}
 /* Arkusz: pole przewija się na górę okna, z zapasem miejsca pod klawiaturę */
 document.addEventListener('focusin',e=>{const i=e.target,o=i.closest&&i.closest('.ovl');if(!o||!i.matches('input[type=number],input[type=text]'))return;o.classList.add('kbd');const go=()=>{if(document.activeElement!==i)return;const r=i.closest('.afr')||i;o.scrollTop+=r.getBoundingClientRect().top-o.getBoundingClientRect().top-90};go();setTimeout(go,350)});
-function kpNewQ(el){zq($('#kq1'),KP_KOL+(window.ZS_LOCAL?'<p>Zawodnicy i wyniki zostają tylko na tym telefonie.</p>':'<div><b>Goście</b>Grają z Wami, ale nie wchodzą do tabeli ligi.</div>'));zq($('#kq2'),'<div><b>Single</b>Leg kończysz dowolnym polem.</div><div><b>Double</b>Ostatnia lotka musi trafić w podwójne albo w środek (Bull).</div>');
+function kpNewQ(el){zq($('#kq1'),KP_KOL+(window.ZS_LOCAL?'<p>Zawodnicy i wyniki zostają tylko na tym telefonie.</p>':L27()?'<div><b>Liga</b>Od 6 osób.</div><div><b>Puchar</b>4 lub 5 osób.</div><div><b>Towarzysko</b>W 2–3 osoby albo z gośćmi gracie w Treningu, „Ze znajomymi”.</div>':'<div><b>Goście</b>Grają z Wami, ale nie wchodzą do tabeli ligi.</div>'));zq($('#kq2'),'<div><b>Single</b>Leg kończysz dowolnym polem.</div><div><b>Double</b>Ostatnia lotka musi trafić w podwójne albo w środek (Bull).</div>');
   $('#kedit').onclick=()=>{kEdit=!kEdit;$('#kskl').classList.toggle('ked',kEdit);const b=$('#kedit');b.textContent=kEdit?'Gotowe':'Edytuj';b.setAttribute('aria-pressed',kEdit)};
-  $('#kadd').onclick=kpForm}
+  {const k=$('#kadd');if(k)k.onclick=kpForm}}
 /* „Edytuj” w trwającym turnieju: samo zdjęcie */
 let kLE='';
 const kpCam=p=>`<div class="pka"><label class="pkb" aria-label="Zdjęcie: ${esc(p.name)}"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg><input type="file" accept="image/*" data-ph="${esc(p.id)}" hidden></label></div>`,
@@ -1847,11 +1847,11 @@ const kpCam=p=>`<div class="pka"><label class="pkb" aria-label="Zdjęcie: ${esc(
 function kpEdQ(t){const b=$('#kedit');if(!b)return;b.onclick=()=>{const on=kLE!==t.id;kLE=on?t.id:'';b.closest('.kt').classList.toggle('ked',on);b.textContent=on?'Gotowe':'Edytuj';b.setAttribute('aria-pressed',on)}}
 function kpPhQ(el){el.querySelectorAll('[data-ph]').forEach(inp=>inp.onchange=async()=>{const f=inp.files&&inp.files[0],id=inp.dataset.ph;inp.value='';if(!f)return;const r=await zsFoto(f),pl=players.find(p=>p.id===id);if(!r||!pl)return;pl.photo=r.url;if(db)db.doc('players/'+id).set({...Object.fromEntries(Object.entries(pl).filter(([k])=>k!=='id'))}).catch(()=>{legMsg='Nie udało się zapisać zdjęcia.';render()});render()});}
 /* turniej w trakcie */
-function kpLiveT(t,tl,pts){const n=tl.length,z=t.legsTarget||0,mam=cur&&cur.tid===t.id,koniec=z&&n>=z&&!mam,nr=mam?cur.legNo:n+1,maly=t.players.length<2;
+function kpLiveT(t,tl,pts){const n=tl.length,z=t.legsTarget||0,mam=cur&&cur.tid===t.id,koniec=z&&n>=z&&!mam,nr=mam?cur.legNo:n+1,maly=t.players.length<kMin();
   const gold=koniec?kpGold('tend',kpDay(t.date),'Zakończ<br>turniej',rulesTxt(t).replace(' · ','<br>')):kpGold('lstart',kpDay(t.date),`${mam?'Wznów':'Zacznij'}<br>leg ${nr}`,rulesTxt(t).replace(' · ','<br>'),maly);
   let srodek='';
-  if(qEdit){const pool=players.filter(p=>!HIDE.includes(p.name)&&!p.hidden),m=pool.filter(p=>p.league!==false||t.players.includes(p.name)),g=pool.filter(p=>p.league===false&&!t.players.includes(p.name)),T=p=>`<div class="kw">${kpTile(p,t.players.indexOf(p.name),`data-tg="${esc(p.name)}"`)}${kpCam(p)}</div>`;
-    srodek=`<div class="kt k6 ${kLE===t.id?'ked':''}"><div class="khd"><h2 id="kq1">Kolejność</h2>${kpLos('shuf',maly)}</div><div class="kgrid">${m.map(T).join('')}</div>${g.length?`<details class="kgf" id="gfold" ${gOpen?'open':''}><summary>Goście <small>${g.length}</small></summary><div class="kgrid">${g.map(T).join('')}</div></details>`:''}<div class="kbt"><button class="btn2 kplus" id="kaddt" aria-haspopup="dialog">＋ Dodaj zawodnika</button>${kpEdB(t)}</div></div>`}
+  if(qEdit){const pool=players.filter(p=>!HIDE.includes(p.name)&&!p.hidden),m=pool.filter(p=>p.league!==false||t.players.includes(p.name)),g=L27()?[]:pool.filter(p=>p.league===false&&!t.players.includes(p.name)),T=p=>`<div class="kw">${kpTile(p,t.players.indexOf(p.name),`data-tg="${esc(p.name)}"`)}${kpCam(p)}</div>`;
+    srodek=`<div class="kt k6 ${kLE===t.id?'ked':''}"><div class="khd"><h2 id="kq1">Kolejność</h2>${kpLos('shuf',maly)}</div><div class="kgrid">${m.map(T).join('')}</div>${g.length?`<details class="kgf" id="gfold" ${gOpen?'open':''}><summary>Goście <small>${g.length}</small></summary><div class="kgrid">${g.map(T).join('')}</div></details>`:''}<div class="kbt">${L27()?'':'<button class="btn2 kplus" id="kaddt" aria-haspopup="dialog">＋ Dodaj zawodnika</button>'}${kpEdB(t)}</div></div>`}
   else{const mx=Math.max(1,pts[0]?pts[0].pts:1),lig=pts.filter(r=>!players.some(p=>p.name===r.name&&p.league===false)),L=lig.length>1?lig:pts,w=Math.max(0,...L.map(r=>r.wins)),W=L.filter(r=>r.wins===w).map(r=>r.name);
     srodek=`<div class="kt k6"><h2>Turniej dnia</h2><div class="kbars">${pts.map(r=>`<div>${kpFace(r.name)}<span>${esc(r.name)}</span><s><i style="transform:scaleX(${(r.pts/mx).toFixed(3)})"></i></s><b>${r.pts}</b></div>`).join('')}</div></div>
     ${L[1]?`<div class="kt k3"><span class="kl">Przewaga lidera</span><div class="kpi">${L[0].pts-L[1].pts} pkt</div><span class="kl">${L[0].pts===L[1].pts?'remis: '+esc(L[0].name)+', '+esc(L[1].name):esc(L[0].name)}</span></div><div class="kt k3"><span class="kl">Najwięcej wygranych</span><div class="kpi">${w} ${plL(w)}</div><span class="kl">${W.length>2?W.length+' graczy po tyle samo':W.map(esc).join(', ')}</span></div>`:''}
@@ -1904,9 +1904,8 @@ function renderGra(){
   $('#tend').onclick=()=>{const nl=tl.length,zsL=!window.ZS_LEAGUE||window.ZS_LEAGUE==='zloty-strzal',z=t.legsTarget||0,mniej=z&&nl<z,ile=z?`${nl} z ${z} ${plL(z)==='leg'?'lega':'legów'}`:`${nl} ${plL(nl)}`,trwa=cur&&cur.tid===t.id;
     openPanel(`<h2 class="enh">Zakończ turniej</h2><label class="eds"><b id="edd">${kpDay(t.date)}</b>${eIk('ed')}<input type="date" id="edi" value="${esc(t.date)}" aria-label="Data turnieju"><span>· ${ile}</span></label>
     ${nl?`<div class="eh">${ePod(t,tl)}${trwa?`<p class="enw">Leg ${cur.legNo} trwa i nie wejdzie do wyniku.</p>`:''}</div>
-    <div class="eng"><button class="eno e1" data-endc="liga">${eIk('liga')}<b>${zsL?(nowa(t)&&pucT(sezT(t))?'Zapisz do Pucharu':'Zapisz do ligi'):'Zapisz wyniki'}</b><small>${mniej?`${ile}. `:''}${window.ZS_LOCAL?'Zostają w Treningu, w zakładce Wyniki.':nowa(t)&&pucT(sezT(t))?`Z ósemki grało mniej niż ${LN.min} osób.`:L27()&&sezT(t)[0]==='x'?'Sezon 2026 zamknięty, tabela się nie zmieni.':'Liczy się do tabeli.'}</small></button>
-    ${window.ZS_REMOTE?'':`<button class="eno e2" data-endc="tow">${eIk('tow')}<b>Towarzyski</b><small>Zostaje w historii, poza ligą.</small></button>
-    <button class="eno e3" data-endc="del">${eIk('del')}<b>Usuń turniej</b><small>Znika razem z ${nl===1?'legiem':'legami'}.</small></button>`}</div>`
+    <div class="eng"><button class="eno e1" data-endc="liga">${eIk('liga')}<b>${zsL?(nowa(t)&&pucT(sezT(t))?'Zapisz do Pucharu':'Zapisz do ligi'):'Zapisz wyniki'}</b><small>${mniej?`${ile}. `:''}${window.ZS_LOCAL?'Zostają w Treningu, w zakładce Wyniki.':nowa(t)&&pucT(sezT(t))?`Z ósemki grało mniej niż ${LN.min} osób.`:L27()&&sezT(t)[0]==='x'?xPow(t)+', tabela się nie zmieni.':'Liczy się do tabeli.'}</small></button>
+    ${window.ZS_REMOTE?'':`<button class="eno e3 szer" data-endc="del">${eIk('del')}<b>Usuń turniej</b><small>Znika razem z ${nl===1?'legiem':'legami'}.</small></button>`}</div>`
     :`<div class="eh e0h">${kpRing(0,z,plL(z||0))}<p class="enw">Żaden leg nie jest skończony, więc nie ma czego zapisać.</p></div>
     <div class="eng"><button class="eno e1" id="egra">${eIk('gra')}<b>Wróć do gry</b><small>${trwa?`Leg ${cur.legNo} czeka tam, gdzie skończyliście.`:'Turniej czeka na pierwszy leg.'}</small></button>
     <button class="eno e3 szer" data-endc="del">${eIk('del')}<b>Usuń turniej</b><small>Znika na stałe.</small></button></div>`}`);
@@ -2157,11 +2156,13 @@ function sayCo(txt){try{if(voiceMode==='off')return;acOn();vUnlock();vElems();vL
 
 /* ---------- obliczenia ligi ---------- */
 /* ===== sezon 2027: liga (min. 6 z ósemki) i puchar ===== */
-const LN={min:6,licz:18,plan:24,pkt:[10,8,6,5,4,3,2,1]},KON26='2026-12-29',L27=()=>!window.ZS_LOCAL&&!window.ZS_REMOTE&&(!window.ZS_LEAGUE||window.ZS_LEAGUE==='zloty-strzal');
+const LN={min:6,puc:4,licz:18,plan:24,pkt:[10,8,6,5,4,3,2,1]},KON26='2026-12-29',L27=()=>!window.ZS_LOCAL&&!window.ZS_REMOTE&&(!window.ZS_LEAGUE||window.ZS_LEAGUE==='zloty-strzal');
 const nowa=t=>L27()&&String(t&&t.date||'')>='2027',LIGA=()=>String(Math.max(2027,new Date().getFullYear())),zLigi=n=>players.some(p=>p.name===n&&p.league!==false);
 /* kto z ósemki naprawdę zagrał: był w co najmniej jednym legu */
 function grali(t){if(t.fixed)return new Set(t.players.filter(zLigi));const s=new Set();for(const l of legs)if(l.tid===t.id)for(const n of l.place)if(zLigi(n))s.add(n);return s}
-function sezT(t){const y=t.date.slice(0,4);if(!L27())return y;if(y==='2026'&&t.date>KON26)return 'x2026';return y<'2027'||grali(t).size>=LN.min?y:y+'P'}
+function sezT(t){const y=t.date.slice(0,4);if(!L27())return y;if(y==='2026'&&t.date>KON26)return 'x2026';if(y<'2027')return y;const n=grali(t).size;return n>=LN.min?y:n>=LN.puc?y+'P':'x'+y}
+/* kiedy sezT zaczyna się od x: turniej poza tabelami */
+const xPow=t=>sezT(t)==='x2026'?'Sezon 2026 jest zamknięty':`Z ósemki grało mniej niż ${LN.puc} osób`;
 const pucT=y=>/P$/.test(y),sezN=y=>pucT(y)?'Puchar '+esc(String(y).slice(0,4)):esc(y),sezP=y=>!L27()?esc(y):pucT(y)?sezN(y):y>='2027'?'Liga '+esc(y):'Sezon '+esc(y);
 /* wynik turnieju bez gości i bez tych, którzy nie zagrali; punkty do tabeli za miejsce */
 const rLig=(t,r)=>{const g=grali(t);return r.filter(x=>g.has(x.name))},pktM=i=>LN.pkt[i]??1;
@@ -2277,7 +2278,7 @@ function formaHtml(){const {ts}=seasonData();if(!ts.length)return '<p>Brak turni
   return `<div class="zs"><div class="g w"><div class="hd2" style="margin-bottom:6px"><h2>Ostatnie ${L5.length===1?'1 turniej':L5.length+(L5.length<5?' turnieje':' turniejów')}</h2><small>${d(L5[L5.length-1].t)}–${d(L5[0].t)}</small></div>${rows.map((x,i)=>`<div class="li zk-f"><i>${i+1}</i>${avatar(x.name,9)}<span><b class="zk-fn">${esc(x.name)}</b><span class="fmw">${x.f}</span></span><span class="pt">${x.pts}<small>pkt</small></span></div>`).join('')}<small style="margin-top:8px">Miejsca w turniejach, najnowszy po lewej.</small></div></div>`}
 function renderTabela(){
   const el=$('#v-tabela');
-  const played=tours.filter(t=>t.fixed||legs.some(l=>l.tid===t.id));
+  const played=tours.filter(t=>!t.friendly&&(t.fixed||legs.some(l=>l.tid===t.id)));
   const sw=`<div class="mults" style="margin:14px 0"><button data-tm="sezon" aria-pressed="${tabMode==='sezon'}">Ogólna</button><button data-tm="dzien" aria-pressed="${tabMode==='dzien'}">Turniej dnia</button><button data-tm="forma" aria-pressed="${tabMode==='forma'}">Forma</button><button data-tm="rekordy" aria-pressed="${tabMode==='rekordy'}">Rekordy</button></div>`;
   if(tabMode==='dzien'){
     const t=played.find(x=>x.id===tabDay)||played[0];
@@ -2296,7 +2297,7 @@ function renderTabela(){
     const ocR=[...r].map(x=>OD[x.name]?OD[x.name].d:null).filter(v=>v!=null).sort((a,b)=>b-a);
     const ocCls=v=>v==null?'pvx':['lead','pv2','pv3'][ocR.indexOf(v)]||'pvx';
     const maxN=Math.max(0,...tl.map(l=>l.place.length));
-    el.innerHTML=sw+`<div class="filt"><label>Turniej <select id="tday">${played.map(x=>`<option value="${esc(x.id)}" ${x.id===t.id?'selected':''}>${esc(fmtD(x.date))}${nowa(x)&&pucT(sezT(x))?' (puchar)':''}${x.status==='active'?' (w trakcie)':''}${x.friendly?' (towarzyski)':''}</option>`).join('')}</select></label><span class="mut">${tl.length} legów</span></div>
+    el.innerHTML=sw+`<div class="filt"><label>Turniej <select id="tday">${played.map(x=>`<option value="${esc(x.id)}" ${x.id===t.id?'selected':''}>${esc(fmtD(x.date))}${nowa(x)&&pucT(sezT(x))?' (puchar)':''}${x.status==='active'?' (w trakcie)':''}</option>`).join('')}</select></label><span class="mut">${tl.length} legów</span></div>
     <div class="scroll"><table class="dayt"><thead><tr><th></th><th class="nmh">Zawodnik</th><th class="odh">OVR dnia</th><th class="pkh">Pkt</th><th class="sub">Wygrane legi</th>${tl.map(l=>`<th class="sub">Leg ${l.legNo}</th>`).join('')}</tr></thead><tbody>
     ${r.map((x,i)=>`<tr class="rw mobx ${i===0?'top':''}${openT.has(x.name)?' open':''}" data-nm="${esc(x.name)}"><td><span class="pos">${i+1}</span></td>${whoCell(x.name,i)}${odC(x.name)}${(h=>h.includes('class="gap"')?h:h.replace('</td>','<span class="gap" style="visibility:hidden">–</span></td>'))(pkCell(x.pts,i,r[0].pts))}<td class="sub wlc"><div class="wlw"><span class="wlb ${x.wins?(i===0||x.wins===r[0].wins?'top':''):'zero'}"><span class="wli">🎯</span>${x.wins}</span><span class="pips" title="${x.wins} z ${DS[x.name].n||tl.length} legów">${Array.from({length:DS[x.name].n||tl.length},(_,k)=>`<i class="${k<x.wins?'on':''}"></i>`).join('')}</span></div></td>${tl.map(l=>{const k=l.place.indexOf(x.name);return `<td class="sub lc"><i class="lgc m${k<0?0:Math.min(k+1,4)}">${k<0?'–':k+1}</i></td>`}).join('')}</tr>${detRow(x.name,[['Punkty',x.pts,'g'],['OVR dnia',OD[x.name]?OD[x.name].d:'–'],['Wygrane legi',x.wins],...(o=>{const f=v=>v==null?'–':v.toFixed(1).replace('.',',');return o?[['Z czego jest OVR dnia','','oxh'],['Wynik',f(o.W),'ox',`${o.beat}/${o.opp} pokonanych`],['Rzuty',f(o.R),'ox',o.R!=null?`śr. ${f(o.avg)}`:'brak rzutów'],['Zejście',f(o.Z),'ox',o.Z!=null?`${o.hit}/${o.att} trafień`:'']]:[]})((OD[x.name]||{}).x)],`<div class="lgl">Miejsca w kolejnych legach</div><div class="lgr">${tl.map(l=>{const k=l.place.indexOf(x.name);return `<div class="lg"><i class="m${k<0?0:Math.min(k+1,4)}">${k<0?'–':k+1}</i><small>Leg ${l.legNo}</small></div>`}).join('')}</div>`)}`).join('')}</tbody></table></div>
     <p class="note">Leg 1, Leg 2… = miejsce w danym legu. Punkty za leg: przy n graczach 1. miejsce = n pkt … ostatnie = 1 pkt.</p>
@@ -2457,7 +2458,7 @@ function tSummary(t){const key=x=>x.date+String(x.createdAt||0).padStart(15,'0')
   if(rows.length>1)news.unshift(`Lider: <b>${esc(rows[0].nm)}</b>, ${rows[0].tot-rows[1].tot} pkt przewagi nad 2. miejscem`);
   funFacts(t).forEach(f=>news.push(f));
   {const NA=achievements(aft);for(const a of NA)for(const h of a.hits)if(h.tid===t.id)news.push(`Nowe trofeum: <b>${esc(h.nm)}</b> – ${a.nm}`)}
-  if(!all.some(x=>x.id===t.id))news.unshift('Ten turniej nie liczy się do ligi (towarzyski albo bez legów), więc tabela się nie zmienia.');else if(L27()&&sezT(t)[0]==='x')news.unshift('Sezon 2026 jest zamknięty, ten turniej nie zmienia tabeli.');
+  if(!all.some(x=>x.id===t.id))news.unshift('Ten turniej nie liczy się do ligi (towarzyski albo bez legów), więc tabela się nie zmienia.');else if(L27()&&sezT(t)[0]==='x')news.unshift(xPow(t)+', ten turniej nie zmienia tabeli.');
   const mv=x=>!x.pos0||x.pos===x.pos0?'<i class="smv eq">=</i>':x.pos<x.pos0?`<i class="smv up">▲${x.pos0-x.pos}</i>`:`<i class="smv dn">▼${x.pos-x.pos0}</i>`;
   const od=x=>x.o1==null?'–':`${r0(x.o1)}${x.o0!=null&&r0(x.o1)!==r0(x.o0)?` <small class="${x.o1>x.o0?'up':'dn'}">${x.o1>x.o0?'+':''}${r0(x.o1)-r0(x.o0)}</small>`:''}`;
   return `<h2 class="enh">Podsumowanie</h2><p class="mut" style="margin:0">${kpDay(t.date)}</p>
@@ -2881,7 +2882,7 @@ function twRender(el,F){const lp=players.filter(p=>p.league!==false&&!p.hidden).
    <div class="g w twl"><h2>${o.meet.length>5?'Ostatnie 5 meczów':'Mecze'}</h2>${o.meet.slice(-5).reverse().map(m=>{const z=m.n>2,A=z?m.i+'. miejsce':m.x+' '+plL(m.x),B=z?m.j+'. miejsce':m.y+' '+plL(m.y);return `<button data-tw="${esc(m.id)}" aria-label="${fmtD(m.d)}: ${esc(a)} ${A}, ${esc(b)} ${B}. Otwórz"><span class="${m.w>0?'twv':''}">${A}</span><small>${fmtD(m.d)}${m.w?'':'<br>remis'}</small><span class="${m.w<0?'twv':''}">${B}</span><svg class="wkrc" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6"/></svg></button>`}).join('')}</div></div>`;
   const up=()=>{const [,x,y,s]=K[hFm];$('#wkhn').innerHTML=`<span class="${x>y?'a':''}">${x}</span><i>:</i><span class="${y>x?'b':''}">${y}</span>`;$('#wkho').textContent=s;el.querySelectorAll('[data-wt]').forEach(e=>e.setAttribute('aria-pressed',+e.dataset.wt===hFm));wkSet('wkh',x+y?x/(x+y):.5,.5)};up();
   el.querySelectorAll('[data-wt]').forEach(e=>e.onclick=()=>{hFm=+e.dataset.wt;up()});el.querySelectorAll('[data-tw]').forEach(e=>e.onclick=()=>fmGo(e.dataset.tw));end()}
-function renderH2H(){const TF=twT();if(!TF.length)hF=false;if(hF){twRender($('#v-h2h'),TF);return}
+function renderH2H(){const TF=[];if(!TF.length)hF=false;if(hF){twRender($('#v-h2h'),TF);return}
   const el=$('#v-h2h'),{y}=seasonData(),L=league().filter(r=>r.app>0),names=L.map(r=>r.name);
   if(names.length<2){el.innerHTML='<h2>Head to head</h2>'+twSw(TF)+'<p>Za mało danych w sezonie.</p>';twBind();return}
   if(!names.includes(hA))hA=null;if(!names.includes(hB)||hB===hA)hB=null;
@@ -2912,7 +2913,7 @@ function reviewHtml(t,tow){const d=dryRows(t),N=!!d.sz&&!tow,P=N&&pucT(d.sz),K=L
   <table class="dry"><thead><tr><th></th><th>Zawodnik</th><th>Pkt</th><th>Legi</th>${N?'<th>Do tabeli</th>':''}</tr></thead><tbody>
   ${d.r.map((x,i)=>`<tr><td><b>${i+1}.</b></td><td>${esc(x.name)}${d.lp.includes(x.name)?'':' <small class="mut">(gość)</small>'}</td><td><b>${x.pts}</b></td><td>${x.wins}</td>${N?`<td><b>${d.pk(x)?'+'+d.pk(x):'–'}</b></td>`:''}</tr>`).join('')}
   ${d.abs.map(nm=>`<tr class="drab"><td>–</td><td>${esc(nm)} <small>nieobecny</small></td><td>${d.ab}</td><td>–</td></tr>`).join('')}</tbody></table>
-  ${tow&&d.sz?'':N?`<p class="note">${P?`Z ósemki grało mniej niż ${LN.min} osób, więc to Puchar ${esc(d.sz.slice(0,4))}.`:`Z ósemki grało co najmniej ${LN.min} osób, więc to Liga ${esc(d.sz)}.`} Kto nie grał, ma 0 pkt.</p>`:K?'<p class="note">Sezon 2026 jest zamknięty. Ten turniej nie zmieni tabeli.</p>':`<p class="note">Nieobecni dostają max(5; najsłabszy wynik − 5) = ${d.ab} pkt.</p>`}
+  ${tow&&d.sz?'':N?`<p class="note">${P?`Z ósemki grało mniej niż ${LN.min} osób, więc to Puchar ${esc(d.sz.slice(0,4))}.`:`Z ósemki grało co najmniej ${LN.min} osób, więc to Liga ${esc(d.sz)}.`} Kto nie grał, ma 0 pkt.</p>`:K?`<p class="note">${xPow(t)}. Ten turniej nie zmieni tabeli.</p>`:`<p class="note">Nieobecni dostają max(5; najsłabszy wynik − 5) = ${d.ab} pkt.</p>`}
   <div class="info"><button class="btn" id="apr">${!window.ZS_LEAGUE||window.ZS_LEAGUE==='zloty-strzal'?(P?'Zatwierdź i zapisz do Pucharu':K&&!tow?'Zatwierdź i zapisz':'Zatwierdź i zapisz do ligi'):'Zatwierdź i zapisz'}</button></div>`}
 function arkData(){const {ts}=seasonData(),lp=players.filter(p=>p.league!==false).map(p=>p.name);
   const rows=[...ts].sort((a,b)=>(a.date+(a.createdAt||0))<(b.date+(b.createdAt||0))?-1:1).map((t,k)=>{const d=dryRows(t),c={};
@@ -2929,6 +2930,17 @@ function legPanel(t){const tl=legsOf(t);let h=reviewHtml(t,!!t.friendly).replace
   openPanel(h+(tl.length?`<h3 class="dsh" style="font-size:20px">Kolejność w legach</h3><div class="zk-legs">${tl.map(l=>legRow(l,true)).join('')}</div>`:''));
   document.querySelectorAll('#ovl [data-del]').forEach(b=>b.onclick=()=>ovAsk('Usunąć ten leg?','Punkty z niego znikną z turnieju. Tego nie cofniesz.',()=>{
     db&&db.doc('legs/'+b.dataset.del).delete();legsDb=legsDb.filter(l=>l.id!==b.dataset.del);mergeLegs();render();if(legsOf(t).length)legPanel(t);else{const o=$('#ovl');if(o)o.remove();document.body.style.overflow=''}}))}
+/* ---- liga: tylko ósemka, od 4 osób; mniej osób i goście = Trening ---- */
+const kMin=()=>L27()?4:2;
+/* Trening „Ze znajomymi”: zawodnicy i goście ligi dopisani raz do listy w telefonie (zs_zlp = już dopisani, więc usunięty nie wraca) */
+let zlB=false;
+async function zlLista(){if(!window.ZS_LOCAL||!window.ZS_FB||zlB||cur)return;zlB=true;
+  try{const r=await fetch(`https://firestore.googleapis.com/v1/projects/${ZS_FB.projectId}/databases/(default)/documents/leagues/zloty-strzal/players?pageSize=100`);if(!r.ok)throw Error(r.status);
+    const N=s=>String(s).trim().toLowerCase(),v=x=>x&&(x.stringValue??x.booleanValue??Number(x.integerValue??x.doubleValue)),byli=new Set(JSON.parse(localStorage.getItem('zs_zlp')||'[]'));
+    if(cur){zlB=false;return}
+    for(const d of (await r.json()).documents||[]){const id=d.name.split('/').pop(),f=d.fields||{},name=v(f.name);if(!name||byli.has(id)||v(f.hidden))continue;byli.add(id);if(players.some(p=>N(p.name)===N(name)))continue;
+      const o={name,league:true,zl:true,order:100+(v(f.order)||99)};if(v(f.league)===false)o.gosc=true;if(v(f.photo))o.photo=v(f.photo);players.push({id:'zl-'+id,...o});save('players/zl-'+id,o)}
+    localStorage.setItem('zs_zlp',JSON.stringify([...byli]))}catch(e){console.info('lista zawodników',e.message)}}
 /* ---- Na żywo: ekran dla oglądających (tylko odczyt) ---- */
 const lvT=()=>{if(!ZSW)return null;const od=Date.now()-36*36e5,A=tours.filter(t=>t.status==='active'&&!t.friendly&&new Date(t.date+'T12:00').getTime()>od);
   return A.find(t=>lvOk(t))||A.find(t=>legsDb.some(l=>l.tid===t.id))||null};
@@ -3025,7 +3037,7 @@ function renderArkusz(){const el=$('#v-arkusz'),{rows,lp,sum}=arkData(),L=league
   <tr class="arksum"><td class="ak0">Σ</td><td class="ak1">Razem</td>${order.map(nm=>`<td><b>${sum[nm]}</b></td>`).join('')}<td>${rows.reduce((s,r)=>s+r.nLeg,0)}</td></tr>
   ${[...rows].reverse().map(r=>`<tr data-ark="${esc(r.t.id)}" class="${r.t.fixed?'arkfx':''}"><td class="ak0">T${r.k}</td><td class="ak1">${esc(fmtD(r.t.date).slice(0,5))}${r.t.fixed?' <small title="wpisany ręcznie">✎</small>':''}</td>${order.map(nm=>{const c=r.c[nm];return c?(c.abs?`<td class="arkab">${c.pts}</td>`:`<td class="arkp${c.p<=3?' m'+c.p:''}"><b>${c.pts}</b><sup>${c.p}</sup></td>`):'<td>–</td>'}).join('')}<td>${r.nLeg||'–'}</td></tr>`).join('')}
   </tbody></table></div>
-  <p class="note">Stuknij wiersz wpisany ręcznie (✎), żeby go poprawić. Stuknij turniej grany w apce, żeby zobaczyć kolejność w legach albo usunąć błędny leg.</p>${(()=>{const F=tours.filter(t=>t.friendly&&legs.some(l=>l.tid===t.id));return F.length?`<h3 class="dsh">Turnieje towarzyskie</h3><div class="zk-fr">${F.map(t=>`<button class="btn2" data-frt="${esc(t.id)}">${esc(fmtD(t.date))}</button>`).join('')}</div>`:''})()}`;
+  <p class="note">Stuknij wiersz wpisany ręcznie (✎), żeby go poprawić. Stuknij turniej grany w apce, żeby zobaczyć kolejność w legach albo usunąć błędny leg.</p>`;
   el.querySelectorAll('[data-frt]').forEach(b=>b.onclick=()=>{const t=tours.find(x=>x.id===b.dataset.frt);if(t)legPanel(t)});
   $('#arkadd').onclick=()=>arkForm(null);
   el.querySelectorAll('tr[data-ark]').forEach(tr=>tr.onclick=()=>{const t=tours.find(x=>x.id===tr.dataset.ark);if(t&&t.fixed)arkForm(t);else if(t)legPanel(t)});
@@ -3045,7 +3057,7 @@ function arkForm(t){const lp=players.filter(p=>p.league!==false&&!p.hidden).map(
   ov.querySelectorAll('.afr').forEach(r=>{const cb=r.querySelector('input[type=checkbox]');r.querySelectorAll('.afp,.afw').forEach(i=>i.oninput=()=>{if(i.value!=='')cb.checked=true})});
   $('#afs').onclick=()=>{const rs=[...ov.querySelectorAll('.afr')].filter(r=>r.querySelector('input[type=checkbox]').checked).map((r,i)=>({nm:r.dataset.nm,p:+r.querySelector('.afp').value,w:+(r.querySelector('.afw').value||0),i,raw:r.querySelector('.afp').value}));
     const err=m=>{const e=$('#afe');e.textContent=m;e.hidden=false};const d=$('#afd').value;
-    if(!d)return err('Wpisz datę.');if(rs.length<2)return err('Zaznacz co najmniej 2 graczy.');if(rs.some(x=>x.raw===''||x.p<0||!Number.isFinite(x.p)))return err('Wpisz punkty każdemu zaznaczonemu graczowi.');
+    if(!d)return err('Wpisz datę.');if(rs.length<kMin())return err(`Zaznacz co najmniej ${kMin()} graczy.`);if(rs.some(x=>x.raw===''||x.p<0||!Number.isFinite(x.p)))return err('Wpisz punkty każdemu zaznaczonemu graczowi.');
     if(!t&&tours.some(x=>x.date===d&&!x.friendly&&x.status==='done'))return err('W tym dniu jest już turniej ligowy. Popraw go w Arkuszu zamiast dodawać drugi.');
     rs.sort((a,b)=>b.p-a.p||b.w-a.w||a.i-b.i);
     const id=t?t.id:uid(),o={...(t?strip(t):{}),date:d,players:rs.map(x=>x.nm),status:'done',fixed:Object.fromEntries(rs.map(x=>[x.nm,x.p])),fixedWins:Object.fromEntries(rs.map(x=>[x.nm,x.w])),manual:true,createdAt:t?t.createdAt||Date.now():Date.now()};

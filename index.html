@@ -1400,11 +1400,13 @@ function renderLeg(el){document.body.classList.add('inleg');
 
 /* ---------- obliczenia ligi ---------- */
 /* ===== sezon 2027: liga (min. 6 z ósemki) i puchar ===== */
-const LN={min:6,licz:18,plan:24,pkt:[10,8,6,5,4,3,2,1]},KON26='2026-12-29',L27=()=>!window.ZS_LOCAL&&!window.ZS_REMOTE&&(!window.ZS_LEAGUE||window.ZS_LEAGUE==='zloty-strzal');
+const LN={min:6,puc:4,licz:18,plan:24,pkt:[10,8,6,5,4,3,2,1]},KON26='2026-12-29',L27=()=>!window.ZS_LOCAL&&!window.ZS_REMOTE&&(!window.ZS_LEAGUE||window.ZS_LEAGUE==='zloty-strzal');
 const nowa=t=>L27()&&String(t&&t.date||'')>='2027',LIGA=()=>String(Math.max(2027,new Date().getFullYear())),zLigi=n=>players.some(p=>p.name===n&&p.league!==false);
 /* kto z ósemki naprawdę zagrał: był w co najmniej jednym legu */
 function grali(t){if(t.fixed)return new Set(t.players.filter(zLigi));const s=new Set();for(const l of legs)if(l.tid===t.id)for(const n of l.place)if(zLigi(n))s.add(n);return s}
-function sezT(t){const y=t.date.slice(0,4);if(!L27())return y;if(y==='2026'&&t.date>KON26)return 'x2026';return y<'2027'||grali(t).size>=LN.min?y:y+'P'}
+function sezT(t){const y=t.date.slice(0,4);if(!L27())return y;if(y==='2026'&&t.date>KON26)return 'x2026';if(y<'2027')return y;const n=grali(t).size;return n>=LN.min?y:n>=LN.puc?y+'P':'x'+y}
+/* kiedy sezT zaczyna się od x: turniej poza tabelami */
+const xPow=t=>sezT(t)==='x2026'?'Sezon 2026 jest zamknięty':`Z ósemki grało mniej niż ${LN.puc} osób`;
 const pucT=y=>/P$/.test(y),sezN=y=>pucT(y)?'Puchar '+esc(String(y).slice(0,4)):esc(y),sezP=y=>!L27()?esc(y):pucT(y)?sezN(y):y>='2027'?'Liga '+esc(y):'Sezon '+esc(y);
 /* wynik turnieju bez gości i bez tych, którzy nie zagrali; punkty do tabeli za miejsce */
 const rLig=(t,r)=>{const g=grali(t);return r.filter(x=>g.has(x.name))},pktM=i=>LN.pkt[i]??1;
@@ -1473,7 +1475,7 @@ function allTime(){const all=tours.filter(t=>!t.friendly&&(t.fixed||legs.some(l=
 function renderTabela(){
   if(!tabW)tabMode=tours.some(t=>t.status==='active'&&legs.some(l=>l.tid===t.id))?'dzien':'sezon';
   const el=$('#v-tabela');
-  const played=tours.filter(t=>t.fixed||legs.some(l=>l.tid===t.id));
+  const played=tours.filter(t=>!t.friendly&&(t.fixed||legs.some(l=>l.tid===t.id)));
   const sw=`<div class="mults" style="margin:14px 0"><button data-tm="sezon" aria-pressed="${tabMode==='sezon'}">Tabela ogólna</button><button data-tm="dzien" aria-pressed="${tabMode==='dzien'}">Turniej dnia</button></div>`;
   if(tabMode==='dzien'){
     const t=played.find(x=>x.id===tabDay)||played[0];
