@@ -520,7 +520,7 @@
   async function konta() {
     try {
       const F = Z().raw.F, mapa = async c => Object.fromEntries((await col(c)).map(d => [d.id, d.data()])), [p, o, k, cz, pr] = await Promise.all([F.getDoc(ref('weryfikacja/liga')), F.getDoc(ref('secret/liga')), mapa('konta'), mapa('czlonek'), mapa('proby')]);
-      admin = { pyt: p.exists() ? p.data().pytanie || '' : '', odp: o.exists() ? o.data().code || '' : '', k, cz, pr, edycja: false }; odswiez();
+      admin = { pyt: p.exists() ? p.data().pytanie || '' : '', odp: o.exists() ? o.data().code || '' : '', k, cz, pr, edycja: false }; try { admin.zg = await mapa('zgody') } catch (e) { admin.zg = null } odswiez();
     } catch (e) { console.info('konta', mow(e)) }
   }
   const wiersz = (t, m, akcja) => `<div class="lgz"><span>${esc(t)}<small>${esc(m)}</small></span>${akcja || ''}</div>`;
@@ -529,7 +529,8 @@
     const nowe = !A.pyt || !L.some(x => x.id === A.odp) && A.odp !== 'mati';
     const form = `<p class="mut">Na to pytanie odpowiada każdy, kto zaznaczy, że jest członkiem ligi.</p><textarea id="lgp" rows="3" maxlength="200" placeholder="Pytanie, na które odpowiedzią jest ktoś z ósemki" aria-label="Pytanie">${esc(A.pytN != null ? A.pytN : A.pyt)}</textarea><p class="mut">Zaznacz dobrą odpowiedź:</p><div class="lgr">${(dane || []).filter(x => x.liga).map(x => `<button data-odp="${esc(x.id)}" aria-pressed="${(A.odpN != null ? A.odpN : A.odp) === x.id}">${esc(x.name)}</button>`).join('')}</div><button class="zst-btn" data-ad="zapisz">Zapisz pytanie</button>`;
     const bez = Object.keys(A.cz).filter(u => !zUid.has(u)), blok = Object.keys(A.pr).filter(u => A.pr[u].n >= 3 && !A.cz[u]);
-    return `<div class="zst-card kto"><b>Konta graczy</b>${L.map(x => A.k[x.id] ? wiersz(x.name, mail(A.k[x.id].uid), `<button data-zw="${esc(x.id)}">Zwolnij</button>`) : wiersz(x.name, 'wolny')).join('')}
+    const zgod = () => { if (!A.zg) return '<p class="mut">Odpowiedzi pokażą się po opublikowaniu nowych reguł bazy.</p>'; const W = (window.zsZasady || {}).WERSJA, Q = Object.values(A.zg).filter(x => x.wersja === W); return (dane || []).filter(x => x.liga).map(x => { const o = Q.find(q => q.gracz === x.id); return wiersz(x.name, !o ? 'jeszcze nie odpowiedział' : o.ok ? 'akceptuje' : 'nie akceptuje: ' + o.uwagi) }).join('') };
+    return `<div class="zst-card kto"><b>Zasady 2027</b>${zgod()}</div><div class="zst-card kto"><b>Konta graczy</b>${L.map(x => A.k[x.id] ? wiersz(x.name, mail(A.k[x.id].uid), `<button data-zw="${esc(x.id)}">Zwolnij</button>`) : wiersz(x.name, 'wolny')).join('')}
       ${bez.map(u => wiersz(mail(u), 'zweryfikowany, bez gracza', `<button data-us="${esc(u)}">Usuń</button>`)).join('')}${blok.map(u => wiersz(mail(u), 'zablokowany po 3 złych odpowiedziach', `<button data-us="${esc(u)}">Odblokuj</button>`)).join('')}</div>
       <div class="zst-card kto"><b>Pytanie dla członków ligi</b>${nowe || A.edycja ? form : `<p>${esc(A.pyt)}</p><button class="pru" data-ad="edytuj">Zmień pytanie lub odpowiedź</button>`}</div>`;
   }
