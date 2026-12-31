@@ -9,9 +9,9 @@
     ['Liczy się 18 najlepszych', 'Każdemu liczy się 18 najlepszych turniejów. Przy 24 turniejach 6 można opuścić bez straty. Za nieobecność jest 0 punktów, bez kar.'],
     ['Gdyby 18 było za dużo', 'Jeśli nie wszyscy dadzą radę grać tak często, zmniejszymy tę liczbę do 15 albo 12, każdemu tak samo.'],
     ['Remis w tabeli', 'Wyżej jest ten, kto wygrał więcej turniejów ligowych, potem kto miał więcej drugich i trzecich miejsc.'],
-    ['Puchar', 'Turniej w 4 lub 5 osób z ósemki liczy się do Pucharu. To osobna tabela, z tymi samymi punktami i bez limitu turniejów. Na ligę nie ma wpływu.'],
-    ['Towarzysko', 'Granie w 2 lub 3 osoby jest towarzyskie: wpisujemy je w Treningu, w „Ze znajomymi”. Nie liczy się do ligi, Pucharu, OVR ani rekordów.'],
-    ['OVR', 'Główny OVR liczy się tylko z turniejów ligowych. Puchar ma własny, widoczny w tabeli Pucharu.']
+    ['Puchary 2027', 'Turniej w 4 lub 5 osób z ligi to puchar. Każdy puchar ma swoją tabelę i swojego zwycięzcę. Punkty z pucharów zliczamy też łącznie, ale tylko do podglądu: na ligę nie mają wpływu.'],
+    ['Towarzysko', 'Granie w 2 lub 3 osoby jest towarzyskie: wpisujemy je w Treningu, w „Ze znajomymi”. Nie liczy się do ligi, pucharów, OVR ani rekordów.'],
+    ['OVR', 'Główny OVR liczy się tylko z turniejów ligowych. Puchary mają własny, tylko do podglądu.']
   ];
   const html = () => `<ol class="zas">${P.map(([t, x]) => `<li><b>${t}</b><p>${x}</p></li>`).join('')}</ol>`;
   const gracz = () => { const u = Z().user; if (!u) return null; if (u.uid === window.ZS_OWNER) return 'mati'; const p = window.zsProfil && window.zsProfil.get(); return p && p.gracz || null };
