@@ -2220,7 +2220,7 @@ function league(tsIn){
 }
 /* turnieje jednego sezonu; pusty sezon: zdanie zamiast zer */
 const sezTs=y=>tours.filter(t=>!t.friendly&&(t.fixed||legs.some(l=>l.tid===t.id))&&sezT(t)===y),sezNic=x=>`<div class="s27n"><p>${sezP(seasonData().y)} liczy się od zera. ${x} po pierwszym turnieju.</p></div>`;
-function seasonSel(){let ys=years();if(L27())ys=ys.filter(q=>q===LIGA()||q===seasonData().y||tours.some(t=>!t.friendly&&sezT(t)===q&&(t.fixed||legs.some(l=>l.tid===t.id))));return ys.length>1?`<label>Sezon <select id="season">${ys.map(y=>`<option value="${esc(y)}" ${y===seasonData().y?'selected':''}>${L27()&&y==='2026'?y:sezP(y)}</option>`).join('')}</select></label>`:''}
+function seasonSel(rok){const Y=rok?tfRok(seasonData().y):seasonData().y;let ys=years();if(L27())ys=ys.filter(q=>q===LIGA()||q===seasonData().y||tours.some(t=>!t.friendly&&sezT(t)===q&&(t.fixed||legs.some(l=>l.tid===t.id))));if(rok)ys=ys.filter(q=>!pucT(q));return ys.length>1?`<label>Sezon <select id="season">${ys.map(y=>`<option value="${esc(y)}" ${y===Y?'selected':''}>${rok||L27()&&y==='2026'?y:sezP(y)}</option>`).join('')}</select></label>`:''}
 function bindSeason(){document.querySelectorAll('[id=season]').forEach(s=>s.onchange=e=>{season=e.target.value;render()})}
 let tabMode='sezon', tabDay=null;
 const avatar=(nm,i)=>{const im=imgOf(nm),fm=im&&String(im).match(/^img\/([a-z]+)_p\.webp/);if(fm&&KP_P[fm[1]]||im&&im.startsWith(ZSK))return `<span class="av g${i<3?i+1:0} avtw">${kpFig(nm,.325,50,55)}</span>`;return `<span class="av g${i<3?i+1:0}">${im?`<img class="${tallOf(im)}" src="${im}" alt="" loading="lazy">`:esc(String(nm).slice(0,1))}</span>`};
@@ -2466,7 +2466,7 @@ function tSummary(t){const key=x=>x.date+String(x.createdAt||0).padStart(15,'0')
   const news=[];for(const x of rows){if(x.pos0&&x.pos<x.pos0)news.push(`<b>${esc(x.nm)}</b> awansuje z ${x.pos0}. na ${x.pos}. miejsce`);if(x.pos0&&x.pos>x.pos0)news.push(`<b>${esc(x.nm)}</b> spada z ${x.pos0}. na ${x.pos}. miejsce`)}
   if(rows.length>1)news.unshift(`Lider: <b>${esc(rows[0].nm)}</b>, ${rows[0].tot-rows[1].tot} pkt przewagi nad 2. miejscem`);
   funFacts(t).forEach(f=>news.push(f));
-  {const NA=achievements(aft);for(const a of NA)for(const h of a.hits)if(h.tid===t.id)news.push(`Nowe trofeum: <b>${esc(h.nm)}</b> – ${a.nm}`)}
+  {const NA=achievements(t);for(const a of NA)for(const h of a.hits)if(h.tid===t.id)news.push(`Nowe trofeum: <b>${esc(h.nm)}</b> – ${a.nm}`)}
   if(!all.some(x=>x.id===t.id))news.unshift('Ten turniej nie liczy się do ligi (towarzyski albo bez legów), więc tabela się nie zmienia.');else if(L27()&&sezT(t)[0]==='x')news.unshift(xPow(t)+', ten turniej nie zmienia tabeli.');
   const mv=x=>!x.pos0||x.pos===x.pos0?'<i class="smv eq">=</i>':x.pos<x.pos0?`<i class="smv up">▲${x.pos0-x.pos}</i>`:`<i class="smv dn">▼${x.pos-x.pos0}</i>`;
   const od=x=>x.o1==null?'–':`${r0(x.o1)}${x.o0!=null&&r0(x.o1)!==r0(x.o0)?` <small class="${x.o1>x.o0?'up':'dn'}">${x.o1>x.o0?'+':''}${r0(x.o1)-r0(x.o0)}</small>`:''}`;
@@ -2487,8 +2487,8 @@ const TFR=new Set('v140 v180 z100 fish l9 l12 bul3 t3 shan wb lyz'.split(' ')),T
 const TFT={p:['Platyna','#bfe0f5',['#ffffff','#9cc9e6','#4a7596']],g:['Złoto','#ecc874',['#ffeab0','#d3a03c','#7d5616']],s:['Srebro','#d5dbea',['#fbfcff','#9aa5bf','#566079']],l:['Legendarne','#a9c1ff',['#e3ebff','#5b80e6','#1f357f']]};
 /* D[trofeum][gracz] = {h:[[turniej,wartość]…], b: najlepszy wynik, t: opis}; S = sumy sezonu; R = kto rzucał w apce */
 let tfC=null;
-/* każdy sezon ma własną galerię: 2026 zamknięta, 2027 od zera */
-const tfAll=(y=seasonData().y)=>sezTs(y);let tfY=null;
+/* każdy rok ma własną galerię, wspólną dla Ligi i Pucharu: 2026 zamknięta, 2027 od zera */
+const tfRok=y=>pucT(y)?y.slice(0,-1):y,tfAll=(y=seasonData().y)=>(y=tfRok(y),L27()&&y>='2027'&&y[0]!=='x'?sezTs(y).concat(sezTs(y+'P')):sezTs(y));let tfY=null;
 function tfData(tsIn){const ts=[...(tsIn||tfAll())].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.createdAt||0)-(b.createdAt||0)),yR=ts.length?ts[0].date:LIGA(),lp=new Set(players.filter(p=>(typeof wL==='function'?wL(p,yR):p.league!==false)&&(!p.hidden||ts.some(t=>t.players.includes(p.name)))).map(p=>p.name)),by={};
   for(const l of legs)(by[l.tid]??=[]).push(l);
   const sig=[...lp].join()+'|'+JSON.stringify(ts.map(t=>[t.id,t.date,t.status,t.fixed||0,(by[t.id]||[]).map(l=>[l.id,l.legNo,l.place.join(),(l.ev||[]).length,l.noStats||0])]));if(tfC&&tfC.sig===sig)return tfC;
@@ -2497,8 +2497,8 @@ function tfData(tsIn){const ts=[...(tsIn||tfAll())].sort((a,b)=>a.date<b.date?-1
   for(const t of ts){const tl=(by[t.id]||[]).slice().sort((a,b)=>a.legNo-b.legNo).map(l=>({...l,place:l.place.filter(n=>lp.has(n)&&zLigi(n,t.date))}));if(!tl.length&&!t.fixed)continue;
     const end=t.status!=='active',mine=x=>lp.has(x.name)&&zLigi(x.name,t.date),r=tourPts(t,tl).filter(x=>mine(x)&&(t.fixed||tl.some(l=>l.place.includes(x.name)))),N=tl.length,win=r[0];
     if(end){for(const n of lp){const k=r.findIndex(x=>x.name===n),s=S[n];s.podr=k>=0&&k<3?s.podr+1:0;s.twr=k===0?s.twr+1:0;best('zel',n,s.podr);best('tw3',n,s.twr);if(s.podr&&s.podr%10===0)put('zel',n,t,s.podr);if(s.twr===3)put('tw3',n,t,3)}
-      if(win){const Y=t.date.slice(0,4),sz=sezT(t),pr=done.filter(x=>sezT(x)===sz); /* tabela tego sezonu, z jego poprawkami */
-        if(pr.length>=5){const L=league(pr).filter(o=>o.app>0).map(o=>({name:o.name,w:o.legW,v:o.play+o.abs+adj.reduce((a,x)=>a+(String(x.season)===Y&&x.name===o.name?x.pts:0),0)})).sort((a,b)=>b.v-a.v||b.w-a.w),k=L.findIndex(o=>o.name===win.name)+1;if(k*2>L.length)put('sens',win.name,t,k)}}
+      if(win){const sz=sezT(t),pr=done.filter(x=>sezT(x)===sz); /* tabela tego sezonu, z jego poprawkami */
+        if(pr.length>=5){const L=league(pr).filter(o=>o.app>0).map(o=>({name:o.name,w:o.legW,v:o.play+o.abs+adj.reduce((a,x)=>a+(String(x.season)===sz&&x.name===o.name?x.pts:0),0)})).sort((a,b)=>b.v-a.v||b.w-a.w),k=L.findIndex(o=>o.name===win.name)+1;if(k*2>L.length)put('sens',win.name,t,k)}}
       if(win&&N>2){const k=tourPts(t,tl.slice(0,-1)).filter(mine).findIndex(x=>x.name===win.name);if(k>1)put('tasma',win.name,t,k+1)}
       done.push(t)}
     if(N)for(const x of r){const n=x.name,w=x.wins,pl=tl.map(l=>[l.place.indexOf(n),l.place.length]).filter(q=>q[0]>=0);let st=0,b=0;for(const [k] of pl){st=k?0:st+1;b=Math.max(b,st)}
@@ -2519,7 +2519,7 @@ const tfPlat=(X,n)=>{const F=TFB.map(a=>tfBase(X,a,n)).filter(Boolean).map(h=>h[
 function tfProg(X,a,n){const o=X.D[a.id]&&X.D[a.id][n],b=o?o.b:0;if(a.id==='plat'){const c=tfCnt(X,n);return [c/10,c+' z 10']}
   if(!b||!a.goal)return [0,'–'];if(TFM.has(a.id))return [a.goal/b,b+' lotek'];if(a.id==='dom'||a.id==='perf')return [b/a.goal,o.t];return [b/a.goal,/^(v1[48]0|z100|fish)$/.test(a.id)?''+b:b+' z '+a.goal]}
 /* dla podsumowań turnieju: kto w tym turnieju zdobył trofeum pierwszy raz */
-function achievements(tsIn){const X=tfData(tsIn);return TF.map(a=>({...a,hits:X.N.map(n=>{const h=tfHas(X,a,n);return h&&{nm:n,tid:h[0][0].id,d:fmtD(h[0][0].date),val:TFT[a.t][0].toLowerCase()}}).filter(Boolean)}))}
+function achievements(t){const k=x=>x.date+String(x.createdAt||0).padStart(15,'0'),X=tfData(tfAll(sezT(t)).filter(x=>x.id===t.id||k(x)<k(t)));return TF.map(a=>({...a,hits:X.N.map(n=>{const h=tfHas(X,a,n);return h&&{nm:n,tid:h[0][0].id,d:fmtD(h[0][0].date),val:TFT[a.t][0].toLowerCase()}}).filter(Boolean)}))}
 const achPlayerHtml=()=>'';
 const TFD='<svg class="tfdef" width="0" height="0" aria-hidden="true"><defs>'+Object.entries(TFT).map(([k,[,,c]])=>[['m',0,0,.7,1,.55],['n',.7,1,0,0,.6]].map(([p,a,b,x,y,m])=>`<linearGradient id="tf${p}${k}" x1="${a}" y1="${b}" x2="${x}" y2="${y}"><stop offset="0" stop-color="${c[0]}"/><stop offset="${m}" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></linearGradient>`).join('')).join('')+'<radialGradient id="tfc" cx=".4" cy=".25" r=".9"><stop offset="0" stop-color="#33457f"/><stop offset="1" stop-color="#0e1632"/></radialGradient></defs></svg>';
 /* statuetki: każde trofeum ma własny kształt (pole 100×100, figura do y=78, pod nią cokół); M metal, N metal w cieniu, E emalia, H połysk, L kreska */
@@ -2561,12 +2561,12 @@ function renderOsiag(){const el=$('#v-osiag'),X=tfData();if(tfP&&!X.N.includes(t
   const R=X.N.map(n=>({n,c:tfCnt(X,n),l:tfCnt(X,n,'l'),g:tfCnt(X,n,'g')})).sort((a,b)=>b.c-a.c||b.l-a.l||b.g-a.g),W=a=>R.map(r=>({n:r.n,h:tfHas(X,a,r.n)})).filter(x=>x.h).sort((p,q)=>p.h[0][0].date<q.h[0][0].date?-1:p.h[0][0].date>q.h[0][0].date?1:(p.h[0][2]||0)-(q.h[0][2]||0));
   const A=TF.map(a=>({a,w:W(a)})),o='plgs',ord=(p,q)=>o.indexOf(p.a.t)-o.indexOf(q.a.t),got=A.filter(x=>n?x.w.some(w=>w.n===n):x.w.length).sort(ord),no=A.filter(x=>!got.includes(x)).sort(ord);
   const near=a=>{const Q=(n?R.filter(r=>r.n===n):R).map(r=>({n:r.n,p:tfProg(X,a,r.n)})).filter(q=>q.p[0]>0).sort((p,q)=>q.p[0]-p.p[0]);if(!Q[0])return '';const m=Q.filter(q=>q.p[0]===Q[0].p[0]).length;return `<small>${n?'najlepiej':'najbliżej'}<b>${n||m>1?'':esc(Q[0].n)+' '}${Q[0].p[1]}</b></small>`};
-  tfDefs();el.innerHTML=`<h2>Trofea ${sezN(seasonData().y)}</h2><div class="filt">${seasonSel()}</div><div class="tfg">${R.map(r=>`<button data-tp="${esc(r.n)}" aria-pressed="${r.n===n}" aria-label="${esc(r.n)}, trofea: ${r.c}"><span class="tfi">${kpFig(r.n,.38,50,50)}</span><em>${esc(r.n)}</em><i class="${r.c?'':'z'}">${r.c}</i></button>`).join('')}</div>
+  tfDefs();el.innerHTML=`<h2>Trofea ${esc(tfRok(seasonData().y))}</h2><div class="filt">${seasonSel(1)}</div><div class="tfg">${R.map(r=>`<button data-tp="${esc(r.n)}" aria-pressed="${r.n===n}" aria-label="${esc(r.n)}, trofea: ${r.c}"><span class="tfi">${kpFig(r.n,.38,50,50)}</span><em>${esc(r.n)}</em><i class="${r.c?'':'z'}">${r.c}</i></button>`).join('')}</div>
   ${n||got.length?`<div class="tfh"><h3>${n?`${esc(n)}: ${got.length} ${tfMn(got.length)}`:'Galeria sław'}</h3>${n?'<button data-tp="">Cała liga</button>':''}</div>`:''}
   <div class="tfk">${got.map(({a,w})=>`<button data-tf="${a.id}" style="--t:${TFT[a.t][1]}"><span class="tfka">${tfArt(a,1)}</span><span class="tfkt"><b>${a.nm}</b><small>${a.ds}</small></span><span class="tfkw">${w.map(x=>`<span class="${n&&x.n!==n?'o':''}"><span class="tfkv">${avatar(x.n,9)}${x.h.length>1?`<i>×${x.h.length}</i>`:''}</span><b>${esc(x.n)}</b><small>${fmtD(x.h[0][0].date)}</small></span>`).join('')}</span></button>`).join('')}</div>
   <div class="tfh"><h3>${n?'Jeszcze do zdobycia':'Czekają na pierwszego'}</h3></div>
   <div class="tfc">${no.map(({a,w})=>`<button data-tf="${a.id}" class="${a.t==='p'?'w':''}" style="--t:${TFT[a.t][1]}">${tfArt(a,0)}<b>${a.nm}</b>${n&&!near(a)?'':`<span>${n?'':'<i>1.</i>'}${near(a)}</span>`}</button>`).join('')}</div>`;
-  bindSeason();try{zq(el.querySelector('h2'),'<p>Każdy sezon ma własne trofea. Tylko wyjątkowe sytuacje, wspólne dla całej ligi.</p><div><b>×2</b>Gracz zdobył to dwa razy. Data jest z pierwszego.</div><div><b>Cień</b>Trofeum czeka. Pod nim najbliższy dotąd wynik.</div>'+(!L27()||seasonData().y==='2026'?'<p>Rzuty liczone od 17.12, bo od wtedy są w apce.</p>':''))}catch(e){}
+  bindSeason();try{zq(el.querySelector('h2'),'<p>Każdy rok ma własne trofea, od 2027 wspólne dla Ligi i Pucharu. Tylko wyjątkowe sytuacje, wspólne dla całej ligi.</p><div><b>×2</b>Gracz zdobył to dwa razy. Data jest z pierwszego.</div><div><b>Cień</b>Trofeum czeka. Pod nim najbliższy dotąd wynik.</div>'+(!L27()||seasonData().y==='2026'?'<p>Rzuty liczone od 17.12, bo od wtedy są w apce.</p>':''))}catch(e){}
   el.querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{const k=b.dataset.tp;tfP=!k||k===tfP?null:k;const y0=scrollY;renderOsiag();scrollTo({top:y0,behavior:'instant'})});
   el.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>tfOpen(b.dataset.tf))}
 /* w turnieju od razu pokaż statystyki gracza, którego datę stuknięto */
@@ -2574,10 +2574,10 @@ function tfWho(id,n,i=0){const s=$('#tday'),b=[...document.querySelectorAll('#zs
 const tfDefs=()=>{if(!document.querySelector('body>.tfdef'))document.body.insertAdjacentHTML('afterbegin',TFD)};
 /* Turniej dnia: nowe trofea po graczach, zmiany miejsc, ciekawostki */
 let tnK='',tnH='';
-function tfNews(t){const all=tfAll(sezT(t));if(t.friendly||!all.some(x=>x.id===t.id))return '';const k=[t.id,all.length,legs.length,players.length,JSON.stringify(t.fixed||0)].join('|');if(k===tnK)return tnH;
+function tfNews(t){const all=sezTs(sezT(t));if(t.friendly||!all.some(x=>x.id===t.id))return '';const k=[t.id,all.length,tfAll(sezT(t)).length,legs.length,players.length,JSON.stringify(t.fixed||0)].join('|');if(k===tnK)return tnH;
   const key=x=>x.date+String(x.createdAt||0).padStart(15,'0'),aft=all.filter(x=>x.id===t.id||key(x)<key(t)),on=L=>L.filter(o=>o.app>0),A=on(league(aft)),B=on(league(aft.filter(x=>x.id!==t.id))).map(o=>o.name),by={},mv=[];
   A.forEach((o,i)=>{const p=B.indexOf(o.name);if(p>=0&&p!==i)mv.push({n:o.name,p:p+1,q:i+1})});
-  for(const a of achievements(aft))for(const h of a.hits)if(h.tid===t.id)(by[h.nm]??=[]).push(a);
+  for(const a of achievements(t))for(const h of a.hits)if(h.tid===t.id)(by[h.nm]??=[]).push(a);
   const W=Object.entries(by).sort((a,b)=>b[1].length-a[1].length),o='plgs';
   tnK=k;return tnH=(W.length?`<div class="g w tfn"><h2>Nowe trofea</h2>${W.map(([n,L])=>`<div>${avatar(n,9)}<b>${esc(n)}</b><i>${L.length}</i><span>${L.sort((x,y)=>o.indexOf(x.t)-o.indexOf(y.t)).map(a=>`<button data-tn="${a.id}" data-n="${esc(n)}" aria-label="${a.nm}">${tfArt(a,1,1)}</button>`).join('')}</span></div>`).join('')}</div>`:'')
   +(mv.length?`<div class="g w tfz"><h2>Zmiany w tabeli</h2>${mv.map(m=>`<div class="${m.q<m.p?'up':'dn'}">${avatar(m.n,9)}<b>${esc(m.n)}</b><span>z ${m.p}. na ${m.q}. <svg viewBox="0 0 14 12" aria-hidden="true"><path d="${m.q<m.p?'M7 1l6 10H1z':'M7 11l6-10H1z'}"/></svg></span></div>`).join('')}</div>`:'')}
