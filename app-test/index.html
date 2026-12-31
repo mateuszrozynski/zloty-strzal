@@ -339,7 +339,7 @@ html.zs-test .zs-testbar{display:block}
 .tile.ox span{color:#e2c26a}
 .tile.ox b{color:#f4ecd6}
 </style>
-<link rel="stylesheet" href="szklo.css?v=5">
+<link rel="stylesheet" href="szklo.css?v=6">
 <script src="szklo.js?v=5" defer></script>
 <link rel="stylesheet" href="ruch.css?v=33">
 <style>/* podział na 6 zakładek */
@@ -1445,13 +1445,13 @@ function fmShow(el){let p=document.getElementById('fmpop');if(!p){p=document.cre
   p.style.left=x+'px';p.style.top=y+'px';void p.offsetWidth;p.classList.add('on');
   document.querySelectorAll('.fm.spin').forEach(e=>e!==el&&e.classList.remove('spin'));el.classList.add('spin')}
 let backSt=null;
-function backBtn(){let b=document.getElementById('backb');if(!b){b=document.createElement('button');b.id='backb';b.innerHTML='<svg viewBox="0 0 8 14" aria-hidden="true"><path d="M7 1L1 7l6 6"/></svg>Wróć';b.onclick=goBack;document.getElementById('v-tabela').before(b)}b.classList.toggle('on',!!backSt);document.body.classList.toggle('hasback',!!backSt)}
-function goBack(){if(!backSt)return;const st=backSt;backSt=null;if('sez' in st)season=st.sez;view=st.view;tabMode=st.tabMode;tabDay=st.tabDay;
+function backBtn(){let b=document.getElementById('backb');if(!b){b=document.createElement('button');b.id='backb';b.innerHTML='<svg viewBox="0 0 8 14" aria-hidden="true"><path d="M7 1L1 7l6 6"/></svg>Wróć';b.onclick=goBack;document.getElementById('v-tabela').before(b)}const on=!!backSt&&!(uB()&&view==='karty');b.classList.toggle('on',on);document.body.classList.toggle('hasback',on)}
+function goBack(){if(!backSt)return;const st=backSt;backSt=st.prev||null;if('sez' in st)season=st.sez;if('pfO' in st)pfO=st.pfO;view=st.view;tabMode=st.tabMode;tabDay=st.tabDay;
   document.querySelectorAll('nav button').forEach(x=>x.dataset.v===view?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));render();backBtn();setTimeout(()=>{scrollTo({top:st.y});if(st.tf){tfOpen(st.tf,st.tn,st.tfy);$('#tfd').scrollTop=st.ty||0}},30)}
 try{addEventListener('popstate',()=>{if(backSt)goBack();else if(view==='karty'&&pfO)pfClose()})}catch(e){}
 try{let sx=0,sy=0;addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY},{passive:true});
   addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-sx,dy=Math.abs(t.clientY-sy);if(backSt&&sx<60&&dx>80&&dy<60)goBack()},{passive:true})}catch(e){}
-function fmGo(id){if(!id)return;backSt={view,tabMode,tabDay,y:scrollY};try{history.pushState({zs:1},'')}catch(e){}setTimeout(backBtn,0);view='tabela';tabMode='dzien';tabDay=id;
+function fmGo(id){if(!id)return;backSt={view,tabMode,tabDay,y:scrollY,pfO,prev:uB()?backSt:null};try{history.pushState({zs:1},'')}catch(e){}setTimeout(backBtn,0);view='tabela';tabMode='dzien';tabDay=id;
   document.querySelectorAll('nav button').forEach(x=>x.dataset.v==='tabela'?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));render();scrollTo({top:0,behavior:'smooth'})}
 function fmHide(){const p=document.getElementById('fmpop');if(p)p.classList.remove('on');document.querySelectorAll('.fm.spin').forEach(e=>e.classList.remove('spin'))}
 if(typeof document!=='undefined'&&document.addEventListener){
@@ -2181,7 +2181,7 @@ function league27(ts){const T={};for(const p of players)if(wL(p,rokT(ts)))T[p.na
   return Object.values(T).map(o=>{const kor=adj.reduce((a,x)=>a+(String(x.season)===y&&x.name===o.name?x.pts:0),0);o.play=o.R.sort((a,b)=>b-a).slice(0,n).reduce((a,b)=>a+b,0);return {...o,kor,tot:o.play+kor}}).sort((a,b)=>b.tot-a.tot||b.p1-a.p1||b.p2-a.p2||b.p3-a.p3||b.legW-a.legW)}
 /* Tabela: pierwszy ekran = Liga, pod nią wejścia do Pucharu, zasad i sezonu 2026 */
 function s27Go(y){season=y;tabMode='sezon';backSt=null;try{history.pushState({zs:1},'')}catch(e){}render();scrollTo({top:0})}
-function s27Bk(){if(L27()&&view==='tabela'&&season&&season!==LIGA()&&!backSt){backSt={view:'tabela',tabMode:'sezon',tabDay:null,y:0,sez:null};backBtn()}}
+function s27Bk(){if(!uB()&&L27()&&view==='tabela'&&season&&season!==LIGA()&&!backSt){backSt={view:'tabela',tabMode:'sezon',tabDay:null,y:0,sez:null};backBtn()}}
 const s27W=(k,t,d)=>`<button data-s27="${k}"><span><b>${t}</b><small>${d}</small></span><svg class="wkrc" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6"/></svg></button>`;
 function s27Dol(y){const Y=LIGA();if(y!==Y)return y==='2026'?s27R26():'';const nP=tours.filter(t=>!t.friendly&&sezT(t)===Y+'P'&&(t.fixed||legs.some(l=>l.tid===t.id))).length;
   return `<div class="s27l">${s27W(Y+'P','Puchar '+Y,nP?`Turnieje w 4 lub 5 osób, rozegrane: ${nP}`:`Turnieje w 4 lub 5 osób, jeszcze żadnego`)}${s27W('zas','Zasady '+Y,'Punkty, Puchar i OVR')}${tours.some(t=>sezT(t)==='2026')?s27W('2026','Podsumowanie 2026','Tabela końcowa, sezon zamknięty'):''}</div>`}
@@ -2195,6 +2195,40 @@ function s27R26(){const ts=tours.filter(t=>!t.friendly&&sezT(t)==='2026');let nl
 function s27Zas(){openPanel(`<h2 class="enh">Zasady ligi ${LIGA()}</h2>${window.zsZasady?window.zsZasady.html():''}`)}
 function s27After(){if(!L27()||view!=='tabela')return;s27Bk();const v=$('#v-tabela');v.querySelectorAll('[data-s27]').forEach(b=>b.onclick=()=>b.dataset.s27==='zas'?s27Zas():s27Go(b.dataset.s27));
   if(tabMode!=='sezon')return;const h=[...v.querySelectorAll('.zs h2')].find(x=>/^Tabela ogólna/.test(x.textContent)),y=seasonData().y;if(h&&h.firstChild)h.firstChild.nodeValue=y==='2026'?'Tabela końcowa 2026':sezP(y)}
+/* ===== prostszy układ ligi ===== */
+const GRACZE=true,uB=()=>L27();let uMore=false;
+const uS=(y=seasonData().y)=>y===LIGA()?'Liga '+y:pucT(y)?sezN(y):'sezon '+esc(y),uChv='<svg class="wkrc" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6"/></svg>';
+function uNav(){const q=v=>document.querySelector(`nav [data-v=${v}]`);q('osiag').hidden=true;q('karty').hidden=!GRACZE;if(q('karty').textContent!=='Gracze')q('karty').textContent='Gracze';
+  const k=['osiag','arkusz','karty'].includes(view)?(GRACZE?'karty':'tabela'):view;document.querySelectorAll('nav button').forEach(x=>x.dataset.v===k?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'))}
+/* wejście głębiej; „Wróć” cofa po jednym ekranie (prev) */
+function uGo(v,tm,day){backSt={view,tabMode,tabDay,y:scrollY,pfO,prev:backSt};try{history.pushState({zs:1},'')}catch(e){}view=v;if(tm){tabMode=tm;tabDay=day||null}render();backBtn();scrollTo({top:0,behavior:'instant'})}
+/* wybór sezonu: ten sam nad Tabelą i nad kartami graczy; data-tm daje mu wygląd i pigułkę apki */
+const uSw=()=>{const Y=LIGA(),c=seasonData().y;return `<div class="mults usw" role="group" aria-label="Sezon">${[[Y,'Liga '+Y],[Y+'P','Puchar'],['2026','2026']].map(([k,t])=>`<button data-tm="s${k}" data-us="${k}" aria-pressed="${k===c}">${t}</button>`).join('')}</div>`};
+const uW=(k,t,d)=>`<button data-uw="${k}"><span><b>${t}</b><small>${d}</small></span>${uChv}</button>`;
+const uLast=()=>[...seasonData().ts].sort((a,b)=>(a.date+(a.createdAt||0))<(b.date+(b.createdAt||0))?1:-1)[0];
+function uDol(y){const t=uLast(),R=[];if(t){const tl=legs.filter(l=>l.tid===t.id),r=tourPts(t,tl).filter(x=>t.fixed||tl.some(l=>l.place.includes(x.name)))[0],D=fmtD(t.date).slice(0,5);
+    R.push(uW('last','Ostatni turniej',r?`${D}, ${t.status==='active'?'trwa, prowadzi':'wygrał'} ${esc(r.name)}, ${r.pts} pkt`:D),uW('rek','Rekordy','Najlepsi w każdej kategorii'))}
+  if(!GRACZE&&t)R.push(uW('ark','Arkusz','Wszystkie turnieje w jednej tabeli'));if(y===LIGA())R.push(uW('zas','Zasady '+y,'Punkty, Puchar i OVR'));
+  return (R.length?`<div class="s27l">${R.join('')}</div>`:'')+(y==='2026'?s27R26():'')}
+/* profil gracza */
+function uProf(n){const ts=[...seasonData().ts].sort((a,b)=>(a.date+(a.createdAt||0))<(b.date+(b.createdAt||0))?1:-1).slice(0,5),k5=ts.length;
+  const F=ts.map(t=>{const r=(r=>nowa(t)?rLig(t,r):r)(tourPts(t,legs.filter(l=>l.tid===t.id))),k=r.findIndex(x=>x.name===n);return k<0?fmI(t,-1):fmI(t,k,tpT(t,r,r[k]))}).join('');
+  const X=tfData(),o='plgs',A=TF.map(a=>({a,h:tfHas(X,a,n)})).filter(x=>x.h).sort((p,q)=>o.indexOf(p.a.t)-o.indexOf(q.a.t));tfDefs();
+  return `<div class="g w"><div class="uh"><h2>Forma</h2><small>${uS()}, ${k5===1?'ostatni turniej':`${k5} ${k5<5?'ostatnie turnieje':'ostatnich turniejów'}`}</small></div><div class="ufm">${F}</div></div>
+  <div class="g w"><button class="uh ub" data-ut=""><h2>Trofea</h2>${uChv}</button>${A.length?`<div class="utr">${A.map(({a,h})=>`<button data-ut="${a.id}" aria-label="${a.nm}">${tfArt(a,1,1)}${h.length>1?`<i>×${h.length}</i>`:''}</button>`).join('')}</div>`:'<p class="unic">Jeszcze żadnego w tym sezonie.</p>'}</div>
+  <div class="g w"><button class="uh ub" id="umore" aria-expanded="${uMore}"><h2>Średnie i historia OVR</h2>${uChv}</button></div>`}
+function uFill(){const d=$('#pfu');if(!d||!pfO)return;d.innerHTML=uProf(pfO);
+  d.querySelectorAll('[data-ut]').forEach(b=>b.onclick=()=>{const k=b.dataset.ut;if(k)return tfOpen(k,pfO);tfP=pfO;uGo('osiag')});
+  $('#umore').onclick=()=>{uMore=!uMore;$('#umore').setAttribute('aria-expanded',uMore);wsOpen(uMore);if(uMore)pfLot();else $('#pfl').innerHTML=''}}
+function uPill(v){const m=v.querySelector('.usw'),b=m&&m.querySelector('[aria-pressed=true]');if(!m)return;let p=m.querySelector('zs-pill');if(!p){p=document.createElement('zs-pill');m.prepend(p);if(b){p.style.left=b.offsetLeft+'px';p.style.width=b.offsetWidth+'px'}}}
+function uAfter(){if(!uB())return;const v=$('#v-'+view);
+  if(view==='tabela'&&tabMode!=='sezon'&&!backSt){backSt={view:'tabela',tabMode:'sezon',tabDay:null,y:0};backBtn()}
+  if(view==='tabela'&&tabMode==='sezon')v.querySelector('.po')?.remove();
+  if(view==='tabela'&&tabMode==='rekordy')v.querySelector('.filt')?.insertAdjacentHTML('beforebegin',`<h2 class="ut">Rekordy, ${uS()}</h2>`);
+  if(view==='karty'&&!$('#pfb'))v.querySelector('.filt').outerHTML=uSw();
+  uPill(v);
+  v.querySelectorAll('[data-us]').forEach(b=>b.onclick=()=>{const k=b.dataset.us;season=k===LIGA()?null:k;pfO=null;if(view==='tabela')tabMode='sezon';render()});
+  v.querySelectorAll('[data-uw]').forEach(b=>b.onclick=()=>{const k=b.dataset.uw;if(k==='zas')s27Zas();else if(k==='ark')openArk();else if(k==='rek')uGo('tabela','rekordy');else uGo('tabela','dzien',uLast().id)})}
 function tourPts(t,tl){
   const m={};for(const nm of t.players)m[nm]={name:nm,pts:0,wins:0};
   if(t.fixed){for(const nm of t.players){m[nm].pts=t.fixed[nm]||0;m[nm].wins=(t.fixedWins||{})[nm]||0}return t.players.map(nm=>m[nm])}
@@ -2220,7 +2254,7 @@ function league(tsIn){
 }
 /* turnieje jednego sezonu; pusty sezon: zdanie zamiast zer */
 const sezTs=y=>tours.filter(t=>!t.friendly&&(t.fixed||legs.some(l=>l.tid===t.id))&&sezT(t)===y),sezNic=x=>`<div class="s27n"><p>${sezP(seasonData().y)} liczy się od zera. ${x} po pierwszym turnieju.</p></div>`;
-function seasonSel(rok){const Y=rok?tfRok(seasonData().y):seasonData().y;let ys=years();if(L27())ys=ys.filter(q=>q===LIGA()||q===seasonData().y||tours.some(t=>!t.friendly&&sezT(t)===q&&(t.fixed||legs.some(l=>l.tid===t.id))));if(rok)ys=ys.filter(q=>!pucT(q));return ys.length>1?`<label>Sezon <select id="season">${ys.map(y=>`<option value="${esc(y)}" ${y===Y?'selected':''}>${rok||L27()&&y==='2026'?y:sezP(y)}</option>`).join('')}</select></label>`:''}
+function seasonSel(rok){if(uB()&&view!=='arkusz'&&view!=='h2h')return '';const Y=rok?tfRok(seasonData().y):seasonData().y;let ys=years();if(L27())ys=ys.filter(q=>q===LIGA()||q===seasonData().y||tours.some(t=>!t.friendly&&sezT(t)===q&&(t.fixed||legs.some(l=>l.tid===t.id))));if(rok)ys=ys.filter(q=>!pucT(q));return ys.length>1?`<label>Sezon <select id="season">${ys.map(y=>`<option value="${esc(y)}" ${y===Y?'selected':''}>${rok||L27()&&y==='2026'?y:sezP(y)}</option>`).join('')}</select></label>`:''}
 function bindSeason(){document.querySelectorAll('[id=season]').forEach(s=>s.onchange=e=>{season=e.target.value;render()})}
 let tabMode='sezon', tabDay=null;
 const avatar=(nm,i)=>{const im=imgOf(nm),fm=im&&String(im).match(/^img\/([a-z]+)_p\.webp/);if(fm&&KP_P[fm[1]]||im&&im.startsWith(ZSK))return `<span class="av g${i<3?i+1:0} avtw">${kpFig(nm,.325,50,55)}</span>`;return `<span class="av g${i<3?i+1:0}">${im?`<img class="${tallOf(im)}" src="${im}" alt="" loading="lazy">`:esc(String(nm).slice(0,1))}</span>`};
@@ -2288,7 +2322,7 @@ function formaHtml(){const {ts}=seasonData(),F=`<div class="filt">${seasonSel()}
 function renderTabela(){
   const el=$('#v-tabela');
   const played=tours.filter(t=>!t.friendly&&(t.fixed||legs.some(l=>l.tid===t.id)));
-  const sw=`<div class="mults" style="margin:14px 0"><button data-tm="sezon" aria-pressed="${tabMode==='sezon'}">Ogólna</button><button data-tm="dzien" aria-pressed="${tabMode==='dzien'}">Turniej dnia</button><button data-tm="forma" aria-pressed="${tabMode==='forma'}">Forma</button><button data-tm="rekordy" aria-pressed="${tabMode==='rekordy'}">Rekordy</button></div>`;
+  const sw=uB()?tabMode==='sezon'?uSw():'':`<div class="mults" style="margin:14px 0"><button data-tm="sezon" aria-pressed="${tabMode==='sezon'}">Ogólna</button><button data-tm="dzien" aria-pressed="${tabMode==='dzien'}">Turniej dnia</button><button data-tm="forma" aria-pressed="${tabMode==='forma'}">Forma</button><button data-tm="rekordy" aria-pressed="${tabMode==='rekordy'}">Rekordy</button></div>`;
   if(tabMode==='dzien'){
     const t=played.find(x=>x.id===tabDay)||played[0];
     if(!t){el.innerHTML=sw+'<p>Brak rozegranych legów.</p>';bindTab();return}
@@ -2332,7 +2366,7 @@ function renderTabela(){
     <p class="note">Tytuł = 1. miejsce w zakończonym sezonie (bieżący sezon liczy się po jego końcu). Liczone są tylko turnieje ligowe, bez towarzyskich. Średnie punkty = punkty zdobyte w grze ÷ rozegrane turnieje (bez punktów za nieobecność). Wygrane legi tylko z turniejów z zapisanymi legami.</p>`;
     bindTab();return}
   const {y,ts}=seasonData(), L=league().filter(r=>r.app>0);
-  if(L27()){el.innerHTML=sw+(L.length?seasonTable(L):s27Pusto(y))+s27Dol(y);bindTab();return}
+  if(L27()){el.innerHTML=sw+(L.length?seasonTable(L):s27Pusto(y))+(uB()?uDol(y):s27Dol(y));bindTab();return}
   el.innerHTML=sw+`<div class="filt">${seasonSel()}<span class="mut">Sezon ${esc(y)} · ${ts.length} turniejów</span></div>
   ${seasonTable(L)}
   <p class="note">Turniej: suma punktów z legów, potem wygrane legi. Nieobecność: max(5; wynik najsłabszego obecnego − 5). W tabeli są zawodnicy z co najmniej jednym występem w sezonie; goście nie są liczeni.</p>`;
@@ -2777,7 +2811,7 @@ function tbRows(){document.querySelectorAll('#v-tabela .po .g').forEach(g=>{cons
 function tbOne(){const v=$('#v-'+view);
   if(view==='tabela'&&tabMode==='sezon'){const n=seasonData().ts.length,h=v.querySelector('.zs .hd2');v.querySelectorAll('.zs>.gold,.zs>.gold+.g').forEach(x=>x.remove());[...v.querySelectorAll('.zs>.g:not(.w)')].forEach(x=>x.remove());if(h){h.querySelectorAll(':scope>small').forEach(x=>x.remove());h.insertAdjacentHTML('beforeend',`<small>${L27()&&seasonData().y===LIGA()?`${n} z ${LN.plan} turniejów`:`po ${n} ${n===1?'turnieju':'turniejach'}`}</small>`)}}
   if(view==='karty')v.querySelectorAll('.flip').forEach(f=>{f.onclick=f.onkeydown=null;f.removeAttribute('role');f.removeAttribute('tabindex');f.setAttribute('aria-label',f.getAttribute('aria-label').split(' – ')[0])})}
-function tbProf(n){backSt={view,tabMode,tabDay,y:scrollY,pf:1};try{history.pushState({zs:1},'')}catch(e){}view='karty';pfO=n;wkSeen={};document.querySelectorAll('nav button').forEach(x=>x.dataset.v===view?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));render();scrollTo({top:0,behavior:'instant'})}
+function tbProf(n){backSt={view,tabMode,tabDay,y:scrollY,pf:1,pfO,prev:uB()?backSt:null};try{history.pushState({zs:1},'')}catch(e){}view='karty';pfO=n;wkSeen={};document.querySelectorAll('nav button').forEach(x=>x.dataset.v===view?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));render();scrollTo({top:0,behavior:'instant'})}
 function wkAfter(){tbOne();if(view==='tabela'&&tabMode==='sezon')tbRows();if(view==='karty'){if(view!==wkV){wkSeen={};wkV=view}pfCards($('#v-karty'));return}if(view==='tabela'&&tabMode==='rekordy')rkAfter();if(view!==wkV){wkSeen={};wkV=view}if(view==='h2h'){wkHUp();document.querySelectorAll('[data-wh]').forEach(b=>b.onclick=()=>{wkH=+b.dataset.wh;wkHUp()})}
   else if(view==='staty'){wkLUp();document.querySelectorAll('[data-wp]').forEach(b=>b.onclick=()=>{wkWho=b.dataset.wp;wkLUp();wybC(b.parentNode,true);wyLX=b.parentNode.scrollLeft});{const r=document.querySelector('#v-staty .wyb');if(r){if(wyLX!=null)r.scrollLeft=wyLX;wybC(r)}}document.querySelectorAll('[data-wl]').forEach(b=>b.onclick=()=>{const y=b.getBoundingClientRect().top;wkL=+b.dataset.wl;wkLUp();const d=b.getBoundingClientRect().top-y;if(Math.abs(d)>1)scrollBy({top:d,behavior:'instant'})})}}
 
@@ -2800,9 +2834,10 @@ function wsHtml(nm){const e=extras(seasonData().ts)[nm];if(!e||!e.tr.length)retu
   const lp=lpY(seasonData().y),n=Math.min(10,e.tr.length),P=e.trp.slice(-n),M=e.tr.slice(-n),D=e.trd.slice(-n),pod=M.filter(m=>m<=3).length;
   const H=Object.entries(e.h).filter(([k,[w,l]])=>lp.includes(k)&&w+l>=20).map(([k,[w,l]])=>({k,w,l,r:w/(w+l)})).sort((a,b)=>b.r-a.r),C=2*Math.PI*52;
   const tur=(t,r,c)=>`<div class="g wsm ${c}"><small>${t}</small><b>${r.p}.</b><span>${r.pts} pkt do tabeli</span><small>${fmtD(r.d)}</small></div>`,riv=(t,h,id)=>`<div class="g wsr"${id?` id="${id}"`:''}><span class="kfc">${kpFig(h.k,.325,50,55)}</span><b>${h.w}:${h.l}</b><span>${esc(h.k)}</span><small>${t}</small></div>`;
-  return `<div class="g w"><div class="wsh"><div><h2>${n===1?'Ostatni turniej':n<5?`Ostatnie ${n} turnieje`:`Ostatnie ${n} turniejów`}</h2><small>zajęte miejsca</small></div><div class="wsa"><b>${pod} <small>z ${n}</small></b><small>na podium</small></div></div>
+  const os=`<div class="g w"><div class="wsh"><div><h2>${n===1?'Ostatni turniej':n<5?`Ostatnie ${n} turnieje`:`Ostatnie ${n} turniejów`}</h2><small>zajęte miejsca</small></div><div class="wsa"><b>${pod} <small>z ${n}</small></b><small>na podium</small></div></div>
    <div class="wsb" style="--n:${n}">${P.map((p,i)=>`<button class="${M[i]<=3?'m'+M[i]:''}" style="--i:${i}" data-d="${fmtD(D[i])}" data-m="${M[i]}" data-p="${p}" aria-label="${fmtD(D[i])}, ${M[i]}. miejsce"><em>${M[i]}.</em><i style="height:${Math.round(12+(8-Math.min(8,M[i]))/7*68)}px"></i></button>`).join('')}</div><div class="wkx" style="padding:0"><span>${fmtD(D[0]).slice(0,5)}</span><span>${n>1?fmtD(D[n-1]).slice(0,5):''}</span></div><p class="wsbo" id="wsbo"></p></div>
-  ${n>1&&e.tr.length>1?tur('Najlepszy turniej',e.best,'top')+tur('Najsłabszy turniej',e.worst,''):''}
+`;
+  return `${uB()?'':os}  ${n>1&&e.tr.length>1?tur('Najlepszy turniej',e.best,'top')+tur('Najsłabszy turniej',e.worst,''):''}
   ${H.length>1?riv('najłatwiejszy rywal',H[0],'wsr0')+riv('najtrudniejszy rywal',H[H.length-1]):''}
   <div class="w zk-oh" data-nm="${esc(nm)}">${ovrHist(nm,ovrWins(ovrPer))}</div>`}
 function wsFill(nm,ruch){const s=$('#wst');if(!s||!wsO)return;s.innerHTML=wsHtml(nm);s.classList.toggle('ruch',!!ruch);zkHist(s);wsPick(s);const q=$('#wsr0 small');if(q){const c=$('#wsr0');zq(c,'<p>Ile razy ktoś był w legu wyżej od tego gracza, a ile niżej.</p><p>Liczą się rywale z co najmniej 20 wspólnymi legami.</p>','Najłatwiejszy i najtrudniejszy rywal')}}
@@ -2832,7 +2867,7 @@ function pfClose(){const n=pfO;pfO=null;render();scrollTo({top:pfY,behavior:'ins
 function pfRz(o){const w=o.lwD?Math.round(o.winDarts/o.lwD):0,r=n=>n===1?'raz':'razy',f=Object.entries(o.fin).sort((a,b)=>b[1]-a[1])[0],
   k=[[o.s180,r(o.s180)+' maksimum, czyli 180 w kolejce'],[o.s140,r(o.s140)+' od 140 do 179 w kolejce'],[o.s100,r(o.s100)+' od 100 do 139 w kolejce'],[w&&'ok. '+w,(w%10>1&&w%10<5&&(w%100<10||w%100>20)?'lotki':'lotek')+' zwykle potrzebuje, żeby wygrać leg'],[f&&f[1]>1&&esc(f[0]),`tym polem najczęściej kończy leg (${f&&f[1]} razy)`],[o.busts,r(o.busts)+' przebił wynik i kolejka przepadła']].filter(x=>x[0]);
   return k.length?`<div class="g w pfr"><h2>Jak rzuca</h2>${k.map(([a,b])=>`<p><b>${a}</b><span>${b}</span></p>`).join('')}</div>`:''}
-function pfLot(){const d=$('#pfl');if(!d)return;wkWho=pfO;const h=wkLotki();wkWho=pfO;d.innerHTML=h;const z=d.firstElementChild;if(!z)return;z.querySelectorAll('.pick,.wkrk').forEach(x=>x.remove());const o=wkRS.find(x=>x.name===pfO);
+function pfLot(){const d=$('#pfl');if(!d||uB()&&!uMore)return;wkWho=pfO;const h=wkLotki();wkWho=pfO;d.innerHTML=h;const z=d.firstElementChild;if(!z)return;z.querySelectorAll('.pick,.wkrk').forEach(x=>x.remove());const o=wkRS.find(x=>x.name===pfO);
   z.firstElementChild.classList.toggle('pf0',!o);if(o)z.insertAdjacentHTML('beforeend',pfRz(o));
   wkLUp();d.querySelectorAll('[data-wl]').forEach(b=>b.onclick=()=>{wkL=+b.dataset.wl;wkLUp()});const g=d.querySelector('#wklr');if(g&&o)zq(g.parentElement,'<div><b>Średnia</b>Punkty na kolejkę, czyli na 3 lotki. Przerzucona kolejka to 0.</div><div><b>First 9</b>Średnia z pierwszych 9 lotek w legu. Pokazuje, jak mocno ktoś zaczyna.</div><div><b>Zejście</b>Ile rzutów, którymi dało się zamknąć leg, trafiło.</div>','Średnia, First 9, zejście')}
 function pfCards(v){const r=v.querySelector('.pick'),box=v.querySelector('.zs'),F=[...v.querySelectorAll('.flip')];if(!r||!box)return;const N=[...r.querySelectorAll('button')].map(b=>b.dataset.n);if(pfO&&!N.includes(pfO))pfO=null;
@@ -2841,7 +2876,7 @@ function pfCards(v){const r=v.querySelector('.pick'),box=v.querySelector('.zs'),
     v.querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>pfOpen(b.dataset.pf,b));$('#zkark').onclick=openArk;return}
   box.insertAdjacentHTML('beforebegin','<button class="pfb" id="pfb"><svg viewBox="0 0 8 14" aria-hidden="true"><path d="M7 1L1 7l6 6"/></svg>Wróć</button>');$('#pfb').setAttribute('aria-label',backSt&&backSt.pf?'Powrót do Tabeli':'Powrót do wszystkich kart');if(backSt&&backSt.pf){$('#pfb').onclick=goBack}else $('#pfb').onclick=pfClose;
   const b=[...r.querySelectorAll('button')].find(x=>x.dataset.n===pfO);if(b.getAttribute('aria-pressed')!=='true')b.click();v.querySelectorAll('.flip').forEach(f=>f.getAnimations().forEach(a=>a.cancel()));
-  wsO=true;wsCards(v);$('#wst').insertAdjacentHTML('beforebegin','<div class="w" id="pfl"></div>');pfLot();r.addEventListener('click',e=>{if(e.target.closest('button')){pfO=wsNm();pfLot()}})}
+  wsO=uB()?uMore:true;wsCards(v);$('#wst').insertAdjacentHTML('beforebegin',(uB()?'<div class="w" id="pfu"></div>':'')+'<div class="w" id="pfl"></div>');if(uB())uFill();pfLot();r.addEventListener('click',e=>{if(e.target.closest('button')){pfO=wsNm();if(uB())uFill();pfLot()}})}
 /* ---- Tabela → Rekordy ---- */
 let rkO=null;
 function rkCats(){const ts=seasonData().ts,L=league().filter(r=>r.app>0),X=extras(ts),mem=new Set(L.map(r=>r.name)),S=stats().filter(o=>mem.has(o.name)),W=wkLegs(),d=x=>wkD(x.date)+', leg '+x.n,
@@ -2974,7 +3009,7 @@ async function zlLista(){if(!window.ZS_LOCAL||!window.ZS_FB||zlB||cur)return;zlB
     for(const d of (await r.json()).documents||[]){const id=d.name.split('/').pop(),f=d.fields||{},name=v(f.name);if(!name||byli.has(id)||v(f.hidden))continue;byli.add(id);if(players.some(p=>N(p.name)===N(name)))continue;
       const o={name,league:true,zl:true,order:100+(v(f.order)||99)};if(v(f.league)===false)o.gosc=true;if(v(f.photo))o.photo=v(f.photo);players.push({id:'zl-'+id,...o});save('players/zl-'+id,o)}
     localStorage.setItem('zs_zlp',JSON.stringify([...byli]))}catch(e){console.info('lista zawodników',e.message)}}
-function openArk(){backSt={view,tabMode,tabDay,y:scrollY};try{history.pushState({zs:1},'')}catch(e){}view='arkusz';render();backBtn()}
+function openArk(){backSt={view,tabMode,tabDay,y:scrollY,pfO,prev:uB()?backSt:null};try{history.pushState({zs:1},'')}catch(e){}view='arkusz';render();backBtn()}
 /* „Po tym turnieju”: to, co było tylko w „Podsumowaniu” (Mati 23.12: przycisk powtarza ekran, usunięty) */
 let dnK='',dnH='';
 /* dodatki do Tabeli i Lotek, już po nałożeniu wyglądu „szkło” */
@@ -3093,10 +3128,10 @@ function renderHistoria(){
   el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(b.dataset.c){db&&db.doc('legs/'+b.dataset.del).delete();legsDb=legsDb.filter(l=>l.id!==b.dataset.del);mergeLegs();render()}else{b.dataset.c=1;b.textContent='na pewno?'}});
 }
 function render(){_render0();try{window.zsRemote&&zsRemote.after&&zsRemote.after()}catch(e){console.warn(e)}}
-function _render0(){try{window.zsPre&&zsPre(view)}catch(e){}_render();try{window.zsSzklo&&zsSzklo(view)}catch(e){console.warn(e)}
+function _render0(){try{window.zsPre&&zsPre(view)}catch(e){}_render();if(uB())uNav();try{window.zsSzklo&&zsSzklo(view)}catch(e){console.warn(e)}
   try{zkAfter();wkAfter()}catch(e){console.warn(e)}
   try{view==='gra'?zqOff():zkHelp($('#v-'+view))}catch(e){console.warn(e)}
-  try{s27After()}catch(e){console.warn(e)}
+  try{s27After();uAfter()}catch(e){console.warn(e)}
   const c=document.body.classList,k=view+(view!=='gra'?'':c.contains('lockleg')?'|leg':c.contains('inleg')?'|wynik'+(cur?cur.legNo:''):'|'+((active()||{}).id||'nowy'));if(scrK!==null&&k!==scrK)scrollTo({top:0,behavior:'instant'});scrK=k}
 let scrK=null;
 function _render(){document.body.classList.remove('inleg','lockleg','zsl','zsm');{const g=document.getElementById('v-gra');if(g){g.ontouchstart=g.ontouchmove=g.ontouchend=null}}
